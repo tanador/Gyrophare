@@ -184,7 +184,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 67</small></h1>
+  <h1>Gyrophare <small id="ver">version 68</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur avant qu’il ne disparaisse 10 secondes de ta carte.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Disparais 10 secondes de la carte de la police, sans être percuté.</small><em id="etR"></em></button>
@@ -681,11 +681,11 @@ const rangeL=(d,e)=>Math.min(Math.max(200,Math.abs(d)*7),e==='M'?1e9:Math.max(15
 function rabat(A){const d=A.x-(A.gx||0)-cibleX(A,A.e,A.u);A.rb=!surA(A)&&!coupeQ(A.e)&&Math.abs(d)>12?{e:A.e,l:A.lane,u:A.u,d,L:rangeL(d,A.e),a:0}:null}
 function range(o,dt){const r=o.rb;if(!r)return 0;const t=o.u-r.u;if(o.e!==r.e||o.lane!==r.l||o.dem||o.out||o.spin||t>r.L||t<-5){o.rb=null;return 0}const k=clamp(t/r.L,0,1);r.a=Math.atan(-r.d*6*k*(1-k)/r.L);return rangeX(r,o.u+vitS(o)*.1)}
 // le chemin que la voiture va suivre, en partant d'elle, jusqu'à la route choisie : toujours d'un seul trait
-function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.out?cibleX(A,A.e,A.u):A.x);p.moveTo(w[0],w[1])}
+function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.x);p.moveTo(w[0],w[1])}
   if(q){let u=q.u,e=A.e,c0=lieu(A.e,A.u,A.x),c1=c0;if(!q.ph){const l=lien(A.e),uE=Math.min(l.L-5,A.u+numD(A)/Math.max(30,q.dc)),z=uE-A.u;for(let s=25;s<z;s+=25)pt(A.e,A.u+s,A.x*(1-s/z));c0=lieu(A.e,uE);p.lineTo(c0[0],c0[1]);c1=[c0[0]+Math.sin(c0[2])*110,c0[1]-Math.cos(c0[2])*110];({id:e,u}=cibleQ({e:A.e,u:uE,x:0},q))} // elle glisse encore, puis pivote et repart vers la route choisie
     const f=Math.min(u+170,lien(e).L-2),w=lieu(e,f);p.bezierCurveTo(c1[0],c1[1],w[0]-Math.sin(w[2])*110,w[1]+Math.cos(w[2])*110,w[0],w[1]);B={e,u:f,lane:0,sel:null};deb=1}
   else if(A.dem&&A.dem.j&&!A.dem.inv&&jum(A.e)){const e=jum(A.e),w=lieu(A.e,A.u,A.x),f=Math.min(lien(e).L-5,Math.max(5,lien(A.e).L-A.u+70)),z=lieu(e,f,cibleX(A,e,f));p.bezierCurveTo(w[0]+Math.sin(w[2])*130,w[1]-Math.cos(w[2])*130,z[0]-Math.sin(z[2])*110,z[1]+Math.cos(z[2])*110,z[0],z[1]);B={e,u:f,lane:1,sel:A.dem.j};deb=1} // geste tout au bout : demi-tour sur la route, puis elle revient prendre la rue choisie
-  const r0=!deb&&A.rb&&A.rb.e===A.e?A.rb:null;let rg=null,Q=0,x=0;if(!deb&&!A.out){d=A.x-cibleX(A,A.e,A.u)-(r0?rangeX(r0,A.u):0);if(Math.abs(d)>2)rg={u:A.u,d,L:rangeL(d*.7,A.e)}}
+  const r0=!deb&&A.rb&&A.rb.e===A.e?A.rb:null;let rg=null,Q=0,x=0;if(!deb){d=A.x-cibleX(A,A.e,A.u)-(r0?rangeX(r0,A.u):0);if(Math.abs(d)>2)rg={u:A.u,d,L:rangeL(d*.7,A.e)}}
   for(const z of devant(B,surM(A)?1900:9000)){const e=z.e,k=e[0]==='Q',l=e==='M'?null:lien(e),a=z.a,b=Math.min(z.b,l?l.L:1e9,Q&&!k?a+420:1e9);
     if(z.s>0){const X=x+(z.dx-(z.d0||0))-cibleX(A,e,a);rg=Math.abs(X)>2?{u:a,d:X,L:rangeL(X,e)}:null}
     const fin=Q&&!k?Math.min(l?l.L:1e9,Math.max(b,rg?a+rg.L+120:0)):b,R=u=>cibleX(A,e,u)+(rg&&u<rg.u+rg.L?rangeX(rg,u):0)+(r0&&e===A.e&&z.s===0&&u<r0.u+r0.L?rangeX(r0,u):0),t=k&&!noeud(l.n).c&&l.R?Math.max(a,l.u0)+TOUR*l.R:1e9;
@@ -1038,6 +1038,9 @@ function pose0(o){o.vi=o.vp=o.mg=o.gx=o.gv=o.be=o.bv=o.ld=o.dx=o.dr=0}
 const MARGER=[56,44,34],ADHR=[.78,.7,.62],AIDEAL=.07,REACR=.4,NOTES=[[.72,'Excellent','#5be37a'],[.38,'Bon','#ffd21f'],[-1,'Mauvais','#ff6b57']],
  noteDe=m=>NOTES.find(q=>m>=q[0]),noteL=e=>{const a=Math.abs(e);return a<=AIDEAL?1:Math.max(0,1-(a-AIDEAL)/(e<0?.22:.26))},
  ideal=o=>levier(o.c,Math.max(64,Math.min(o.v+MARGER[G.L.w],vitVirage(o)*1.04)));
+/* Le levier compte aussi pendant la perte de contrôle (herbe, tête-à-queue, choc, terre-plein). gere() : de 0 (mal dosé) à 1 (bien dosé), avec la même bonne position que pour la reprise.
+   allant() : la part de vitesse et de temps que cela donne. Les voitures du jeu ont leur propre erreur (er). */
+const gere=o=>noteL(o===G?G.lever-ideal(o):o.er??.18),allant=n=>.7+.6*n,dansH=(o,n,dt)=>{o.hn=(o.hn||0)+dt;o.hs=(o.hs||0)+n*dt},notH=o=>{if(o.rp&&o.hn){o.rp.n+=o.hn;o.rp.s+=o.hs}o.hn=o.hs=0};
 function reprise(o,ex,j=0,d=0){if(o.fan||G.mode!=='run'||ex<4)return;const g=clamp(16+ex*.5,20,100);if(o.rp){o.rp.v1=Math.max(o.rp.v1,o.v+g);return}o.rp={t:0,j,d,v1:o.v+g,s:0,n:0,k:0,f:R()*6,a:1,id:ideal(o),er:o===G?0:rnd(-.26,.36)}}
 // une étape de la reprise. ctl : position du levier. Rend la part de l'accélération qui passe à la route
 function repart(o,dt,ctl,goal){const r=o.rp;if(!r)return 1;if(o.out||o.spin||o.dem){o.rp=null;return 1}r.t+=dt;r.id=ideal(o);const l=o===G?ctl:clamp(r.id+(r.er*=Math.exp(-dt*.45)),0,1),e=l-r.id;
@@ -1061,7 +1064,7 @@ function noteVirage(dt){const N=G.nv||(G.nv={n:0,s:0,b:0,d:0,z:0,g:0});if(G.rp||
   if(L*FONCE<G.c.vm&&G.t>N.z){N.n+=dt;N.s+=noteV(G.v/L)*dt;N.d=0;if(cible(G))N.b+=dt}
   else if(N.n){N.d+=vitS(G)*dt;if(N.d>240){if(N.n>.35&&N.b<N.n*.3)note(Math.min(N.s/N.n,noteG(N.g)));N.n=N.s=N.b=N.d=N.g=0}}}
 function laboure(o,dt,gaz=0){const q=o.td;if(o.e[0]!=='Q'){o.td=null;o.tour=0;return}if(!coupeQ(o.e)){if(q.n>1){o.td=null;return}if(!q.n){q.n=1;o.bv=(o.bv||0)+q.s*(2+5*q.F);reprise(o,q.ex||0)}return}
-  const l=lien(o.e),N=noeud(l.n),r=N.c?l.L*.24:Math.sqrt(Math.max(1,(N.R-58-VOIE2)**2-46**2)),a=l.L/2-r,b=l.L/2+r,but=Math.max(33,q.lim*.86-q.ex*.24);
+  const l=lien(o.e),N=noeud(l.n),r=N.c?l.L*.24:Math.sqrt(Math.max(1,(N.R-58-VOIE2)**2-46**2)),a=l.L/2-r,b=l.L/2+r,but=Math.max(33,q.lim*.86-q.ex*.24)*(o===G?.85+.3*gere(o):1);
   const secoue=F=>{if(peutVoir(o)){terre(o,3+6*F|0);snd.squeal((o===G?.6:.25)*(.5+F))}};
   if(!q.n&&o.u>a){q.n=1;q.ex=Math.max(0,o.v-q.lim);q.F=clamp(q.ex/130,.1,1);secoue(q.F);o.bv=(o.bv||0)+q.s*(2.5+7*q.F)}else if(q.n===1){q.n=2;q.u=o.u}
   if((q.n===1||q.n===2)&&o.v>but)o.v=Math.max(but,o.v-(o.v-but)*2*vitS(o)*dt/Math.max(50,b-o.u)); // elle ralentit peu à peu, sur toute la traversée, dès la bordure
@@ -1106,19 +1109,19 @@ function terre(o,n){const[x,y]=coin(o,(o.sg||o.os||1)*18,-30),nei=G.L.w>1;smoke(
    viol : violence, de 0,12 à 1,25 ; 1 = 110 km/h de trop. Elle règle le nombre de tours, la distance dans le décor, le choc et surtout le temps perdu (voir tests/v25/impact.mjs). */
 const violence=o=>clamp((o.ek||0)/110,.12,1.25);
 // tête-à-queue sur la route : d'un à trois tours. Aucun dégât, mais on repart presque arrêté
-function toupie(o,s){const F=o.vi=violence(o),n=F>.9?3:F>.4?2:1;o.spin=.001;o.sp0=o.yaw||0;o.spD=s;o.spN=n;o.spT=1.1+2.4*F;pose0(o);o.dr=1;o.haz=3;if(peutVoir(o)){pop('Tête-à-queue !',o);snd.squeal(o===G?.85:.4);snd.noise(.6,320,.4)}if(o===G){G.shake=.5+.6*F;navigator.vibrate&&navigator.vibrate([40,20,90,20,40+120*F|0])}}
+function toupie(o,s){o.hn=o.hs=0;o.er=rnd(-.26,.36);const F=o.vi=violence(o),n=F>.9?3:F>.4?2:1;o.spin=.001;o.sp0=o.yaw||0;o.spD=s;o.spN=n;o.spT=1.1+2.4*F;pose0(o);o.dr=1;o.haz=3;if(peutVoir(o)){pop('Tête-à-queue !',o);snd.squeal(o===G?.85:.4);snd.noise(.6,320,.4)}if(o===G){G.shake=.5+.6*F;navigator.vibrate&&navigator.vibrate([40,20,90,20,40+120*F|0])}}
 // dans le décor. vi : violence, selon la vitesse en trop ; plus elle est grande, plus la voiture part loin, tourne sur elle-même et met de temps à revenir
-function horsRoute(o){use(o);o.ac=1;const F=o.vi=violence(o);o.out=.001;o.lg=1.3+2.9*F;o.lk=clamp(o.v/48,2.2,3.8);o.os=o.sg;o.y0=o.yaw||0;pose0(o);o.im=0;o.der=0;o.burst=0;o.slam=0;o.haz=6;o.bk=o.pk=0;const[x,y]=autour(o,0,20);if(peutVoir(o)){boom(x,y,.3+.5*F,o.v*.4);snd.crash(.3+.5*F,o===G?.5+.35*F:.4);snd.squeal(.7)}
+function horsRoute(o){use(o);o.ac=1;o.hn=o.hs=0;o.er=rnd(-.26,.36);const F=o.vi=violence(o);o.out=.001;o.lg=1.3+2.9*F;o.lk=clamp(o.v/48,2.2,3.8);o.os=o.sg;o.y0=o.yaw||0;pose0(o);o.im=0;o.der=0;o.burst=0;o.slam=0;o.haz=6;o.bk=o.pk=0;const[x,y]=autour(o,0,20);if(peutVoir(o)){boom(x,y,.3+.5*F,o.v*.4);snd.crash(.3+.5*F,o===G?.5+.35*F:.4);snd.squeal(.7)}
   if(o===G){G.shake=.5+.6*F;navigator.vibrate&&navigator.vibrate([60,40,60+160*F|0]);if(G.role==='cop')snd.radio('cho')}else if(G.mode==='run'&&(G.role==='cop'||peutVoir(o)))say(G.role==='cop'?'Il est sorti de la route !':'Police dans le décor !')}
 const ROULE=42; // allure gardée dans l'herbe (km/h)
-function glisse(o,dt){const F=o.vi||0,t=o.out+=dt,T=1.15+1.6*F,P=.5*F,tours=F>.9?3:F>.55?2:F>.25?1:0;
-  if(t<T){o.v+=(ROULE-o.v)*(1-Math.exp(-dt*o.lk));o.x+=o.os*(170+170*F)*Math.exp(-t*2.1)*dt;if(surM(o))o.x=clamp(o.x,-154,voie3(o.u)?236:200);else if(surX(o))o.x=clamp(o.x,-200,154);const k=1-(1-Math.min(1,t/(T-.1)))**2;o.yaw=lerp(o.y0||0,-o.os*(tours?tours*TOUR+.5:1.7),k);
+function glisse(o,dt){const n=gere(o),va=allant(n),roule=ROULE*va;dansH(o,n,dt);const F=o.vi||0,t=o.out+=dt*(va-.08),T=1.15+1.6*F,P=.5*F,tours=F>.9?3:F>.55?2:F>.25?1:0;
+  if(t<T){o.v+=(roule-o.v)*(1-Math.exp(-dt*o.lk));o.x+=o.os*(170+170*F)*Math.exp(-t*2.1)*dt;if(surM(o))o.x=clamp(o.x,-154,voie3(o.u)?236:200);else if(surX(o))o.x=clamp(o.x,-200,154);const k=1-(1-Math.min(1,t/(T-.1)))**2;o.yaw=lerp(o.y0||0,-o.os*(tours?tours*TOUR+.5:1.7),k);
     if(peutVoir(o)){if(R()<dt*38)terre(o,2);if(!o.im&&t>.3+.1*F){o.im=1;const[x,y]=coin(o,o.os*20,10);boom(x,y,.25+.6*F,o.v*.3);snd.crash(.35+.55*F,o===G?.5+.4*F:.4);for(let i=0;i<2+5*F;i++)terre(o,4);if(o===G){G.shake=.5+.7*F;navigator.vibrate&&navigator.vibrate(60+160*F|0)}}
       if(F>.6&&o.im===1&&t>.95){o.im=2;const[x,y]=coin(o,o.os*20,-20);boom(x,y,.5*F,40);snd.crash(.5*F,o===G?.7:.3);terre(o,8);if(o===G){G.shake=.8*F;navigator.vibrate&&navigator.vibrate(120)}}} // très vite : un deuxième choc
     o.yaw=t+dt>=T?tourne(o.yaw):o.yaw}
-  else if(t<T+P){if(peutVoir(o)&&R()<dt*30)terre(o,2)} // elle laboure l'herbe, d'autant plus longtemps qu'elle est loin, sans jamais s'arrêter
-  else{const ec=lx(o)-o.x;o.x+=ec*Math.min(1,dt*4);o.yaw+=(clamp(ec*.006,-.6,.6)-o.yaw)*Math.min(1,dt*7);o.v+=(ROULE+6-o.v)*Math.min(1,dt*4)}
-  o.wob=o.yaw;o.vx=0;o.slip=t<.5?.8:0;o.viol=0;o.spin=0;if(o===G)G.shake=Math.max(G.shake,t<1?.4:0);if(t>o.lg){o.out=0;o.yaw=tourne(o.yaw);o.yv=0;o.inv=1.3;reprise(o,20+90*F)}}
+  else if(t<T+P){o.v+=(roule-o.v)*Math.min(1,dt*4);if(peutVoir(o)&&R()<dt*30)terre(o,2)} // elle laboure l'herbe, d'autant plus longtemps qu'elle est loin, sans jamais s'arrêter
+  else{const ec=lx(o)-o.x;o.x+=ec*Math.min(1,dt*4);o.yaw+=(clamp(ec*.006,-.6,.6)-o.yaw)*Math.min(1,dt*7);o.v+=(roule+6-o.v)*Math.min(1,dt*4);if(Math.abs(ec)<14&&Math.abs(o.yaw)<.2)o.out=Math.max(o.out,o.lg+.001)} // revenue sur la route : la main est rendue tout de suite
+  o.wob=o.yaw;o.vx=0;o.slip=t<.5?.8:0;o.viol=0;o.spin=0;if(o===G)G.shake=Math.max(G.shake,t<1?.4:0);if(o.out>o.lg){o.out=0;o.yaw=tourne(o.yaw);o.yv=0;o.inv=1.3;reprise(o,20+90*F);notH(o)}}
 // choc avec une voiture. F : violence, de 0 à 1. Tous coûtent pareil : un court instant de perte de contrôle, puis la voiture repart avec toutes ses performances
 function choc(o,c,F,s){use(o);o.ac=1;o.mou=.2+.4*F;o.inv=o.mou+1;o.haz=6;o.burst=0;o.slam=0;pose0(o);o.v=Math.max(24,Math.min(o.v,c&&!enFace(o,c)?c.v:o.v*.5)*lerp(.92,.7,F));if(c&&surX(o)){o.mou+=.35+.55*F;o.inv=o.mou+1;o.v=Math.max(24,o.v*.7)} // de plein fouet, à contre-sens : bien plus cher
   if(o.dem)o.inv=.04; // en plein demi-tour, une autre voiture peut encore être touchée
@@ -1203,9 +1206,11 @@ const demiX=o=>{const l=lien(o.e);return l.i==='X'&&!noeud(l.n).c?'X':0};
 function demiTour(){if(G.mode==='run'&&!paused&&avis(0))return;if(G.mode!=='run'||paused||G.dem||G.out||G.spin)return;const Q=G.e[0]==='Q';G.dq=0;if(surX(G)&&G.arx){const c=exX(G);if(fond(G.e)-G.u-elan(G)<c.ue+pointe(c)+1500)return}if(Q){if(demiQ(G,demiX(G)))P.kd=1;else G.dq=G.t+4;return}if(!peutDemi(G)){G.dq=G.t+4;return}if(surA(G))P.kdm=1;else P.kd=1;demi(G)}
 // ───── Une seule physique pour les deux voitures : la police et le voleur accélèrent, freinent, glissent et partent en travers à l'identique ─────
 //   o : la voiture · goal : vitesse demandée · tx : position visée sur la route · e.ctl : levier (0 à 1)
+// en tête-à-queue, lever le pied n'est jamais le pire : c'est le gaz en trop qui la fait tourner plus longtemps
+const tete=o=>Math.max(gere(o),o===G&&G.lever<ideal(o)?.4:0);
 function carPhys(o,goal,tx,dt,e){if(o.out){o.dem=null;return glisse(o,dt)}if(o.dem)return pivote(o,dt,e);const L=G.L,C=o.c,wet=L.w>0,fb=[1,1.5,2][L.w]; // freinage 1,5 fois plus long sous la pluie, 2 fois sous la neige
-  if(o.mou>0){o.mou-=dt;goal=Math.min(goal,46)}goal=Math.min(goal,C.vm);
-  if(o.spin){if(o.spN&&o.v>45)o.v*=Math.exp(-dt*1.6*(o.vi||0));goal=Math.min(goal,(o.spN?42-18*(o.vi||0):95)*C.k)}
+  if(o.mou>0){const a=allant(gere(o));o.mou-=dt*a;goal=Math.min(goal,46*a)}goal=Math.min(goal,C.vm);
+  if(o.spin){if(o.spN&&o.v>45)o.v*=Math.exp(-dt*1.6*(o.vi||0));goal=Math.min(goal,(o.spN?42-18*(o.vi||0):95)*C.k*allant(tete(o)))}
   // violence du freinage, de 0 à 1 : écart entre la vitesse et la consigne, aggravé si le levier est tiré d'un coup.
   // La pointe est gardée pendant tout le freinage : la voiture ne se calme qu'en relâchant ou en fin de course.
   o.yank=Math.max((o.yank||0)*Math.exp(-dt*5),clamp(((o.lv0??e.ctl)-e.ctl)/dt/6,0,1));o.lv0=e.ctl;
@@ -1220,7 +1225,7 @@ function carPhys(o,goal,tx,dt,e){if(o.out){o.dem=null;return glisse(o,dt)}if(o.d
   // lacet : le frein jette l'arrière d'un côté puis de l'autre ; plus c'est glissant, plus c'est ample et long à se remettre
   const amp=fb>=2?1.12:wet?.9:.7,kk=fb>=2?100:wet?140:230,cc=fb>=2?5.2:wet?7:11;o.calm=Math.max(0,(o.calm||0)-dt);
   if(o.spin){ // tête-à-queue : un tour complet, plus aucun contrôle
-    o.spin+=dt/(o.spT||1.25);const q=Math.min(1,o.spin),k=1-(1-q)**(o.spN?1.7:2.2);o.yaw=o.sp0+(o.spD*TOUR*(o.spN||1)-o.sp0)*k;o.yv=0;if(R()<dt*40&&peutVoir(o)){const[x,y]=autour(o,rnd(-24,24),rnd(-40,30));smoke(x,y,o.v*.3,fb>=2?'245,249,252':'214,222,230',o)}if(q>=1){const n=o.spN;o.spin=o.spN=o.spT=0;o.yaw=0;o.calm=1;if(n)reprise(o,20+90*(o.vi||0))}}
+    {const n=tete(o);dansH(o,n,dt);o.spin+=dt*allant(n)/(o.spT||1.25)}const q=Math.min(1,o.spin),k=1-(1-q)**(o.spN?1.7:2.2);o.yaw=o.sp0+(o.spD*TOUR*(o.spN||1)-o.sp0)*k;o.yv=0;if(R()<dt*40&&peutVoir(o)){const[x,y]=autour(o,rnd(-24,24),rnd(-40,30));smoke(x,y,o.v*.3,fb>=2?'245,249,252':'214,222,230',o)}if(q>=1){const n=o.spN;o.spin=o.spN=o.spT=0;o.yaw=0;o.calm=1;if(n){reprise(o,20+90*(o.vi||0));notH(o)}}}
   else{const ty=(o.slip>.05&&o.swOn?o.swD*Math.sin(o.swT*o.swF+.4)*viol*amp*(o.calm>0?.28:1):0)-(o.be||0)+(o.rp&&o.rp.y||0);o.yv=(o.yv||0)+((ty-(o.yaw||0))*(cri?300:kk)-(o.yv||0)*(cri?30:cc))*dt;o.yaw=(o.yaw||0)+o.yv*dt;
     if(wet&&e.run&&viol>.72&&!o.calm&&o.swT>(fb>=2?.5:.75)&&Math.abs(o.yaw)>o.spL){o.spin=.001;o.sp0=o.yaw;o.spD=Math.sign(o.yaw);if(peutVoir(o)){pop('Tête-à-queue !',o);snd.noise(.5,300,.5)}}}
   o.wob=o.yaw+(o.tour||0)+(o.rb&&o.rb.a||0)+(Math.sin(G.clk*19)*.6+Math.sin(G.clk*31)*.4)*(.05*viol+(o.dx>MORD+(o.mg||0)?.07:0));
@@ -1459,7 +1464,7 @@ const nomR=e=>{const s=NOM[lien(e).out[0]].toLowerCase();return s[0].toUpperCase
 function retenu(){if(G.apG&&!G.dem){const d=G.apG.d;G.apG=null;turn(d)}
  if(G.dq){if(G.dem||G.out||G.spin)G.dq=0;else if(G.t>G.dq){G.dq=0;pop('Pas la place pour le demi-tour',G)}else if(G.e[0]==='Q'?demiQ(G,demiX(G)):peutDemi(G)){G.dq=0;if(surA(G))P.kdm=1;else P.kd=1;if(!G.dem)demi(G)}}
  if(!G.veut)return;if(G.e[0]!=='Q'||!noeud(lien(G.e).n).c||coupeQ(G.e)||G.dem){G.veut=0;return}const d=G.veut;if(choisir(G,d))annonce()}
-const freineQ=v=>G.e[0]!=='Q'||G.tj===G.e&&!tenuT(G)?v:G.vq===G.e&&virage(G.e,morceau(G.e,Math.min(lien(G.e).L-1,G.u+60))[0])?Math.min(v,G.vl):v; // après un geste retenu, elle garde l'allure du virage
+const freineQ=v=>G.e[0]!=='Q'||G.tj===G.e&&!tenuT(G)?v:G.vq===G.e&&virage(G.e,morceau(G.e,Math.min(lien(G.e).L-1,G.u+60))[0])?Math.min(v,G.vl*(.86+.14*gere(G))):v; // après un geste retenu, elle garde l'allure du virage
 function annonce(){if(coupeQ(G.e))return;if(/\|[rs]$/.test(G.e))return lit('Sortie : '+nomR(G.e));const q=G.e[0]==='Q',l=q?lien(G.e):null,b=q?[l.n,l.i]:bout(G.e),t=surQ(G).endsWith('|1'),s=branches(...b).find(s=>s.i===(q?l.o:sansR(G.sel)));if(s)lit((t?'Un tour, puis ':s.ret?'Retour : ':'Sortie : ')+NOM[s.out[0]].toLowerCase().replace(/^./,c=>t?c:c.toUpperCase()))}
 // en pleine glissade au carrefour, avant de pivoter, on peut encore changer d'avis. d : 1 à droite, -1 à gauche, 0 demi-tour
 function avis(d){const q=G.dem;if(!q||G.out)return false;if(d&&q.q&&(q.ph||!q.j)&&G.e[0]==='Q'&&!noeud(lien(G.e).n).c){q.ap=d;return true}if(q.ph||!q.q||!q.j||G.e[0]!=='Q')return false;const l=lien(G.e),S=sorties(l.n,l.i),N=noeud(l.n),s=!d?null:N.c?S[S.findIndex(s=>s.i===q.j)-d]:(i=>i&&{i,out:N.b[i].out})(voisin(l.n,q.j,d));if(d?!s:!noeud(l.n).b[l.i].out)return false;
@@ -1650,7 +1655,7 @@ const FLEURS=['#e85a9a','#f4c52c','#f4f4f0','#d8362c','#7b5fd0'];
 const VC=['#d8362c','#2f6fd0','#f2f2ee','#8f98a3','#e8a11c','#2f8f6b','#39424f','#b9d3e6'];
 const pre=(g,c,w,h,r=8)=>{rc(g,c,-w/2,-h/2,w,h,r)};
 const pres0={}; // détails du sol proches de la caméra (pres, dans draw)
-const style=look=>{const k=LOOK[look],n=k.night||0,x=k.neon?['#2a2740',.7]:k.snow?[n?'#cbd8e4':'#e9f0f6',.8]:look==='desert'?[k.g,.6]:look==='couchant'?[k.g,.35]:k.fog?[k.g,.45]:n?[k.g,.5]:k.rain?[k.g,.35]:[k.g,.16],y=k.snow?['#eef4f9',.62]:k.neon?['#4b4772',.5]:n?['#2b3a4d',.32]:['#ffffff',0];
+const style=look=>{const k=LOOK[look];look=k.nom||look;const n=k.night||0,x=k.neon?['#2a2740',.7]:k.snow?[n?'#cbd8e4':'#e9f0f6',.8]:look==='desert'?[k.g,.6]:look==='couchant'?[k.g,.35]:k.fog?[k.g,.45]:n?[k.g,.5]:k.rain?[k.g,.35]:[k.g,.16],y=k.snow?['#eef4f9',.62]:k.neon?['#4b4772',.5]:n?['#2b3a4d',.32]:['#ffffff',0];
  return{k,s:c=>melange(c,...x),o:c=>melange(c,...y),v:c=>k.snow?melange(c,'#dfeaf1',.45):k.leaf?melange(c,'#cf7a2a',.62):k.neon?melange(c,'#2f5a72',.6):n?melange(c,'#25463c',.45):look==='desert'?melange(c,'#8f7a3e',.5):c,lit:n?'#ffd76a':null,
   toits:look==='desert'?['#c98a5a','#b0744a','#d9a878','#a8674a']:look==='mer'||look==='ile'?['#d9754a','#e8dcc4','#c9604a','#5a9ab0']:k.neon?['#7a5ad0','#3f8ac0','#b04f9a','#4f6ad8']:['#b5523a','#8f5442','#5f6b7a','#c08a4a','#9a5a6a','#7a6a5c']}};
 const EAU=p=>p.k.snow?'#b9d6e6':p.k.night?'#2a5578':p.k.neon?'#2a5fa8':'#4a9cc4';
@@ -1828,7 +1833,7 @@ const COLS=[[-600,'w'],[7300,'c'],[10560,'v'],[14700,'v'],[1e9,'e']];let STY=nul
 function habille(){if(styK===G.L.look)return;styK=G.L.look;STY=style(styK);OBS.clear();RS.dec.clear();RS.gros.clear();RS.th.clear();for(const z of RS.gen.values())for(const o of z.D)o.fa=null;RS.ob.clear();const k=STY.k,A=k.it.filter(s=>s.ar);STY.arb=A.length>1?A:[tree('#4f7a52',34),tree('#5f8a5c',26),...A]}
 function objet(nom,h){if(nom==='arbre'||nom==='f_arbre'&&STY.k.snow)return STY.arb[h*STY.arb.length|0];const O=OBJ[nom],v=h*O[0]|0,c=nom+v;let s=OBS.get(c);if(!s){s=O[1](STY,v);s.nom=nom;OBS.set(c,s)}return s}
 // le quartier d'une grande case
-function lieuDit(i,j){const c=cle2(i,j);let t=RS.th.get(c);if(t)return t;const X=i*F+310,q=COLS.findIndex(a=>X<a[0]),L=LIEUX[styK][COLS[q][1]],n=L.length,r=Math.floor((j+q*2)/6),b=Math.floor(r/n),o=b=>{const l=L.map((t,i)=>[hash(b*31+i,q*17+400),t]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);for(let i=1;i<n;i++)if(l[i]===l[i-1]){const z=l[i];l[i]=l[(i+1)%n];l[(i+1)%n]=z}return l},l=o(b);
+function lieuDit(i,j){const c=cle2(i,j);let t=RS.th.get(c);if(t)return t;const X=i*F+310,q=COLS.findIndex(a=>X<a[0]),L=LIEUX[LOOK[styK].nom||styK][COLS[q][1]],n=L.length,r=Math.floor((j+q*2)/6),b=Math.floor(r/n),o=b=>{const l=L.map((t,i)=>[hash(b*31+i,q*17+400),t]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);for(let i=1;i<n;i++)if(l[i]===l[i-1]){const z=l[i];l[i]=l[(i+1)%n];l[(i+1)%n]=z}return l},l=o(b);
  t=l[r-b*n];if(RS.th.size>6000)RS.th.clear();RS.th.set(c,t);return t}
 const quartier=(x,y)=>lieuDit(Math.floor(x/F),Math.floor(y/F));
 function sol(i,j){const t=lieuDit(i,j),q=QU[t],h=hash(i,j),v=q.m==='champ'?h*6|0:h*4|0,c=t+'~'+v;let s=OBS.get(c);if(!s){s=spr(F,F,g=>SOL[q.m](g,STY.s(q.s[v%q.s.length]),v,STY,q.x&&(STY.k.snow?'#b9c6bb':STY.v(q.x))),.75);OBS.set(c,s)}return s}
@@ -1934,6 +1939,12 @@ const roues=(g,o,S)=>{const b=o.be||0;if(Math.abs(b)<.12||o.spin||o.out)return;f
 const FEUV=t=>(t%14)<6?2:(t%14)<7?1:0; // 2 vert, 1 orange, 0 rouge ; l'autre axe a un demi-tour de retard
 // la vue recule avec la vitesse : proche jusqu'à 90 km/h, elle s'élargit peu à peu jusqu'à 220 ; pareil pour les deux camps et sur tous les écrans
 const zoomV=v=>{const f=clamp((v-90)/130,0,1);return calm?.85:1-.25*f*f*(3-2*f)};
+// l'autre voiture hors de l'écran : place et angle de la flèche, au bord, du côté où elle est vraiment. a, b : les deux voitures à l'écran. null si on la voit. Jamais sous un bouton : elle recule vers la voiture
+let cachs=[],cachT=0;
+function cote(a,b,d){const x0=d,x1=W-d,y0=HT+d,y1=H-HB-d;if(b[0]>0&&b[0]<W&&b[1]>HT&&b[1]<H-HB)return null;
+  const n=performance.now();if(n>cachT){cachT=n+500;cachs=['mini','siren','lever','dial','gap','pan','frein'].map(i=>$(i)).filter(q=>q&&q.offsetWidth).map(q=>q.getBoundingClientRect())}
+  const X=b[0]-a[0],Y=b[1]-a[1];let k=1;if(X)k=Math.min(k,((X>0?x1:x0)-a[0])/X);if(Y)k=Math.min(k,((Y>0?y1:y0)-a[1])/Y);k=Math.max(0,k);const L=Math.hypot(X,Y)||1,pris=()=>cachs.some(q=>a[0]+X*k>q.left-d&&a[0]+X*k<q.right+d&&a[1]+Y*k>q.top-d&&a[1]+Y*k<q.bottom+d);
+  while(k*L>70&&pris())k-=6/L;return[a[0]+X*k,a[1]+Y*k,Math.atan2(X,-Y)]}
 function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.09*clamp((G.v-100)/200,0,1),now=performance.now(),fdt=Math.min(.05,(now-tDes)/1000);tDes=now;Z+=(zs-Z)*(1-Math.exp(-fdt*(zs<Z?2.2:1.3)));carte();
   habille();
   const rob=G.role==='rob';if(!paused||CAM.a==null)camera(fdt);field();if(G.mode==='cine'){S=Math.max(H/820,W/1500)*G.zm;py=H*G.cy;cx=W*.5-G.camx*S}G.ahead=(py-HT)/S;G.behind=(H-HB-py)/S;
@@ -2037,9 +2048,9 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   g.setTransform(D,0,0,D,0,0);const tri=(x,y,c,s,b)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-s,y);g.lineTo(x+s,y);g.lineTo(x,y+(b?-s:s));g.fill()};
   if(G.mode==='run'){const hi=G.ahead,r=devant(G,hi+40),[e,u]=surRoute(r,hi-34/S),bord=x=>{const q=lieu(e,u,x),p=ecran(q[0],q[1]);return[clamp(p[0],14,W-14),clamp(p[1],HT+18,H-HB-18)]};
     for(const c of autos(G.e)){if(e!==G.e||c.hit||c.gar)continue;const q=c.u-c.k.l/2-G.u;if(c.d>0?q>hi&&q<hi+330&&c.v<G.v-20:q>hi-40&&q<hi+900){const a=1-(q-hi)/(c.d>0?330:900),p=bord(c.x);g.globalAlpha=clamp(.35+.6*a,0,1);tri(p[0],p[1]-8,c.d>0?'#ffd21f':'#ff6a3c',14*S+2);g.globalAlpha=1}}
-    if(t&&t.r!=null){const m=t.r/UM,p=t.r>0&&t.r-50>hi&&m<220?bord(e==='M'&&surM(t)?t.x:0):null,co=rob?'#3d8bff':'#ff3b30';if(p)tri(p[0],p[1]+22,co,20*S+2,1);
-      if(t.r<-G.behind-50&&t.r>-3600){const z=ecran(...lieu(G.e,G.u,t.e===G.e?t.x:0));tri(z[0],H-HB-IN.b-30,co,20*S+2)}
-      if(!rob&&t.d<hi&&t.r>0){const q=lieu(t.e,t.u,t.x),z=ecran(q[0],q[1]);g.strokeStyle='#fff';g.lineWidth=2.5;tri(z[0],z[1]-72*S-Math.abs(Math.sin(G.clk*5))*8,'#ff3b30',15*S+2);g.stroke()}}}
+    if(t&&!G.perd&&t.d<220*UM){const a=ecran(...lieu(G.e,G.u,G.x)),b=ecran(...lieu(t.e,t.u,t.x)),co=rob?'#3d8bff':'#ff3b30',d=20*S+2,f=cote(a,b,d);
+      if(f){g.save();g.translate(f[0],f[1]);g.rotate(f[2]);tri(0,d/2,co,d,1);g.restore()}
+      else if(!rob&&t.r>0){g.strokeStyle='#fff';g.lineWidth=2.5;tri(b[0],b[1]-72*S-Math.abs(Math.sin(G.clk*5))*8,'#ff3b30',15*S+2);g.stroke()}}}
   for(const p of G.fx)if(p.k==='note'){const q=lieu(G.e,G.u,G.x),z=ecran(q[0],q[1]),t=p.t/p.life,h=Math.max(19,27*Math.min(S,1.2)/Math.max(.8,CAM.z))|0;g.font=`italic 800 ${h}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;g.textAlign='right';const L=g.measureText(p.s).width+8,d=44*S;let x=z[0]-d;if(x-L<0){g.textAlign='left';x=z[0]+d}g.globalAlpha=Math.min(1,t*12)*(1-Math.max(0,t-.65)/.35);g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#0b0e13';g.strokeText(p.s,x,z[1]+h*.35);g.fillStyle=p.c;g.fillText(p.s,x,z[1]+h*.35);g.globalAlpha=1}
   g.textAlign='center';g.font=`italic 800 ${Math.max(17,30*Math.min(S,1.2)/Math.max(.8,CAM.z))|0}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;g.lineWidth=5;for(const p of G.fx)if(p.k==='txt'){const q=lieu(p.o.e,p.o.u,p.o.x),z=ecran(q[0],q[1]);if(z[0]<-60||z[0]>W+60||z[1]<HT-20||z[1]>H+40)continue;const L=g.measureText(p.s).width/2+6,x=clamp(z[0],L,W-L),y=z[1]-62*S-p.t*36;g.globalAlpha=1-Math.max(0,p.t/p.life-.6)*2.5;g.strokeStyle='#0b0e13';g.strokeText(p.s,x,y);g.fillStyle='#ffd21f';g.fillText(p.s,x,y);g.globalAlpha=1}
 }
@@ -2227,12 +2238,17 @@ const SY={boss:true,off:0,rtt:0,S:[],live:0,at:null,sirAt:0,next:null,ho:null,st
   let e=(this.now()+this.trim()-this.at)/1000-(q.p+(h-q.c)*q.r);e-=Math.round(e/q.L)*q.L;this.n++;this.err+=(e-this.err)*(this.n<12?1/this.n:.08);if(this.n<12||this.n%24)return;
   if(Math.abs(this.err)>.07)return this.place();const r=Math.abs(this.err)<.003?1:1+clamp(this.err*.35,-.006,.006);if(r!==q.r){const t=a.currentTime+.01;q.p+=(t-q.c)*q.r;q.c=t;q.r=r;q.s.playbackRate.setValueAtTime(r,t)}}};
 const NET={send(o){if(window.GB)try{GB.send(JSON.stringify(o))}catch(e){}}};
-function mpStart(cop,lv,dif,at){SY.at=at;SY.st=null;SY.sirAt=0;P.dif=dif;G.stars=0;start(lv,cop?'host':'cli');paused=false;evs=[];TR.g=3;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();
- take(cop?DUOP:DUO);G.v=125;G.lever=levier(G.c,132);G.L={...G.L,res:14,gap:800};G.role=cop?'cop':'rob';G.res=cop?12:APPELS;G.gap0=G.near0=MPGAP;const u=cel(KDEP).o+DEP,v=u+MPGAP*UM+97;G.cars=[];G.net=new Map;
+// météo choisie par le créateur de la partie : le décor du niveau, avec un autre temps. mt : 0 sec, 1 pluie, 2 neige, sinon celle du niveau
+const TEMPS=['Sec','Pluie','Neige'];
+function climat(l,mt){if(![0,1,2].includes(mt)||mt===l.w)return l;const id=l.look+'~'+mt;if(!LOOK[id]){const k={...LOOK[l.look]};k.nom=l.look;k.son=k.son||l.look;k.rain=mt===1?1:0;k.snow=mt===2?1:0;k.flash=0;
+  if(mt===2){const n=k.night?.62:.82,bl=c=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(c.slice(i,i+2),16),[230,238,245][i>>1],n)).toString(16).padStart(2,'0')).join('');for(const c of['g','b','c','med'])k[c]=bl(k[c]);if(k.row)k.row=bl(k.row);k.leaf=0;k.wash=''}
+  LOOK[id]=k}return{...l,w:mt,look:id,grip:[17,13.5,12.5][mt]*1.12}}
+function mpStart(cop,lv,dif,at,mt){SY.at=at;SY.st=null;SY.sirAt=0;P.dif=dif;G.stars=0;start(lv,cop?'host':'cli');paused=false;evs=[];TR.g=3;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();
+ take(cop?DUOP:DUO);G.v=125;G.lever=levier(G.c,132);G.mt=mt;G.L=climat({...G.L,res:14,gap:800},mt);carte();G.role=cop?'cop':'rob';G.res=cop?12:APPELS;G.gap0=G.near0=MPGAP;const u=cel(KDEP).o+DEP,v=u+MPGAP*UM+97;G.cars=[];G.net=new Map;
  place0(G,'M',cop?u:v,1);G.th=rival(cop?DUO:DUOP,125,{seen:1,duo:1,lever:.45,f:1150,b:700});place0(G.th,'M',cop?v:u,1);G.th.s=0;G.th.r=ecart(G,G.th);G.th.d=Math.abs(G.th.r);CAM.a=null;
  if(cop){for(let r=v+620;r<v+1700;r+=G.L.sp[0])spawn(r);for(let r=u+450;r<v-250;r+=G.L.sp[0])spawn(r)}oppFill(G.u);
  show('');say(cop?'Rattrape le voleur !':'Sème la police !')}
-const mpGo=cop=>{const lv=G.lv,d=P.dif,at=Math.round(SY.now()+1100);NET.send({t:'go',cop:!cop,lv,d,at});mpStart(cop,lv,d,at)};
+const mpGo=cop=>{const lv=G.lv,d=P.dif,mt=G.mt,at=Math.round(SY.now()+1100);NET.send({t:'go',cop:!cop,lv,d,at,mt});mpStart(cop,lv,d,at,mt)};
 function mpQuit(){SY.close();NET.send({t:'bye'});if(window.GB)GB.close();home()}
 /* Chaque appareil calcule sa propre voiture et envoie sa route, sa position et ses intentions ; l'autre la fait avancer entre deux messages.
    L'appareil de la police calcule aussi le trafic autour des DEUX voitures, les chocs, la capture et la carte. */
@@ -2263,7 +2279,7 @@ function netTick(dt){if(paused||G.mode==='end')return;sendT+=dt;if(sendT<.05)ret
  NET.send({t:'s',T:n1(G.t),n:n1(G.near0),z:n1(SY.sirAt),m:G.mode,q:etat(),p:n1(G.perd),e:evs,
   c:G.cars.filter(pr).map(c=>[c.id||(c.id=nid++),c.ki??(c.ki=KINDS.indexOf(c.k)),c.e,Math.round(c.u),n1(c.x),n1(c.v),+(c.rot||0).toFixed(2),(c.braking?1:0)+(c.hit?2:0)+(c.to>=0?(c.to>c.lane?4:8):0)+(c.jam?16:0)+(c.d<0?32:0)+(c.bl||c.bord>0?64:0)]),
   ...(nEnv++&1?{g:G.pi.filter(p=>{const q=lieu(p.e,p.u);return Math.hypot(q[0]-t.px,q[1]-t.py)<1900}).map(p=>[p.id,p.ty,p.e,Math.round(p.u),n1(p.x),p.st,p.c,p.d,+(p.a||0).toFixed(2),p.cx||1])}:{})});evs=[]}
-function mpRecv(o){if(o.t==='q')return NET.send({t:'r',a:o.a,b:Math.round(performance.now()*100)/100});if(o.t==='r')return SY.pong(o);if(o.t==='go')return mpStart(o.cop,o.lv,o.d,o.at);if(o.t==='bye')return mpLost('L’autre joueur a quitté la partie.');if(o.t==='pz')return pause(o.p,1);
+function mpRecv(o){if(o.t==='q')return NET.send({t:'r',a:o.a,b:Math.round(performance.now()*100)/100});if(o.t==='r')return SY.pong(o);if(o.t==='go')return mpStart(o.cop,o.lv,o.d,o.at,o.mt);if(o.t==='bye')return mpLost('L’autre joueur a quitté la partie.');if(o.t==='pz')return pause(o.p,1);
  if(o.t==='i'&&G.mp==='host'&&G.th&&o.q){const t=G.th;t.f=clamp(+o.f||1150,300,2200);t.b=clamp(+o.h||700,150,1500);recale(t,o.q);return}
  if(o.t!=='s'||G.mp!=='cli'||G.mode==='end'||!o.q)return;
  const t=G.th,z=t.sir;if(Math.abs(G.t-o.T)>.3)G.t=o.T;SY.sirAt=o.z||0;recale(t,o.q);if(t.sir&&!z)G.sirT=0;
@@ -2290,9 +2306,9 @@ function duo(m){show('duo');const L=$('duoL'),W=!!GB.wifiJoin,t=x=>{const e=docu
  b('Réglages Bluetooth',()=>GB.settings(),0,'wide')}
 function pickDev(j){let l;try{l=JSON.parse(j)}catch(e){}if(!Array.isArray(l))return;const L=$('duoL'),b=(t,f)=>{const x=document.createElement('button');x.className='btn';x.textContent=t;x.onclick=f;L.append(x)};L.textContent='';L.classList.remove('grp');$('duoP').textContent=l.length?'Choisis l’appareil qui a créé la partie :':'Aucun appareil associé. Associe les deux appareils dans les réglages Bluetooth, puis reviens ici.';for(const d of l)b(d.n,()=>{wait('Connexion à '+d.n+'…');GB.join(d.a)});b('Réglages Bluetooth',()=>GB.settings());b('Actualiser',()=>pickDev(GB.devices()))}
 function wait(m){$('duoL').textContent='';$('duoL').classList.remove('grp');$('duoP').textContent=m}
-function lobby(boss){show('duo');$('duoT').textContent='Connecté';$('duoL').textContent='';$('duoL').classList.remove('grp');if(!boss)return wait('Connecté'+(peer?' à '+peer:'')+'. L’autre joueur choisit le niveau et les rôles.');
- const L=$('duoL');$('duoP').textContent='Choisis le niveau, puis ton rôle. La police gagne si elle percute le voleur. Le voleur gagne s’il disparaît 10 secondes de la carte de la police : sorties, nationale, ville, ronds-points, tout est bon. Accidents illimités, mais ils coûtent cher. La police a la sirène et la carte, le voleur, un nombre compté d’appels de phare.';
- const s=document.createElement('select');s.id='duoLv';s.className='btn';s.innerHTML=LEVELS.map((l,i)=>`<option value="${i}">${i+1}. ${l.n}</option>`).join('');L.append(s);for(const[t,c]of[['Je suis la police',true],['Je suis le voleur',false]]){const x=document.createElement('button');x.className='btn go';x.textContent=t;x.onclick=()=>{G.lv=+s.value;mpGo(c)};L.append(x)}}
+function lobby(boss){show('duo');$('duoT').textContent='Connecté';$('duoL').textContent='';$('duoL').classList.remove('grp');if(!boss)return wait('Connecté'+(peer?' à '+peer:'')+'. L’autre joueur choisit le niveau, la météo et les rôles.');
+ const L=$('duoL');$('duoP').textContent='Choisis le niveau, la météo, puis ton rôle. La police gagne si elle percute le voleur. Le voleur gagne s’il disparaît 10 secondes de la carte de la police : sorties, nationale, ville, ronds-points, tout est bon. Accidents illimités, mais ils coûtent cher. La police a la sirène et la carte, le voleur, un nombre compté d’appels de phare.';
+ const m=document.createElement('select'),s=document.createElement('select'),mets=()=>{const v=m.value;m.innerHTML=`<option value="-1">Météo du niveau : ${TEMPS[LEVELS[s.value].w].toLowerCase()}</option>`+TEMPS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');m.value=v||-1};m.id='duoMt';s.id='duoLv';m.className=s.className='btn';s.setAttribute('aria-label','Niveau');m.setAttribute('aria-label','Météo');s.onchange=mets;s.innerHTML=LEVELS.map((l,i)=>`<option value="${i}">${i+1}. ${l.n}</option>`).join('');mets();L.append(s,m);for(const[t,c]of[['Je suis la police',true],['Je suis le voleur',false]]){const x=document.createElement('button');x.className='btn go';x.textContent=t;x.onclick=()=>{G.lv=+s.value;G.mt=+m.value;mpGo(c)};L.append(x)}}
 $('two').onclick=()=>duo();$('duoX').onclick=()=>{SY.close();if(window.GB)GB.close();home()};
 $('maj').onclick=()=>{if(neuve>0)return;neuve=0;majF='';majUi()};
 if(window.GB&&GB.pret)setTimeout(()=>{neuve=GB.pret()||neuve;majUi()},1500);
