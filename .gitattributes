@@ -1,0 +1,8 @@
+# Les fichiers signés doivent rester identiques à l'octet près
+* text=auto eol=lf
+maj.txt -text
+f/** -text
+maj2/** -text
+*.mp3 binary
+*.png binary
+*.tgz binary
