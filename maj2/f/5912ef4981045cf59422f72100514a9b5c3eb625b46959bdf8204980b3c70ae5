@@ -184,7 +184,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 74</small></h1>
+  <h1>Gyrophare <small id="ver">version 75</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur avant qu’il ne disparaisse 10 secondes de ta carte.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Disparais 10 secondes de la carte de la police, sans être percuté.</small><em id="etR"></em></button>
@@ -584,19 +584,17 @@ function sorties(nid,i){const n=noeud(nid);n.s=n.s||{};if(n.s[i])return n.s[i];c
 // les mêmes, plus la route d'où l'on vient : un rond-point permet de repartir en sens inverse
 function branches(nid,i){const n=noeud(nid),A=n.b[i];if(n.c||!A.out||!A.in&&i!=='I')return sorties(nid,i);n.t=n.t||{};return n.t[i]||(n.t[i]=[...sorties(nid,i),{i,q:TOUR-2*A.f,out:A.out,dev:PI,ret:1}])}
 const defaut=e=>{const b=bout(e);if(!b)return null;return sorties(...b).reduce((a,c)=>c.dev<a.dev?c:a).i};
-/* Le panneau bleu « Autoroute » des ronds-points (choix de l'utilisateur). versAuto : la route à prendre pour rejoindre l'autoroute au plus court, la même d'où qu'on arrive.
-   Un carrefour n'a pas de panneau : on y compte tout droit, tourner coûte très cher (VIRC), pour que suivre les panneaux suffise. */
-const VIRC=4e4;
-function versAuto(id){const n0=noeud(id);if(n0.va)return n0.va;const F=[[0,id,'',null]],V=new Set;
- for(let t=0;F.length&&t<600;t++){let m=0;for(let i=1;i<F.length;i++)if(F[i][0]<F[m][0])m=i;const[c,q,i,p]=F.splice(m,1)[0];if(p&&p.fin)return n0.va=p.b;const n=noeud(q),cle=n.c?q+i:q;if(V.has(cle))continue;V.add(cle);
-  const L=n.c?sorties(q,i):Object.values(n.b).filter(B=>B.out),d=n.c?L.reduce((a,b)=>b.dev<a.dev?b:a):null;
-  for(const B of L){const e=B.out,b=p?p.b:B.i,w=c+(n.c?600+(B===d?0:VIRC):n.R*3)+lien(e).L;if(e[0]==='I')F.push([w,'','',{b,fin:1}]);else{const z=bout(e);if(z)F.push([w,z[0],z[1],{b}])}}}
- return n0.va=null}
-// où le planter : au bord de cette route, juste après l'anneau, là où il ne couvre aucune route quel que soit le sens de la vue. [x, y, cap de la route, côté]
+/* Le panneau bleu « Autoroute » des ronds-points et des carrefours (choix de l'utilisateur). versAuto : la route à prendre pour rejoindre l'autoroute au plus court.
+   Rond-point : la même d'où qu'on arrive. Carrefour : selon la route i d'où l'on vient, car on ne peut pas y repartir en arrière ; sans i, la meilleure de toutes. */
+function versAuto(id,i0=''){const n0=noeud(id),k0=n0.c?i0:'';n0.va=n0.va||{};if(k0 in n0.va)return n0.va[k0];const F=[[0,id,k0,null]],V=new Set;
+ for(let t=0;F.length&&t<600;t++){let m=0;for(let i=1;i<F.length;i++)if(F[i][0]<F[m][0])m=i;const[c,q,i,p]=F.splice(m,1)[0];if(p&&p.fin)return n0.va[k0]=p.b;const n=noeud(q),cle=n.c?q+i:q;if(V.has(cle))continue;V.add(cle);
+  for(const B of Object.values(n.b)){if(!B.out||n.c&&B.i===i)continue;const e=B.out,b=p?p.b:B.i,w=c+(n.c?600:n.R*3)+lien(e).L;if(e[0]==='I')F.push([w,'','',{b,fin:1}]);else{const z=bout(e);if(z)F.push([w,z[0],z[1],{b}])}}}
+ return n0.va[k0]=null}
+// où le planter : au bord de la route o, juste après le croisement, là où il ne couvre aucune route quel que soit le sens de la vue. [x, y, cap de la route, côté]
 const PAW=236,PAH=62,PAR=290/236; // PAR : la place réservée, un peu plus grande, car il garde une taille lisible quand la vue recule
-function placeAuto(n){if(n.pa)return n.pa;const B=n.b[versAuto(n.id)];if(!B)return n.pa=[];const sb=Math.sin(B.b),cb=Math.cos(B.b),l=B.a?160:100;let best=null;
- rech:for(const s of[1,-1])for(let d=n.R+(B.a?215:235);d<n.R+520;d+=35){const x=n.x+sb*d+cb*s*l,y=n.y-cb*d+sb*s*l;let q=0;for(let k=0;k<12&&(!best||q<best[4]);k++){const a=k*PI/6,ca=Math.cos(a),sa=Math.sin(a),[X,Y]=calePan(B.b-a,s,PAW*PAR,PAH*PAR);for(const[u,v]of[[-1,-1],[0,-1],[1,-1],[-1,1],[0,1],[1,1],[-1,0],[1,0]]){const w=X+u*PAW*PAR/2,h=Y+v*PAH*PAR/2;if(!libreR(x+w*ca-h*sa,y+w*sa+h*ca,2))q++}}if(!best||q<best[4])best=[x,y,B.b,s,q];if(!q)break rech}
- return n.pa=best}
+function placeAuto(n,o){const B=n.b[o];if(!B)return[];n.pa=n.pa||{};if(n.pa[o])return n.pa[o];const d0=n.c?B.h-20:n.R+(B.a?215:235);const sb=Math.sin(B.b),cb=Math.cos(B.b),l=B.a?160:100;let best=null;
+ rech:for(const s of[1,-1])for(let d=d0;d<d0+300;d+=35){const x=n.x+sb*d+cb*s*l,y=n.y-cb*d+sb*s*l;let q=0;for(let k=0;k<12&&(!best||q<best[4]);k++){const a=k*PI/6,ca=Math.cos(a),sa=Math.sin(a),[X,Y]=calePan(B.b-a,s,PAW*PAR,PAH*PAR);for(const[u,v]of[[-1,-1],[0,-1],[1,-1],[-1,1],[0,1],[1,1],[-1,0],[1,0]]){const w=X+u*PAW*PAR/2,h=Y+v*PAH*PAR/2;if(!libreR(x+w*ca-h*sa,y+w*sa+h*ca,2))q++}}if(!best||q<best[4])best=[x,y,B.b,s,q];if(!q)break rech}
+ return n.pa[o]=best}
 // du pied du panneau à son centre, à l'écran : juste assez pour qu'il ne touche pas sa route. t : cap de la route à l'écran
 const calePan=(t,s,w,h)=>{const x=Math.cos(t)*s,y=Math.sin(t)*s,d=Math.abs(x)*w/2+Math.abs(y)*h/2;return[x*d,y*d]};
 // traversée d'un carrefour : tout droit, ou un seul virage entre l'entrée et la sortie. s < 1 : plus serré, pour remplir le dessin
@@ -2112,7 +2110,7 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   for(const z of M){for(const o of[-178,-506]){glis(z.M,o)}if(vis(z.gl.bb))glis(z.gl,222)}
   const pose=(q,f)=>{g.save();g.translate(q[0],q[1]);g.rotate(q[2]);f(q);g.restore()};
   // passages piétons et feux : le même feu partout, assez gros pour être vu de loin ; seule la lampe allumée brille. e : 0 rouge, 1 orange, 2 vert
-  const feu=e=>{rc(g,'#0006',-10,-23,27,60,6);rc(g,'#1d222a',-14,-30,28,62,7);const C=['255,59,48','255,181,46','56,224,106'];C.forEach((c,i)=>{if(i===e){dq(g,`rgba(${c},.28)`,0,-19+i*19,21);dq(g,`rgb(${c})`,0,-19+i*19,9)}else dq(g,'#3a424c',0,-19+i*19,7)})};
+  const lampes=[],feu=e=>{if(k.night||k.fog){const m=g.getTransform(),y=-19+e*19;lampes.push([m.c*y+m.e,m.d*y+m.f,e])}rc(g,'#0006',-10,-23,27,60,6);rc(g,'#1d222a',-14,-30,28,62,7);const C=['255,59,48','255,181,46','56,224,106'];C.forEach((c,i)=>{if(i===e){dq(g,`rgba(${c},.28)`,0,-19+i*19,21);dq(g,`rgb(${c})`,0,-19+i*19,9)}else dq(g,'#3a424c',0,-19+i*19,7)})};
   for(const o of DD)o.ps.forEach((q,n)=>{if(ici(q[0],q[1],170)){const e=rougeP(o.e,passages(o.e)[n])?0:2;pose(q,()=>{rc(g,k.road,-97,-32,194,64);g.fillStyle='#f4f5f2';for(let i=-4;i<4;i++)g.fillRect(i*24+4,-25,14,50);for(const s of[-1,1]){rc(g,'#0005',s*112-7,s*44-6,17,17);rc(g,'#1f5fd0',s*112-9,s*44-9,17,17,3);g.fillStyle='#fff';g.beginPath();g.moveTo(s*112-6,s*44+5);g.lineTo(s*112,s*44-6);g.lineTo(s*112+5,s*44+5);g.fill()}for(const s of[-1,1]){rc(g,'#f4f5f2',s>0?4:-90,s*48-4,86,8);g.save();g.translate(s*134,s*78);if(s<0)g.rotate(PI);feu(e);g.restore()}})}});
   for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(G.clk+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>feu(e))}
   for(const q of pres('brd'))if(ici(q[0],q[1],40)){const s=objet(q[3],q[4]);if(q[3]==='touffe')g.drawImage(s.c,q[0]-s.w/2,q[1]-s.h/2,s.w,s.h);else pose(q,()=>g.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h))}
@@ -2157,6 +2155,8 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   if(k.neon||k.fete)for(const z of T3)z.lamp.forEach((q,i)=>{if(ici(q[0],q[1],100))put(i%2?G_PINK:G_CYAN,q[0]+(i%3-1)*40,-q[1],0,.5+.12*Math.sin(G.clk*2+i))});
   if(k.fog){g.setTransform(D,0,0,D,0,0);const q=g.createLinearGradient(0,HT,0,py);for(const[p,a]of[[0,.94],[.3,.84],[.62,.42],[1,.1]])q.addColorStop(p,`rgba(${k.fog},${a})`);g.fillStyle=q;g.fillRect(0,0,W,H);monde(); // seuls les feux percent la brume
     for(const c of G.cars)if(c.vis)sur(c.e,c.u,c.x,c.d<0?PI:0,()=>{for(const w of[-.35,.35])put(c.fa?G_ORG:G_RED,c.k.w*w,c.fa?c.k.l/2:-c.k.l/2+3,0,.8)});if(t&&!rob)sur(t.e,t.u,t.x,0,()=>{for(const w of[-17,17])put(G_RED,w,-47,0,.95)})}
+  // la lampe allumée des feux se voit aussi la nuit et dans la brume
+  if(lampes.length){g.setTransform(1,0,0,1,0,0);for(const[x,y,e]of lampes){const c=['255,59,48','255,181,46','56,224,106'][e];dq(g,`rgba(${c},.3)`,x,y,24*D*S);dq(g,`rgb(${c})`,x,y,9*D*S)}}
   // Météo, dans l'axe de l'écran
   fixe();const x0=-cx/S-90,x1=(W-cx)/S+90,yt=-(py/S+30),top=py/S+30,bt=(H-py)/S+30,Ht=top+bt;
   if(k.wash){g.fillStyle=k.wash;g.fillRect(x0,yt,x1-x0,Ht)}
@@ -2167,7 +2167,7 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   if(k.leaf)for(let i=0;i<34;i++){const a=hash(i,91),b=hash(i,92),r=((b*Ht*3-G.clk*(60+a*90)-G.s*.8)%Ht+Ht)%Ht-bt;g.fillStyle=['#e08a2c','#c9482d','#edc04a'][i%3];g.save();g.translate(x0+a*(x1-x0)+Math.sin(G.clk*1.3+i)*26,Y(r));g.rotate(G.clk*(1+a*2)+i);g.beginPath();g.ellipse(0,0,6.5,3.2,0,0,7);g.fill();g.restore()}
   if(k.flash&&!calm){const q=G.clk%FLASH,a=q<.07?.3:q<.16?.05:q<.34?.24*(1-(q-.16)/.18):0;if(a){g.fillStyle=`rgba(214,226,255,${a})`;g.fillRect(x0,yt,x1-x0,Ht)}}
   {const o=rob?G:t,q=o?o.fl||0:0;if(q>.55){monde();sur(o.e,o.u,o.x,0,()=>{g.globalCompositeOperation='lighter';put(PHARE,0,44+275);g.fillStyle='rgba(255,255,240,.9)';for(const d of[-15,15]){g.beginPath();g.ellipse(d,-44,9,7,0,0,7);g.fill()}});g.globalCompositeOperation='source-over'}}
-  g.setTransform(D,0,0,D,0,0);if(G.mode!=='menu')for(const z of RR)if(!z.n.c)panAuto(z.n);
+  g.setTransform(D,0,0,D,0,0);if(G.mode!=='menu'){const b=bout(G.e),q=G.e[0]==='Q'&&lien(G.e);if(b)noeud(b[0]).ar=b[1];else if(q)noeud(q.n).ar=q.i;for(const z of RR)panAuto(z.n)} // ar : par où l'on est arrivé à ce croisement ; le panneau ne bouge plus ensuite
   // Repères : ce qui arrive en haut de l'écran, puis l'autre joueur
   const tri=(x,y,c,s,b)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-s,y);g.lineTo(x+s,y);g.lineTo(x,y+(b?-s:s));g.fill()};
   if(G.mode==='run'){const hi=G.ahead,r=devant(G,hi+40),[e,u]=surRoute(r,hi-34/S),bord=x=>{const q=lieu(e,u,x),p=ecran(q[0],q[1]);return[clamp(p[0],14,W-14),clamp(p[1],HT+18,H-HB-18)]};
@@ -2179,7 +2179,7 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   g.textAlign='center';g.font=`italic 800 ${Math.max(17,30*Math.min(S,1.2)/Math.max(.8,CAM.z))|0}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;g.lineWidth=5;for(const p of G.fx)if(p.k==='txt'){const q=lieu(p.o.e,p.o.u,p.o.x),z=ecran(q[0],q[1]);if(z[0]<-60||z[0]>W+60||z[1]<HT-20||z[1]>H+40)continue;const L=g.measureText(p.s).width/2+6,x=clamp(z[0],L,W-L),y=z[1]-62*S-p.t*36;g.globalAlpha=1-Math.max(0,p.t/p.life-.6)*2.5;g.strokeStyle='#0b0e13';g.strokeText(p.s,x,y);g.fillStyle='#ffd21f';g.fillText(p.s,x,y);g.globalAlpha=1}
 }
 // le panneau bleu « Autoroute », droit à l'écran, avec la flèche dans le sens de la route
-function panAuto(n){const P=placeAuto(n);if(!P.length)return;const k=Math.max(.9,S*PAH/25),t=P[2]-CAM.a-(G.tilt||0),h=25*k,w=h*PAW/PAH,[dx,dy]=calePan(t,P[3],w,h),[x,y]=ecran(P[0],P[1]),X=x+dx,Y=y+dy;if(X<-w||X>W+w||Y<HT-h||Y>H+h)return;
+function panAuto(n){const P=placeAuto(n,versAuto(n.id,n.ar));if(!P.length)return;const k=Math.max(.9,S*PAH/25),t=P[2]-CAM.a-(G.tilt||0),h=25*k,w=h*PAW/PAH,[dx,dy]=calePan(t,P[3],w,h),[x,y]=ecran(P[0],P[1]),X=x+dx,Y=y+dy;if(X<-w||X>W+w||Y<HT-h||Y>H+h)return;
  g.save();g.translate(X,Y);g.scale(k,k);const l=PAW/PAH*25,b=l/2;g.fillStyle='#0006';rr(g,-b+2,-9.5,l,25,5);g.fill();g.fillStyle='#0b4fa8';g.strokeStyle='#fff';g.lineWidth=2;rr(g,-b+1,-11.5,l-2,23,5);g.fill();g.stroke();
  g.fillStyle='#fff';const i=-b+14;for(const s of[-1,1]){g.beginPath();g.moveTo(i+s*1.7,-7);g.lineTo(i+s*2.8,-7);g.lineTo(i+s*7.3,7);g.lineTo(i+s*1.7,7);g.fill()}g.fillRect(i-7,-2.5,14,1.7);g.font=PF(15);g.textAlign='center';g.textBaseline='middle';g.fillText('Autoroute',1,1,l-46);g.textBaseline='alphabetic';
  g.translate(b-12,0);g.rotate(t);g.lineWidth=3;g.beginPath();g.moveTo(0,6);g.lineTo(0,-6);g.moveTo(-4,-2);g.lineTo(0,-6);g.lineTo(4,-2);g.stroke();g.restore()}
