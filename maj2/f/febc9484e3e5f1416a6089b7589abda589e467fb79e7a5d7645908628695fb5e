@@ -184,7 +184,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 69</small></h1>
+  <h1>Gyrophare <small id="ver">version 70</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur avant qu’il ne disparaisse 10 secondes de ta carte.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Disparais 10 secondes de la carte de la police, sans être percuté.</small><em id="etR"></em></button>
@@ -588,7 +588,7 @@ function traverse(n,A,B,s=1,large){const th=A.b+PI,x=n.x+Math.sin(A.b)*A.h+Math.
  if(Math.abs(t)<.05)return c.dr(Math.hypot(dx,dy));const s1=Math.sin(th),c1=-Math.cos(th),s2=Math.sin(B.b),c2=-Math.cos(B.b),D=s1*c2-c1*s2,d1=(dx*c2-dy*s2)/D,d2=(s1*dy-c1*dx)/D,q=Math.tan(Math.abs(t)/2),T=Math.min(d1,d2,large?1e9:268*q)*.98*s;return c.dr(d1-T).tr(t,T/q).dr(d2-T)}
 const porte=(n,i)=>{const B=n.b[i];return[n.x+Math.sin(B.b)*B.h,n.n+Math.cos(B.b)*B.h]};
 function lien(id){let l=RS.lien.get(id);if(l)return l;const t=id[0];let c,x={};
- if(t==='Q'){const[,n,i,o,tr='']=id.split('|'),N=noeud(n),A=N.b[i],B=N.b[o],th=A.b+PI;if(tr[0]==='c')return lienC(id,N,i,o,tr);if(tr==='t')c=traverse(N,A,B,1,1);else if(N.c)c=traverse(N,A,B);else if(tr==='r'||tr==='s')return lienR(id,N,A,tr);else c=chemin(N.x+Math.sin(A.b)*A.h+Math.cos(th)*A.a,N.y-Math.cos(A.b)*A.h+Math.sin(th)*A.a,th).tr(PI/2-A.f,N.F).tr(-branches(n,i).find(s=>s.i===o).q-(tr?TOUR:0),N.R).tr(PI/2-B.f,N.F);
+ if(t==='Q'){const[,n,i,o,tr='']=id.split('|'),N=noeud(n),A=N.b[i],B=N.b[o],th=A.b+PI;if(tr[0]==='c')return lienC(id,N,i,o,tr);if(tr[0]==='g')return lienG(id,N,i,o,tr);if(tr==='t')c=traverse(N,A,B,1,1);else if(N.c)c=traverse(N,A,B);else if(tr==='r'||tr==='s')return lienR(id,N,A,tr);else c=chemin(N.x+Math.sin(A.b)*A.h+Math.cos(th)*A.a,N.y-Math.cos(A.b)*A.h+Math.sin(th)*A.a,th).tr(PI/2-A.f,N.F).tr(-branches(n,i).find(s=>s.i===o).q-(tr?TOUR:0),N.R).tr(PI/2-B.f,N.F);
   l={id,p:c.p,L:c.L,out:B.out,ao:B.a,cut:N.c||tr==='t'?0:c.p[c.p.length-1].u,n,i,o,tr,R:N.c||tr==='t'?0:N.R,u0:N.c||tr==='t'?0:c.p[1].u}}
  else if(t==='m'||rampeX(id)||sens(id)<0){const o=t==='m'?cel(+id.slice(1)):lien(jum(id));l={id,L:o.L,p:envers2(o.p)}}
  else{const s=id.slice(1),[k,j=0]=s.split('.').map(Number),y=k*CEL,h=q=>hash(k*11+j*5+q,310+(INV[t]||t).charCodeAt(0)),r=(a,b,q)=>a+(b-a)*h(q),sg=h(0)<.5?1:-1;
@@ -627,6 +627,14 @@ function lienR(id,N,A,tr){const th=A.b+PI,[r,a]=SR[N.R],large=tr==='r'&&A.a,la=l
 /* « |c » : couper à travers le rond-point. Du point où la voiture pivote (cx_y, en pas de 8 depuis le centre) : une ligne droite vers la route o, puis un arc qui la pose sur la voie de droite, avant l'îlot.
    La droite commence en arrière (CB) : la voiture a de la place pour pivoter. */
 const CB=240,idC=(N,i,o,x,y)=>`Q|${N.id}|${i}|${o}|c${Math.round((x-N.x)/8)}_${Math.round((y-N.y)/8)}`;
+/* Le grand dérapage : un seul chemin, d'un trait, de la voiture à la route choisie. Elle file d'abord tout droit sur son élan (d), puis tourne en grand (rayon GD, côté s) vers la route.
+   Le nom du lien dit tout (c : place, d, cap en degrés, côté) : à deux, l'autre appareil retrouve exactement le même. */
+const GD=130,idG=(N,i,o,x,y,d,h,s)=>`Q|${N.id}|${i}|${o}|g${Math.round((x-N.x)/2)}_${Math.round((y-N.y)/2)}_${Math.round(d/4)}_${Math.round(tourne(h)*57.29578)}_${s>0?1:0}`;
+// deux virages reliés par une droite, calculés exactement : on garde le plus court, en préférant les virages larges
+function lienG(id,N,i,o,tr){const B=N.b[o],[a,b,c4,hd,cs]=tr.slice(1).split('_').map(Number),x=N.x+a*2,y=N.y+b*2,d=c4*4,h0=hd/57.29578,s1=cs?1:-1,sb=Math.sin(B.b),cb=Math.cos(B.b),X=x+Math.sin(h0)*d,Y=y-Math.cos(h0)*d,tr0=a=>{a=tourR(a);return a>6.28?0:a};let best=null;
+ for(const f of[N.R+70,N.R+170,N.R+300]){const fin=Math.min(B.h,f);for(const R1 of[GD,100,75,55])for(const r of[240,170,120,80,55])for(const s2 of[1,-1]){const qx=N.x+sb*fin+cb*(B.a+s2*r)-X-s1*R1*Math.cos(h0),qy=N.y-cb*fin+sb*(B.a+s2*r)-Y-s1*R1*Math.sin(h0),D=Math.hypot(qx,qy),q=(s2*r-s1*R1)/D;if(!(Math.abs(q)<1))continue;
+  const h=Math.atan2(qx,-qy)-Math.asin(q),t1=tr0((h-h0)*s1),t2=tr0((B.b-h)*s2),l=D*Math.sqrt(1-q*q),n=t1*R1+t2*r+l+30*(t1+t2)+9*(GD-R1)+1.5*(240-r)-fin;if(!best||n<best.n-.01)best={n,R1,r,t1:t1*s1,t2:t2*s2,l,fin}}}
+ const c=chemin(x,y,h0).dr(d).tr(best.t1,best.R1).dr(best.l).tr(best.t2,best.r),f=c.L;c.dr(B.h-best.fin);const l={id,p:c.p,L:c.L,out:B.out||'x'+N.id.slice(1),ao:B.a,cut:0,n:N.id,i,o,tr,R:0,u0:0,gd:d,gf:f};RS.lien.set(id,l);return l}
 function lienC(id,N,i,o,tr){const B=N.b[o],[a,b]=tr.slice(1).split('_').map(Number),x=N.x+a*8,y=N.y+b*8,sb=Math.sin(B.b),cb=Math.cos(B.b),fin=Math.min(B.h,N.R+70);let T=0,h=0,D=0,t=0,r=240;
  for(let q=0;q<30;q++){const k=fin-T,dx=N.x+sb*k+cb*B.a-x,dy=N.y-cb*k+sb*B.a-y;h=Math.atan2(dx,-dy);D=Math.hypot(dx,dy);t=clamp(tourne(B.b-h),-2.4,2.4);const v=Math.tan(Math.abs(t)/2);r=Math.min(240,Math.max(60,D*.9/Math.max(.01,v)));T+=(r*v-T)*.5}
  const c=chemin(x-Math.sin(h)*CB,y+Math.cos(h)*CB,h).dr(CB+Math.max(0,D-T)).tr(t,r).dr(B.h-fin),l={id,p:c.p,L:c.L,out:B.out||'x'+N.id.slice(1),ao:B.a,cut:0,n:N.id,i,o,tr,R:0,u0:0};RS.lien.set(id,l);return l} // sortie d'autoroute : elle la remonte à contre-sens
@@ -657,7 +665,7 @@ function ecart(A,B){{const a=anneau(A),b=a&&anneau(B);if(b&&a.n===b.n)return tou
 /* La même règle partout : route, rond-point ou carrefour. Seuls comptent le rayon du virage (vlim), l'angle dont on tourne (part) et la vitesse.
    part : de 0 (tout droit) à 1,1 (demi-tour) ; 0,5 pour 20°, 0,9 pour 57°, 1 pour 90°. Un virage léger pousse peu et se prend plus vite, un virage serré ou long pousse à fond ; aucun seuil entre les deux.
    Jamais sur une bretelle ; sur l'autoroute, les virages tiennent environ 200 km/h (VAUT). serre : virage assez marqué pour avoir des chevrons au bord de la route. */
-const coupeQ=e=>e[0]==='Q'&&(e.endsWith('|t')||e.includes('|c')),virage=(e,m)=>!!m.k&&!rampe(e)&&!coupeQ(e),part=m=>1.1*(1-Math.exp(-Math.abs(m.k*m.l)/.576)),serre=(e,m)=>virage(e,m)&&Math.abs(m.k*m.l)>.38&&vlim(m.k,0)<140;
+const coupeQ=e=>e[0]==='Q'&&(e.endsWith('|t')||e.includes('|c')||e.includes('|g')),virage=(e,m)=>!!m.k&&!rampe(e)&&!coupeQ(e),part=m=>1.1*(1-Math.exp(-Math.abs(m.k*m.l)/.576)),serre=(e,m)=>virage(e,m)&&Math.abs(m.k*m.l)>.38&&vlim(m.k,0)<140;
 const vlim=(k,w)=>k?LIMV*Math.sqrt(1/Math.abs(k))*ADH[w]:999,tenable=(e,m)=>vlim(m.k,G.L.w)*Math.sqrt(.5+.5/part(m));
 // les virages à venir : [{d = distance, lim = vitesse tenable, k = sens, l = longueur}]
 function virages(A,D){const w=G.L.w,r=[];for(const z of devant(A,D)){const c0=z.e==='M'?celA(z.a):null;for(const base of c0?[c0,cel(c0.k+1)]:[null]){const p=base?base.p:lien(z.e).p,o=base?base.o:0;for(const m of p){if(!virage(z.e,m)||o+m.u+m.l<=z.a||o+m.u>=z.b)continue;const d=z.s+Math.max(0,o+m.u-z.a);if(d<D)r.push({d,lim:tenable(z.e,m),k:m.k,l:m.l,e:z.e})}}}
@@ -681,10 +689,10 @@ const rangeL=(d,e)=>Math.min(Math.max(200,Math.abs(d)*7),e==='M'?1e9:Math.max(15
 function rabat(A){const d=A.x-(A.gx||0)-cibleX(A,A.e,A.u);A.rb=!surA(A)&&!coupeQ(A.e)&&Math.abs(d)>12?{e:A.e,l:A.lane,u:A.u,d,L:rangeL(d,A.e),a:0}:null}
 function range(o,dt){const r=o.rb;if(!r)return 0;const t=o.u-r.u;if(o.e!==r.e||o.lane!==r.l||o.dem||o.out||o.spin||t>r.L||t<-5){o.rb=null;return 0}const k=clamp(t/r.L,0,1);r.a=Math.atan(-r.d*6*k*(1-k)/r.L);return rangeX(r,o.u+vitS(o)*.1)}
 // le chemin que la voiture va suivre, en partant d'elle, jusqu'à la route choisie : toujours d'un seul trait
-function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.x);p.moveTo(w[0],w[1])}
+function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&!A.dem.gd&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.x);p.moveTo(w[0],w[1])}
   if(q){let u=q.u,e=A.e,c0=lieu(A.e,A.u,A.x),c1=c0;if(!q.ph){const l=lien(A.e),uE=Math.min(l.L-5,A.u+numD(A)/Math.max(30,q.dc)),z=uE-A.u;for(let s=25;s<z;s+=25)pt(A.e,A.u+s,A.x*(1-s/z));c0=lieu(A.e,uE);p.lineTo(c0[0],c0[1]);c1=[c0[0]+Math.sin(c0[2])*110,c0[1]-Math.cos(c0[2])*110];({id:e,u}=cibleQ({e:A.e,u:uE,x:0},q))} // elle glisse encore, puis pivote et repart vers la route choisie
     const f=Math.min(u+170,lien(e).L-2),w=lieu(e,f);p.bezierCurveTo(c1[0],c1[1],w[0]-Math.sin(w[2])*110,w[1]+Math.cos(w[2])*110,w[0],w[1]);B={e,u:f,lane:0,sel:null};deb=1}
-  else if(A.dem&&A.dem.j&&!A.dem.inv&&jum(A.e)){const e=jum(A.e),w=lieu(A.e,A.u,A.x),f=Math.min(lien(e).L-5,Math.max(5,lien(A.e).L-A.u+70)),z=lieu(e,f,cibleX(A,e,f));p.bezierCurveTo(w[0]+Math.sin(w[2])*130,w[1]-Math.cos(w[2])*130,z[0]-Math.sin(z[2])*110,z[1]+Math.cos(z[2])*110,z[0],z[1]);B={e,u:f,lane:1,sel:A.dem.j};deb=1} // geste tout au bout : demi-tour sur la route, puis elle revient prendre la rue choisie
+  else if(A.dem&&A.dem.j&&!A.dem.gd&&!A.dem.inv&&jum(A.e)){const e=jum(A.e),w=lieu(A.e,A.u,A.x),f=Math.min(lien(e).L-5,Math.max(5,lien(A.e).L-A.u+70)),z=lieu(e,f,cibleX(A,e,f));p.bezierCurveTo(w[0]+Math.sin(w[2])*130,w[1]-Math.cos(w[2])*130,z[0]-Math.sin(z[2])*110,z[1]+Math.cos(z[2])*110,z[0],z[1]);B={e,u:f,lane:1,sel:A.dem.j};deb=1} // geste tout au bout : demi-tour sur la route, puis elle revient prendre la rue choisie
   const r0=!deb&&A.rb&&A.rb.e===A.e?A.rb:null;let rg=null,Q=0,x=0;if(!deb){d=A.x-cibleX(A,A.e,A.u)-(r0?rangeX(r0,A.u):0);if(Math.abs(d)>2)rg={u:A.u,d,L:rangeL(d*.7,A.e)}}
   for(const z of devant(B,surM(A)?1900:9000)){const e=z.e,k=e[0]==='Q',l=e==='M'?null:lien(e),a=z.a,b=Math.min(z.b,l?l.L:1e9,Q&&!k?a+420:1e9);
     if(z.s>0){const X=x+(z.dx-(z.d0||0))-cibleX(A,e,a);rg=Math.abs(X)>2?{u:a,d:X,L:rangeL(X,e)}:null}
@@ -781,7 +789,7 @@ const KDEP=24,DEP=6000; // départ : dans la tranche KDEP, pour laisser de la ro
 const newRun=()=>({car:P.car,up:[0,0,0],lv:0,lives:LIVES,dif:P.dif,t:0,pend:null}),cur=()=>P.run||newRun();
 // prend une voiture : son dessin, son gabarit, son comportement
 function skin(){const d=G.mp||P.side!=='rob',i=cur().car;Object.assign(COP,d&&!G.mp?POL[i].S:POL[1].S);Object.assign(ROB,d?VOL[1].S:VOL[i].S)}
-function take(c){G.c=c;skin();const l=$('lever');l.setAttribute('aria-valuemin',c.vn);l.setAttribute('aria-valuemax',c.vm)}
+function take(c){G.c=c;skin();const l=$('lever');l.setAttribute('aria-valuemin',0);l.setAttribute('aria-valuemax',c.vm)}
 const ZERO=()=>({ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',srt:0,vs:null,bar:null,sa:0,kb:null,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,yv:0,spin:0,calm:0,viol:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,ag:1,sq2:0,perd:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,cr:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,gv:0,be:0,bv:0,ld:0,td:null,tour:0,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,spT:0,ann:{},pi:[],pas:new Set,piT:0});
 const rival=(c,v,x)=>({c,v,x:0,vx:0,dodge:0,burst:0,rest:0,rot:0,seen:0,sw:2,inv:0,haz:0,f:900,b:500,s:0,fil:0,fib:0,...x});
 function start(i,duo){const r=cur();take(carOf(r));Object.assign(G,ZERO(),{mode:'run',role:!duo&&P.side==='rob'?'rob':'cop',mp:duo||null,lv:i,L:level(i),v:125,lever:levier(G.c,132),seed:i*131+7});carte();G.s=0;place0(G,'M',cel(KDEP).o+DEP,1);CAM.a=null;CAM.o=0;
@@ -937,7 +945,10 @@ function roulM(c,dt,d){const L=G.L,cs=G.cars,t=G.th;
   if(!c.jam&&c.lane===0&&c.to<0&&c.kind!=='truck'){let m=0,rr=0;for(const o of cs)if(surM(o)){if(o.lane===1&&Math.abs(o.u-c.u)<150)m=1;else if(o.lane===2&&Math.abs(o.u-c.u)<170)rr=1}if(m&&rr&&front>70)want=c.vd+34}
   // quelqu'un remonte l'autoroute à contre-sens : on garde sa file, on lève le pied, et on klaxonne s'il vient droit sur nous
   let con=0;if(G.mode!=='menu')for(const A of acteurs())if(surX(A)){const z=vue('M',A),s=z.u-c.u;if(s>-200&&s<3000){con=1;want=Math.min(want,100*L.ts);if(s>0&&s<1000&&Math.abs(z.x-c.x)<62){want=Math.min(want,60*L.ts);if(!c.kl&&s<800){c.kl=1;snd.honk()}}}}
-  want=arr&&c.x>150?0:Math.max(56*L.ts,want);c.braking=want<c.v-6;c.v+=clamp(want-c.v,-125*dt,(c.dvT>0&&c.dv>0||c.rush>0||c.kx||c.jam&&c.op?80:42)*dt);c.u+=vitS(c)*dt;
+  // un joueur presque arrêté devant (ou la file qui attend derrière lui) : on le contourne si une file est libre, sinon on freine jusqu'à l'arrêt
+  let stop=0;if(G.mode==='run'){for(const A of acteurs())if(surM(A)&&A.v<50&&A.u>c.u&&A.u-c.u<2600&&Math.abs(A.x-c.x)<70&&c.to<0&&c.lane<3&&A.u-c.u>150)for(const l of[c.lane-1,c.lane+1])if(l>=0&&l<3&&Math.abs(VX.M[l]-A.x)>70&&place(c,l)){c.to=l;c.blink=0;c.warnT=.2;c.q=230;break}
+   if(fv<50*L.ts&&front<70+vitS(c)*Math.max(0,c.v-fv)/125*.8){want=Math.min(want,Math.max(0,fv-(front<26?14:0)));stop=1}}
+  want=arr&&c.x>150||stop&&want<1?0:Math.max(stop?0:56*L.ts,want);c.braking=want<c.v-6;c.v+=clamp(want-c.v,-125*dt,(c.dvT>0&&c.dv>0||c.rush>0||c.kx||c.jam&&c.op?80:42)*dt);c.u+=vitS(c)*dt;
   if(c.to>=0){c.blink+=dt;if(c.blink>c.warnT){const dx=VX.M[c.to]-c.x,q=dt*(c.q||165);c.x+=clamp(dx,-q,q);c.rot=clamp(dx*.004*(c.q||165)/165,-.17,.17);if(Math.abs(dx)<1){c.x=VX.M[c.to];c.lane=c.to;c.to=-1;c.rot=0;c.q=0;c.plan=null;c.next=rnd(2,7)/(.45+d)}}}
   else if(c.lane<3&&!con&&(c.next-=dt)<0){c.next=rnd(1.4,5.5)/(.4+d);let vis=false;for(const A of acteurs())if(surM(A)&&c.u-A.u>-600&&c.u-A.u<A.f+300)vis=true;
     if(vis){const A=alarme(),mine=A&&surM(A);if(R()<.16*d&&approche(c)>330&&!(mine&&c.lane===A.lane))c.brk=rnd(.8,1.5);
@@ -1037,19 +1048,21 @@ function pose0(o){o.vi=o.vp=o.mg=o.gx=o.gv=o.be=o.bv=o.ld=o.dx=o.dr=0}
    Plus la voiture était arrivée vite, plus il faut reprendre de vitesse avant que les pneus raccrochent (g). j : après un virage trop rapide au carrefour, elle dure au moins jusqu'à la sortie. s/n : moyenne de la note sur toute la reprise ; le temps de réagir (REACR) ne compte pas. */
 const MARGER=[56,44,34],ADHR=[.78,.7,.62],AIDEAL=.07,REACR=.4,NOTES=[[.72,'Excellent','#5be37a'],[.38,'Bon','#ffd21f'],[-1,'Mauvais','#ff6b57']],
  noteDe=m=>NOTES.find(q=>m>=q[0]),noteL=e=>{const a=Math.abs(e);return a<=AIDEAL?1:Math.max(0,1-(a-AIDEAL)/(e<0?.22:.26))},
- ideal=o=>levier(o.c,Math.max(64,Math.min(o.v+MARGER[G.L.w],vitVirage(o)*1.04)));
+ ideal=o=>o.dem&&o.dem.gd?levier(o.c,o.dem.vb+34):levier(o.c,Math.max(64,Math.min(o.v+MARGER[G.L.w],vitVirage(o)*1.04)));
 /* Le levier compte aussi pendant la perte de contrôle (herbe, tête-à-queue, choc, terre-plein). gere() : de 0 (mal dosé) à 1 (bien dosé), avec la même bonne position que pour la reprise.
    allant() : la part de vitesse et de temps que cela donne. Les voitures du jeu ont leur propre erreur (er). */
 const gere=o=>noteL(o===G?G.lever-ideal(o):o.er??.18),allant=n=>.7+.6*n,dansH=(o,n,dt)=>{o.hn=(o.hn||0)+dt;o.hs=(o.hs||0)+n*dt},notH=o=>{if(o.rp&&o.hn){o.rp.n+=o.hn;o.rp.s+=o.hs}o.hn=o.hs=0};
 function reprise(o,ex,j=0,d=0){if(o.fan||G.mode!=='run'||ex<4)return;const g=clamp(16+ex*.5,20,100);if(o.rp){o.rp.v1=Math.max(o.rp.v1,o.v+g);return}o.rp={t:0,j,d,v1:o.v+g,s:0,n:0,k:0,f:R()*6,a:1,id:ideal(o),er:o===G?0:rnd(-.26,.36)}}
 // une étape de la reprise. ctl : position du levier. Rend la part de l'accélération qui passe à la route
-function repart(o,dt,ctl,goal){const r=o.rp;if(!r)return 1;if(o.out||o.spin||o.dem){o.rp=null;return 1}r.t+=dt;r.id=ideal(o);const l=o===G?ctl:clamp(r.id+(r.er*=Math.exp(-dt*.45)),0,1),e=l-r.id;
-  if(o===G&&goal<o.v-14&&r.t>REACR){o.rp=null;return 1} // il freine pour autre chose : la reprise est finie
+function repart(o,dt,ctl,goal){const r=o.rp;if(!r)return 1;if(o.out||o.spin||o.dem){o.rp=null;return 1}r.t+=dt;r.id=r.gT?Math.min(r.gi,ideal(o)):ideal(o);const l=o===G?ctl:clamp(r.id+(r.er*=Math.exp(-dt*.45)),0,1),e=l-r.id;
+  if(o===G&&!r.gT&&goal<o.v-14&&r.t>REACR){o.rp=null;return 1} // il freine pour autre chose : la reprise est finie
   if(r.t>REACR){r.n+=dt;r.s+=noteL(e)*dt}
   const x=clamp((e-AIDEAL)/.3,0,1),m=clamp((-e-AIDEAL)/.3,0,1),w=G.L.w;r.k+=(x-r.k)*Math.min(1,dt*(x>r.k?5:7));const q=r.f;r.f+=dt*(6.2+1.6*r.a);if(Math.floor(q/PI)!==Math.floor(r.f/PI)){r.a=rnd(.65,1.2);if(r.k>.25&&peutVoir(o))snd.squeal((o===G?.45:.2)*r.k)}
   r.y=r.k*r.a*[.36,.4,.42][w]*Math.sin(r.f);r.x=-r.k*r.a*[22,26,30][w]*Math.sin(r.f-.9);
   if(peutVoir(o)&&R()<dt*46*r.k){const[a,b]=coin(o,R()<.5?-17:17,-40);smoke(a,b,o.v*.2,w>1?'245,249,252':w?'200,212,224':'226,228,232',o)}
   if(o===G&&r.k>.3)G.shake=Math.max(G.shake,.22*r.k);
+  // en travers après le terre-plein : lever le pied au bon moment la remet droite et garde l'élan ; à fond, elle se balance et perd sa vitesse, longtemps
+  if(r.gT){r.gl+=dt*(.5+.75*noteL(e))/r.gT;if(o.v>58)o.v=Math.max(58,o.v-[72,66,60][w]*r.k*dt);if(r.gl<1)return Math.min(1-r.k,.5);r.gT=0;r.v1=o.v+16;if(r.d||o.v>=vitVirage(o)*.9||r.t>1.2)r.v1=0}
   if(o.v>=(r.j&&o.e[0]==='Q'?r.v1:Math.min(r.v1,vitVirage(o)*.96))||r.t>5.5){if(r.d&&o===G&&r.n<.4)return ADHR[w];o.rp=null;if(o===G&&r.n>(r.d?.3:.5))note(r.s/r.n)}
   return ADHR[w]*(1-.62*Math.max(r.k,x*.6))*(1-.6*m)}
 // le mot furtif à côté de la voiture du joueur
@@ -1064,16 +1077,16 @@ function noteVirage(dt){const N=G.nv||(G.nv={n:0,s:0,b:0,d:0,z:0,g:0});if(G.rp||
   if(L*FONCE<G.c.vm&&G.t>N.z){N.n+=dt;N.s+=noteV(G.v/L)*dt;N.d=0;if(cible(G))N.b+=dt}
   else if(N.n){N.d+=vitS(G)*dt;if(N.d>240){if(N.n>.35&&N.b<N.n*.3)note(Math.min(N.s/N.n,noteG(N.g)));N.n=N.s=N.b=N.d=N.g=0}}}
 function laboure(o,dt,gaz=0){const q=o.td;if(o.e[0]!=='Q'){o.td=null;o.tour=0;return}if(!coupeQ(o.e)){if(q.n>1){o.td=null;return}if(!q.n){q.n=1;o.bv=(o.bv||0)+q.s*(2+5*q.F);reprise(o,q.ex||0)}return}
-  const l=lien(o.e),N=noeud(l.n),r=N.c?l.L*.24:Math.sqrt(Math.max(1,(N.R-58-VOIE2)**2-46**2)),a=l.L/2-r,b=l.L/2+r,but=Math.max(33,q.lim*.86-q.ex*.24)*(o===G?.85+.3*gere(o):1);
+  const l=lien(o.e),N=noeud(l.n),r=N.c?l.L*.24:Math.sqrt(Math.max(1,(N.R-58-VOIE2)**2-46**2)),a=l.L/2-r,b=l.L/2+r;
   const secoue=F=>{if(peutVoir(o)){terre(o,3+6*F|0);snd.squeal((o===G?.6:.25)*(.5+F))}};
   if(!q.n&&o.u>a){q.n=1;q.ex=Math.max(0,o.v-q.lim);q.F=clamp(q.ex/130,.1,1);secoue(q.F);o.bv=(o.bv||0)+q.s*(2.5+7*q.F)}else if(q.n===1){q.n=2;q.u=o.u}
-  if((q.n===1||q.n===2)&&o.v>but)o.v=Math.max(but,o.v-(o.v-but)*2*vitS(o)*dt/Math.max(50,b-o.u)); // elle ralentit peu à peu, sur toute la traversée, dès la bordure
+  if((q.n===1||q.n===2)&&o.v>60)o.v=Math.max(60,o.v-[22,26,30][G.L.w]*dt); // elle file sur son élan : l'herbe la retient à peine, c'est au joueur de freiner
   if(q.n===2){const w=BALANCE[G.L.w],g=Math.max(0,gaz),vit=clamp(o.v/150,.4,1);
     if((q.st=(q.st??.12)-dt)<0){q.st=rnd(.32,.6);q.s=R()<.85?-q.s:q.s;q.am=rnd(.65,1.1);if(peutVoir(o))snd.squeal((o===G?.5:.2)*vit)} // elle part d'un côté puis de l'autre, au hasard
     q.dx=(q.dx||0)+(-q.s*95*vit*(q.am||1)-(q.dx||0))*Math.min(1,dt*6);
     if(peutVoir(o)){if(R()<dt*46*(.3+vit))terre(o,1+3*vit|0);if(o===G)G.shake=Math.max(G.shake,N.c?.12+.36*vit:.08+.2*vit)}
     o.bv=(o.bv||0)+q.s*(.55+.45*g)*(q.am||1)*Math.min(1,.55+q.F)*vit*w*w*dt; // plus on garde de gaz, plus elle part ; jamais de tour toute seule
-    if(o.u>b){q.n=3;o.v=Math.min(o.v,but+12);reprise(o,q.ex);secoue(.25+.2*q.F)}}}
+    if(o.u>b){q.n=3;o.rp=null;reprise(o,Math.max(5,q.ex));if(o.rp)Object.assign(o.rp,{gl:0,gT:1.4+q.ex/50,gi:levier(o.c,Math.max(64,o.v*.5))});secoue(.25+.2*q.F)}}}
 /* Rond-point à deux voies : on roule sur celle du dehors, celle du dedans sert à glisser et à se rattraper. À l'entrée et à la sortie on tourne à droite, donc la voiture part à gauche, vers cette deuxième voie.
    marge() : la place en plus de ce côté-là ; elle s'ouvre sur la bretelle d'entrée et se referme sur celle de sortie. */
 function marge(o){if(o.e[0]!=='Q')return 0;const l=lien(o.e),N=noeud(l.n);if(N.c||coupeQ(o.e))return 0;if((o.gx||0)*(l.tr==='r'?1:-1)<=0)return Math.abs(voieQ(o))+(l.ri?VOIE2-largeR(l,o.u):0);if(!l.R)return l.ri?lerp(80,VOIE2,largeR(l,o.u)/VOIE2):VOIE2;const f=(i,k)=>lerp(N.b[i].a?.65:0,1,clamp(k,0,1));return VOIE2*(o.u<l.u0?f(l.i,o.u/l.u0):o.u>l.cut?f(l.o,(l.L-o.u)/Math.max(1,l.L-l.cut)):1)}
@@ -1171,7 +1184,21 @@ const tourV=o=>{const q=o.dem.j,l=lien(o.e),n=noeud(l.n);return CAM.tour.d=q?tou
 function demiQ(o,j){if(o.e[0]!=='Q'||o.dem||o.out||o.spin||!j&&!libreX(o))return false;const l=lien(o.e),B=noeud(l.n).b[l.i];let pl=1e9,min=0;const rond=!noeud(l.n).c,tard=j?clamp(l.R?1:o.u/l.L,0,1):0;
   if(l.R&&j&&o.u>l.cut-10)pl=1e9;else if(l.R){if(o.u>l.cut-10||o.u<l.u0&&!B.out)return false;if(!l.tr)o.e+='|1';o.qi=l.i}else{if(l.tr!=='r'&&!j&&!B.out)return false;pl=l.L-o.u-(l.tr==='r'?l.rb+20:PQ);if(pl<numD(o)/900+5){if(!j)return false;pl=1e9}else if(l.tr!=='r'){pl=Math.min(pl,Math.max(30,l.L*(.5+.2*Math.min(1,exD(o)/150))-o.u));min=j?40:0}}
   const e0=rond&&o.td?Math.max(0,o.td.lim+o.td.ex-DEMI.V-exD(o)):0;demi(o,0,pl,min);o.dem.j=j;o.dem.T+=e0*(DEMI.P[G.L.w]+.005);if(j){const t=.25+(l.tr==='t'&&rond?.5:0)+o.dem.ex*.005+.9*tard;o.dem.T+=t;o.dem.R+=95*tard;if(o===G){CAM.tour.T+=t;CAM.tour.k=tourV(o)}} // tourner trop vite coûte bien plus que freiner avant, et d'autant plus qu'on allait vite
+  if(j||coupeQ(o.e))grand(o,l,j||l.i,tard);
   o.dem.X=o.dem.Y=0;o.lane=0;o.dem.q=1;o.dem.j=j;o.dem.rd=rond&&(!!j||coupeQ(o.e));return true}
+// Le grand dérapage commence, à la place et au cap exacts de la voiture. Plus elle va vite, plus elle file loin avant de tourner, et plus c'est long. q.vb : l'allure du virage bien dosé, pour la durée voulue
+function grand(o,l,j,tard){const q=o.dem,N=noeud(l.n),B=N.b[j],p=lieu(o.e,o.u,o.x),h=p[2],w=G.L.w,ex=exD(o),fx=Math.sin(h),fy=-Math.cos(h),rx=p[0]-N.x,ry=p[1]-N.y,av=rx*fx+ry*fy,cote=rx*rx+ry*ry-av*av,bord=N.c?(Object.values(N.b).some(b=>(b.out||b.a)&&Math.abs(tourne(b.b-h))<.4)?150:70):Math.sqrt(Math.max(0,(N.R+40)**2-cote)),
+  pl=Math.max(0,bord-GD-av),dcm=[330,300,270][w],bes=Math.max(0,(o.v**2-DEMI.V**2)*K/2),d=clamp(Math.max(Math.min(bes/150,pl),bes/dcm),0,Math.max(pl,0)+260);
+  const tb=tourne(Math.atan2(N.x+Math.sin(B.b)*N.R-p[0]-fx*d,-(N.y-Math.cos(B.b)*N.R-p[1]-fy*d))-h),s=j===l.i?-1:tb<0?-1:1,id=idG(N,l.i,j,p[0],p[1],d,h,s),m=lien(id),c=o===G?lieu(o.e,o.u,CAM.o):null;
+  o.H.push({e:o.e,a:o.ent,b:o.u});if(o.H.length>12)o.H.shift();o.e=id;o.u=o.ent=0;o.x=o.vx=0;o.td=null;o.tour=0;o.sel=null;o.pw=null;o.vi=o.vp=0;o.rp=null;q.gd=1;q.ph=1;q.t=0;q.sg=s;q.v0=o.v;q.y=o.yaw||0;q.ex=ex;q.dcg=m.gd>8?bes/m.gd:dcm;
+  const T=(1.25+ex*.0098+.5*tard)*[1,1.15,1.3][w],t1=m.gd>8?2*m.gd/(vitS(o)+vsol(DEMI.V,.12)):0;q.T=T;q.vb=clamp((m.gf-m.gd)/Math.max(.5,T-t1)/K*.9,38,92);
+  if(c){const z=lieu(id,0);CAM.o=(c[0]-z[0])*Math.cos(z[2])+(c[1]-z[1])*Math.sin(z[2]);CAM.tour=null;o.veut=0;annonce()}}
+// Pendant le grand dérapage, le levier décide de tout : bien dosé, elle tourne vite ; trop de gaz, elle patine, fume, se balance et traîne ; pas assez, elle se traîne ; levier tout en bas, elle s'arrête
+function derive(o,q,dt){const m=lien(o.e),moi=o===G;let f=.8;if(moi){doseP(o,dt);const e=G.lever-ideal(o),b=1-noteL(e);f=(1-.52*(e>0?Math.max(b*.6,q.k):b))*Math.min(1,G.lever/BAS)}else q.t+=0;
+  const vt=q.vb*f,dr=o.u<m.gd;o.v=o.v>vt?Math.max(vt,o.v-(dr?Math.max(q.dcg,moi&&G.lever<BAS?200:0):130)*dt):Math.min(vt,o.v+70*dt);const du=vitS(o)*dt;o.u+=du;o.s+=du;
+  const a=clamp(o.u/Math.max(120,m.gd),0,1),z=clamp((m.gf-o.u)/260,0,1),k=q.k||0,be=q.sg*(.35+.95*Math.min(1,q.ex/130))*douce(a)*douce(z);o.yaw=q.y*(1-douce(a))+be+.34*k*Math.sin((q.tp||0)*7.5);o.x=-26*k*Math.sin((q.tp||0)*7.5-.9)*douce(z);o.vx=0;
+  if(moi)G.shake=Math.max(G.shake,.12+.3*clamp(o.v/160,0,1));
+  if(o.u>=m.gf){o.dem=null;o.x=o.yv=0;o.yaw=o.wob=0;o.bk=0;o.lv0=null;o.slip=o.viol=0;finDT(o,q);return 1}}
 // le pivot commence : la voiture passe sur sa nouvelle traversée, à la place exacte où elle est, encore tournée dans l'autre sens
 function cibleQ(o,q){const l=lien(o.e),n=noeud(l.n),p=lieu(o.e,o.u,o.x);let id,u;
   if(!n.c&&(q.j||coupeQ(o.e))){id=idC(n,l.i,q.j||l.i,p[0],p[1]);const z=lieu(id,0);u=(p[0]-z[0])*Math.sin(z[2])-(p[1]-z[1])*Math.cos(z[2])}
@@ -1191,15 +1218,16 @@ function finDT2(o,q){if(o===G&&q.ap)G.apG={d:q.ap,t:o.t+.05};if(q.rd)reprise(o,M
 /* Dans un croisement, c'est le levier du joueur qui fait pivoter la voiture : à la bonne position (ideal(), la même que pour la reprise), elle tourne vite et court. Sans gaz, elle traîne. Trop de gaz : elle patine, se balance et s'élargit (q.k).
    Le virage se termine toujours. Ce dosage compte dans la note de la reprise. Rend la vitesse du pivot. */
 function doseP(o,dt){const q=o.dem,e=G.lever-ideal(o),x=clamp((e-AIDEAL)/.3,0,1),m=clamp((-e-AIDEAL)/.3,0,1);q.tp=(q.tp||0)+dt;q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*5);if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+noteL(e)*dt}G.shake=Math.max(G.shake,.3*q.k);return q.rt=1.2-.42*m-.42*q.k}
-function pivote(o,dt,e){const q=o.dem;q.t+=o===G&&q.ph&&(q.q||q.j)?dt*doseP(o,dt):dt;o.bk=q.ph?.3:.95;o.pk=0;if(q.q&&!q.ph&&o.e[0]!=='Q'){q.q=0;if(!deux(o.e)&&!rampe(o.e)){o.dem=null;return}[q.X,q.Y]=posD(o);o.lane=deux(o.e)||rampeX(o.e)?1:0} // elle est déjà sortie du croisement : demi-tour ordinaire
-  if(!q.ph){o.v=Math.max(DEMI.V,o.v-q.dc*dt);o.yaw=(o.yaw||0)+(-.32-.75*Math.min(1,q.ex/130)-(o.yaw||0))*Math.min(1,dt*6);o.vx=(o.vx||0)+((q.X-o.x)*36-11*(o.vx||0))*dt;o.x+=o.vx*dt;if(o.v<=DEMI.V+.5){q.ph=1;q.t=0;q.x=o.x;q.u=o.u;q.y=o.yaw;if(q.q)pivotQ(o,q);else{q.L=fondA(o);if(q.so){const f=q.L-o.u,c=celA(f);if(f>c.ue)q.Y=-coteX(c,f)}}}}
+function pivote(o,dt,e){const q=o.dem;q.t+=o===G&&q.ph&&(q.q||q.j)&&!q.gd?dt*doseP(o,dt):dt;o.bk=q.ph?.3:.95;o.pk=0;if(q.q&&!q.ph&&o.e[0]!=='Q'){q.q=0;if(!deux(o.e)&&!rampe(o.e)){o.dem=null;return}[q.X,q.Y]=posD(o);o.lane=deux(o.e)||rampeX(o.e)?1:0} // elle est déjà sortie du croisement : demi-tour ordinaire
+  if(q.gd){if(derive(o,q,dt))return}
+  else if(!q.ph){o.v=Math.max(DEMI.V,o.v-q.dc*dt);o.yaw=(o.yaw||0)+(-.32-.75*Math.min(1,q.ex/130)-(o.yaw||0))*Math.min(1,dt*6);o.vx=(o.vx||0)+((q.X-o.x)*36-11*(o.vx||0))*dt;o.x+=o.vx*dt;if(o.v<=DEMI.V+.5){q.ph=1;q.t=0;q.x=o.x;q.u=o.u;q.y=o.yaw;if(q.q)pivotQ(o,q);else{q.L=fondA(o);if(q.so){const f=q.L-o.u,c=celA(f);if(f>c.ue)q.Y=-coteX(c,f)}}}}
   else if(q.q){const a=Math.min(1,q.t/q.T),h=PI*a,s=q.R*(1+.4*(q.k||0))*Math.sin(h);o.u=Math.max(0,q.u+Math.cos(q.a)*s);o.x=q.x*(1+Math.cos(h))/2+Math.sin(q.a)*s;o.s+=DEMI.R*PI*dt/DEMI.T[0];o.v+=(50-o.v)*Math.min(1,dt*6);o.vx=0;o.yaw=(q.a+q.y)*(1-a)-(.24+.3*(q.k||0)*Math.sin((q.tp||0)*8))*Math.sin(h);
     if(o===G)G.shake=Math.max(G.shake,.32*Math.sin(h));if(a>=1){o.dem=null;o.x=o.yaw=o.yv=o.wob=0;o.bk=0;o.lv0=null;o.slip=o.viol=0;finDT(o,q);return}}
   else{const a=Math.min(1,q.t/q.T),h=PI*a,x=lerp(q.x,q.Y,(1-Math.cos(h))/2),u=q.u+q.R*(1+.4*(q.k||0))*Math.sin(h);if(!q.inv&&a>=.5){q.inv=1;o.u=u;o.x=x;q.L=fondA(o);retourne(o)}
     o.u=q.inv?q.L-u:u;o.x=q.inv?-x:x;o.s+=DEMI.R*PI*dt/DEMI.T[0];o.v+=(50-o.v)*Math.min(1,dt*6);o.vx=0;o.yaw=(q.inv?PI:0)+q.y*(1-a)-h*(1+2*q.n)-.24*Math.sin(h);
     if(o===G)G.shake=Math.max(G.shake,.32*Math.sin(h));if(a>=1){o.dem=null;o.x=-q.Y;o.yaw=o.yv=o.wob=0;o.bk=0;o.lv0=null;o.slip=o.viol=0;if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q);return}}
   o.wob=o.yaw;o.slip=.75;o.viol=.4;if(peutVoir(o)){if(o.s-(o.mkS||0)>7||o.s<(o.mkS||0)-50){const w=lieu(o.e,o.u,o.x),A=w[2]+o.yaw;e.M.push({x:w[0]-Math.sin(A)*34,y:w[1]+Math.cos(A)*34,a:A,f:.85,n:o.s-(o.mkS||-99)>30||q.t<.02&&!q.ph});o.mkS=o.s;if(e.M.length>160)e.M.shift()}
-    if(R()<dt*34){const w=lieu(o.e,o.u,o.x),A=w[2]+o.yaw,d=R()<.5?-17:17;smoke(w[0]-Math.sin(A)*38+Math.cos(A)*d,w[1]+Math.cos(A)*38+Math.sin(A)*d,o.v*.15,G.L.w>1?'245,249,252':'226,228,232',o)}
+    if(R()<dt*(q.gd?(o.v>90?26:4)+60*(q.k||0):34)){const w=lieu(o.e,o.u,o.x),A=w[2]+o.yaw,d=R()<.5?-17:17;smoke(w[0]-Math.sin(A)*38+Math.cos(A)*d,w[1]+Math.cos(A)*38+Math.sin(A)*d,o.v*.15,G.L.w>1?'245,249,252':'226,228,232',o)}
     if(q.ph&&!q.cri){q.cri=1;snd.squeal(o===G?.75:.45)}}}
 // geste du joueur. Trop près d'un croisement ou déjà en train d'en sortir : le geste est retenu (dq) et se fait dès que la place y est
 const demiX=o=>{const l=lien(o.e);return l.i==='X'&&!noeud(l.n).c?'X':0};
@@ -1236,7 +1264,7 @@ function carPhys(o,goal,tx,dt,e){if(o.out){o.dem=null;return glisse(o,dt)}if(o.d
   const ag=agil(o.v,clamp((gapv-2)/14,0,1),C);o.ag=(o.ag||1)+(ag-(o.ag||1))*Math.min(1,dt*(ag>(o.ag||1)?16:6));
   if(e.self&&e.run&&o.ag<.7&&Math.abs(tx-o.x)>60&&!(o.sq2>G.t)){o.sq2=G.t+.7;snd.squeal(.22)}
   const w=e.over?4:o.spin?1.6:L.grip*o.ag*(1-.5*viol); // roues à la limite : la voiture répond moins au volant
-  o.vx=(o.vx||0)+((tx-o.x)*w*w-2*w*.92*(o.vx||0))*dt;o.x+=o.vx*dt;
+  const rl=Math.min(1,o.v/14);o.vx=(o.vx||0)+((tx-o.x)*w*w-2*w*.92*(o.vx||0))*dt*rl;o.x+=o.vx*dt*rl; // presque à l'arrêt, elle ne se décale plus de côté
   if(!e.self)return;
   // réservé à la voiture du joueur : suspensions, secousses, vibrations
   o.dvv=(o.dvv||0)+(((e.menu?0:46*V**1.2*(.4+.6*clamp(o.v/(200*C.k),0,1))-(TR.ld>.8?9:0))-(o.dive||0))*150-(o.dvv||0)*9)*dt;o.dive=(o.dive||0)+o.dvv*dt;
@@ -1246,7 +1274,8 @@ const leve=(o,want,v)=>o.v>v+1?Math.min(want,v-Math.min(70,(o.v-v)*4)):Math.min(
 const lean=o=>clamp((o.vx||0)*.00034,-.17,.17)+(o.wob||0);
 /* ───────── Un pas de simulation ───────── */
 // Levier : le bas de la course est étalé (GAM), pour pouvoir doser un dérapage au doigt entre 60 et 120 km/h
-const GAM=1.7,visee=(c,l)=>c.vn+(c.vm-c.vn)*l**GAM,levier=(c,v)=>clamp((v-c.vn)/(c.vm-c.vn),0,1)**(1/GAM),pct=(t,want)=>levier(t.c,want);
+// Tout en bas (sous BAS), il descend jusqu'à l'arrêt complet
+const GAM=1.7,BAS=.12,visee=(c,l)=>l<BAS?c.vn*l/BAS:c.vn+(c.vm-c.vn)*((l-BAS)/(1-BAS))**GAM,levier=(c,v)=>v<c.vn?BAS*Math.max(0,v)/c.vn:BAS+(1-BAS)*clamp((v-c.vn)/(c.vm-c.vn),0,1)**(1/GAM),pct=(t,want)=>levier(t.c,want);
 function step(dt){G.clk+=dt;if(G.mp&&paused)return;const L=G.L,run=G.mode==='run',menu=G.mode==='menu',over=!run&&!menu;
   if(run)G.t+=dt;if(menu)auto(G,.66);G.f=G.ahead;G.b=G.behind;
   // Joueur
@@ -2259,7 +2288,7 @@ function mpQuit(){SY.close();NET.send({t:'bye'});if(window.GB)GB.close();home()}
 /* Chaque appareil calcule sa propre voiture et envoie sa route, sa position et ses intentions ; l'autre la fait avancer entre deux messages.
    L'appareil de la police calcule aussi le trafic autour des DEUX voitures, les chocs, la capture et la carte. */
 let nEnv=0;const n1=v=>Math.round(v*10)/10,etat=()=>[G.e,n1(G.u),n1(G.x),n1(G.v),+(lean(G)).toFixed(3),+Math.max(G.bk||0,G.spin?.9:(G.dr||0)*.9).toFixed(2),G.lane,G.sel||'',G.sir?1:0,G.out?1:0,n1(G.s),G.apN||0,G.apC||''];
-const okLien=e=>e==='M'||typeof e==='string'&&(/^[XINEOmxi]\d{1,3}$/.test(e)||/^n\d{1,3}$/.test(e)||/^[VWCDYABvwy]\d{1,3}\.[01]$/.test(e)||/^Q\|(R\d{1,3}|[VWZ]\d{1,3}\.[01])\|[SNEWXI]\|[SNEWIX](\|([rs1t]|c-?\d{1,3}_-?\d{1,3}))?$/.test(e));
+const okLien=e=>e==='M'||typeof e==='string'&&(/^[XINEOmxi]\d{1,3}$/.test(e)||/^n\d{1,3}$/.test(e)||/^[VWCDYABvwy]\d{1,3}\.[01]$/.test(e)||/^Q\|(R\d{1,3}|[VWZ]\d{1,3}\.[01])\|[SNEWXI]\|[SNEWIX](\|([rs1t]|c-?\d{1,3}_-?\d{1,3}|g-?\d{1,3}_-?\d{1,3}_\d{1,3}_-?\d{1,3}_[01]))?$/.test(e));
 // recale l'autre voiture sur ce qu'elle annonce, en gardant la trace de son trajet
 function recale(t,q){if(!okLien(q[0])||!isFinite(q[1]))return;const late=clamp(SY.rtt/2,0,250)/1000,e=q[0],u0=clamp(+q[1],0,1e7),u=u0+vsol(clamp(+q[3],0,400),defil(e,u0))*late;
  if(e!==t.e&&inverse(t.e,e)){retourne(t);t.u=t.ent=u;t.rot=tourne(t.rot+PI)}
