@@ -184,7 +184,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 72</small></h1>
+  <h1>Gyrophare <small id="ver">version 73</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur avant qu’il ne disparaisse 10 secondes de ta carte.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Disparais 10 secondes de la carte de la police, sans être percuté.</small><em id="etR"></em></button>
@@ -663,10 +663,10 @@ function devant(A,D){const r=[];let a={e:A.e,u:A.u,lane:A.lane,sel:A.sel},s=0,dx
 const surRoute=(r,d)=>{let q=r[0];for(const z of r)if(z.s<=d)q=z;return[q.e,q.a+d-q.s,q.dx]};
 // distance le long de la route de A à B : positive si B est devant, null s'ils ne sont pas sur le même trajet ou roulent en sens inverse
 function ecart(A,B){{const a=anneau(A),b=a&&anneau(B);if(b&&a.n===b.n)return tourne(capA(a,A)-capA(b,B))*a.R}if(A.e===B.e)return B.u-A.u;if(inverse(A.e,B.e))return null;const f=(A,B)=>{let d=B.u-B.ent;for(let i=B.H.length-1;i>=0;i--){const h=B.H[i];if(h.e===A.e)return A.u<=h.b+5?d+h.b-A.u:null;d+=h.b-h.a}return null};const p=f(A,B);if(p!=null)return p;const q=f(B,A);return q==null?null:-q}
-/* La même règle partout : route, rond-point ou carrefour. Seuls comptent le rayon du virage (vlim), l'angle dont on tourne (part) et la vitesse.
+/* La même règle partout : route, bretelle, autoroute, rond-point ou carrefour (partout.mjs). Seuls comptent le rayon du virage (vlim), l'angle dont on tourne (part) et la vitesse.
    part : de 0 (tout droit) à 1,1 (demi-tour) ; 0,5 pour 20°, 0,9 pour 57°, 1 pour 90°. Un virage léger pousse peu et se prend plus vite, un virage serré ou long pousse à fond ; aucun seuil entre les deux.
-   Jamais sur une bretelle ; sur l'autoroute, les virages tiennent environ 200 km/h (VAUT). serre : virage assez marqué pour avoir des chevrons au bord de la route. */
-const coupeQ=e=>e[0]==='Q'&&(e.endsWith('|t')||e.includes('|c')||e.includes('|g')),virage=(e,m)=>!!m.k&&!rampe(e)&&!coupeQ(e),part=m=>1.1*(1-Math.exp(-Math.abs(m.k*m.l)/.576)),serre=(e,m)=>virage(e,m)&&Math.abs(m.k*m.l)>.38&&vlim(m.k,0)<140;
+   Sur l'autoroute, les virages sont larges : ils tiennent environ 200 km/h (VAUT). serre : virage assez marqué pour avoir des chevrons au bord de la route. */
+const coupeQ=e=>e[0]==='Q'&&(e.endsWith('|t')||e.includes('|c')||e.includes('|g')),virage=(e,m)=>!!m.k&&!coupeQ(e),part=m=>1.1*(1-Math.exp(-Math.abs(m.k*m.l)/.576)),serre=(e,m)=>virage(e,m)&&Math.abs(m.k*m.l)>.38&&vlim(m.k,0)<140;
 const vlim=(k,w)=>k?LIMV*Math.sqrt(1/Math.abs(k))*ADH[w]:999,tenable=(e,m)=>vlim(m.k,G.L.w)*Math.sqrt(.5+.5/part(m));
 // les virages à venir : [{d = distance, lim = vitesse tenable, k = sens, l = longueur}]
 function virages(A,D){const w=G.L.w,r=[];for(const z of devant(A,D)){const c0=z.e==='M'?celA(z.a):null;for(const base of c0?[c0,cel(c0.k+1)]:[null]){const p=base?base.p:lien(z.e).p,o=base?base.o:0;for(const m of p){if(!virage(z.e,m)||o+m.u+m.l<=z.a||o+m.u>=z.b)continue;const d=z.s+Math.max(0,o+m.u-z.a);if(d<D)r.push({d,lim:tenable(z.e,m),k:m.k,l:m.l,e:z.e})}}}
@@ -1177,7 +1177,7 @@ const CO={
  // le point que la vue regarde, quand elle va traverser tout droit
  toutDroit(o,d){if(o.e==='M'||o.e[0]==='Q'||!o.co)return null;const r=lien(o.e).L-o.u;if(r>d)return null;const n=suiv(o);if(!n||!CO.file(o,n))return null;const z=lieu(o.e,lien(o.e).L,CAM.o);return[z[0]+Math.sin(z[2])*(d-r),z[1]-Math.cos(z[2])*(d-r)]},
  // un virage de route arrive, un peu trop vite : le conducteur serre d'avance vers l'intérieur, pour avoir de la place quand elle élargira
- serre(o,vs){if('Qm'.includes(o.e[0]))return 0;const M=o.e==='M',l=M?celA(o.u):lien(o.e),u=M?o.u-l.o:o.u;for(const m of l.p){if(m.u+m.l<u)continue;if(m.u>u+vs)break;if(virage(o.e,m))return Math.sign(m.k)*clamp(((o.v/tenable(o.e,m))**2-1)*CO.P.ser,0,M?24:36)}return 0},
+ serre(o,vs){if(o.e[0]==='Q')return 0;const M=o.e==='M',l=M?celA(o.u):lien(o.e),u=M?o.u-l.o:o.u;for(const m of l.p){if(m.u+m.l<u)continue;if(m.u>u+vs)break;if(virage(o.e,m))return Math.sign(m.k)*clamp(((o.v/tenable(o.e,m))**2-1)*CO.P.ser,0,surA(o)?24:36)}return 0},
  fort:(o,c,P,w)=>lerp(P.R[w],P.Rs[w],c.sale)*(1+.3*c.mou)*(1-.45*Math.min(1,o.v/200))/Math.sqrt(1-.45*Math.min(1,c.fr*c.fr||0)),
  // le levier est une vraie pédale : la part de la poussée qu'il demande à cette allure. Tout en haut, tout ; à la position qui tient l'allure, rien
  pedale:(o,l)=>{const h=levier(o.c,o.v);return l>h?((l-h)/Math.max(.02,1-h))**.75:0},
@@ -1482,8 +1482,8 @@ function thief(dt,d,run){const t=G.th,gone=G.mode==='won';
   else{t.slam=0;if(run&&deux(t.e)&&t.d<3200)want=Math.max(want,Math.min(t.c.vm,G.v*REG[P.dif].fr)); // sur les longues lignes droites, il ne se laisse pas remonter d'un coup
     if(deux(t.e))want=doubler(t,want,ROB,lerp(.8,1.15,D));
     if(t.e[0]==='Q'&&t.ft&&t.u>90&&lien(t.e).o!==t.but2){const S=sorties(lien(t.e).n,lien(t.e).i),i=S.findIndex(s=>s.i===lien(t.e).o),j=S.findIndex(s=>s.i===t.but2);if(!choisir(t,i>j?1:-1))t.ft=0}}
-  if(run&&rampe(t.e)&&t.d<3200)want=Math.max(want,Math.min(t.c.vm,Math.max(G.v,150))); // sur une bretelle on ne quitte jamais la route : il fonce autant que toi
-  if(run&&!t.dem)demiVoleur(t,dt,D);want=evite(t,want,.04+.22*t.pa);t.ae=audace(t,1-Q.fb*clamp(((t.dur||0)-25)/80,0,1));if(run)esquive(t);if(t.esq&&(t.e[0]==='Q'?t.td||t.esq==='droit':surA(t)||lien(t.e).L-t.u>1200))t.esq='';if(t.esq==='droit')want=t.esL?t.esV:clamp(G.v,t.esV,t.c.vm);else want=leve(t,want,vitVirage(t,t.esq?t.ae*1.05:t.ae));
+  if(run&&rampe(t.e)&&t.d<3200)want=Math.max(want,Math.min(t.c.vm,Math.max(G.v,150))); // sur une bretelle, il fonce autant que toi ; il ne lève le pied que pour les virages (vitVirage)
+  if(run&&!t.dem)demiVoleur(t,dt,D);want=evite(t,want,.04+.22*t.pa);t.ae=audace(t,1-Q.fb*clamp(((t.dur||0)-25)/80,0,1));if(run)esquive(t);if(t.esq&&(t.e[0]==='Q'?t.td||t.esq==='droit':surA(t)||lien(t.e).L-t.u>1200))t.esq='';if(t.esq==='droit')want=t.esL?t.esV:clamp(G.v,t.esV,t.c.vm);else want=leve(t,want,vitVirage(t,run&&t.d<1600&&(rampe(t.e)||t.e==='M'&&t.lane===3)?Math.max(t.ae,SERRE):t.esq?t.ae*1.05:t.ae)); // serré de près dans une bretelle, il la prend à la limite
   if(!t.out){const c=heurte(t,ROB);if(c){const F=force(t,c);tape(c,t,F);if(vis){const[x,y]=milieu(t,c);boom(x,y,F,t.v);snd.crash(F*.6)}choc(t,c,F)}percute(t,ROB)}
   t.braking=want<t.v-8;carPhys(t,want,lx(t)+zigzag(t)+(run?ecartX(t):0),dt,{ctl:pct(t,want),run,M:G.marks2});avance(t,dt);t.rot=lean(t);
   if(run&&contact())win()}
@@ -1505,6 +1505,7 @@ function erreur(t,g){if(g==='r')return g;{const a=anneau(t),v=a&&anneau(G);if(!a
    Voleur du jeu : fv allure · fr part de ton allure qu'il tient sur les routes à deux voies · ft fatigue en ligne droite · fa audace en virage · fb ce qu'il en perd quand le duel dure
    Police du jeu : pv allure · pl, pm fatigue (vitesse, maximum) · pa audace en virage · pb ce qu'elle en perd avec le temps · pe chance de se tromper de sortie */
 const REG=[{fv:.856,fr:.55,ft:.45,fa:-.45,fb:.1,pv:1.044,pl:.32,pm:.15,pa:.92,pb:.12,pe:.16},{fv:.842,fr:.73,ft:.33,fa:-.23,fb:.065,pv:1.001,pl:.35,pm:.14,pa:.91,pb:.06,pe:.14},{fv:.912,fr:.89,ft:.33,fa:-.05,fb:.065,pv:1.041,pl:.35,pm:.14,pa:1.01,pb:.06,pe:.042}];
+const SERRE=1.3; // bretelle, police tout près : l'allure que le voleur ose, comparée à celle qui tient
 const AGR=[{v:0.985,as:0.2,re:30,vue:1.0,las:0.75},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57}];
 // En solo côté voleur, c'est le jeu qui conduit la police : elle remonte à la sirène, lance des assauts, et suit le voleur sur sa carte avec un temps de retard.
 // le voleur redescend une bretelle face à elle : si elle ose, elle se met devant lui, avec un temps de retard ; sinon chacun passe de son côté
@@ -1967,6 +1968,10 @@ function peuplePi(A){const[ax,ay]=lieu(A.e,A.u),kc=Math.max(0,Math.floor(-ay/CEL
   o.ps.forEach((q,i)=>{if(!ok(o.e+'p'+i,q[0],q[1]))return;const r=R();if(r>.22)return;const c=R()<.5?-1:1,n=1+(R()<.35),t=rnd(1.15,2.3);for(let j=0;j<n;j++)G.pi.push(usager(0,o.e,ps[i]+rnd(-17,17),c*(148+j*9+rnd(0,6)),{st:0,go:t+rnd(-.12,.12)+j*.16,sp:rnd(58,82),d:R()<.5?-1:1}))});
   for(let s=350,i=0;s<o.L-300;s+=v?800:2000,i++){const q=pointP(lien(o.e).p,s);if(ok(o.e+'t'+i,q[0],q[1])&&R()<(v?.5:.3))G.pi.push(usager(0,o.e,s+rnd(-150,150),pick([-1,1])*rnd(146,160),{d:R()<.5?-1:1,sp:rnd(20,34)}))}
   for(let s=900,i=0;s<o.L-1700;s+=1500,i++){const q=pointP(lien(o.e).p,s);if(ok(o.e+'v'+i,q[0],q[1])&&R()<.05){const d=R()<.62?1:-1;G.pi.push(usager(1,o.e,s+rnd(-300,300),d*70,{st:4,d,v:rnd(19,30),w:R()*7}))}}}}}
+/* Le feu d'un passage piéton : rouge dès que quelqu'un y attend ou y traverse ; vert sinon. Il dit donc toujours vrai.
+   Rouge pour les voitures = vert pour les piétons. Les voitures du trafic s'y arrêtent si elles en ont la place (cede). Il ne change rien à la voiture du joueur. */
+const appuie=p=>!p.ty&&(p.st===0||p.st===1||p.st===3&&Math.abs(p.x)<112);
+const rougeP=(e,u)=>G.pi.some(p=>p.e===e&&Math.abs(p.u-u)<70&&appuie(p));
 function foule(dt,run){const V=acteurs(),BC=new Map,BP=G.piE=new Map,met=(m,o)=>{const l=m.get(o.e);l?l.push(o):m.set(o.e,[o])};for(const c of G.cars)if(!surM(c))met(BC,c);for(const p of G.pi)met(BP,p);
  if((G.piT=(G.piT||0)-dt)<0){G.piT=.15;if(G.mode!=='menu')for(const A of V)if(!surA(A)||A.lane===3)peuplePi(A);
   const P0=V.map(A=>[...lieu(A.e,A.u),A.f+2300]);if(G.pi.length)G.pi=G.pi.filter(p=>{const q=lieu(p.e,p.u);return P0.some(a=>Math.hypot(q[0]-a[0],q[1]-a[1])<a[4])})}
@@ -2006,6 +2011,7 @@ function cede(c,want,y,X){const P=G.piE;if(!P)return[want,X,0];const j=c.e[0]===
     if(p.ty===1&&p.st===4){if(z<0||q<-dl-30)continue;if(X>py-h-14&&X<py+h+14||y>py-h-14&&y<py+h+14||q<dl+40&&X>py-h-16){const g=q-dl-26,libre=c.e[0]!=='Q'&&!c.gar&&!(c.bord>0)&&!autos(c.e).some(o=>o.d*D<0&&!o.hit&&(o.u-c.u)*D>-150&&(o.u-c.u)*D<1500)&&!acteurs().some(A=>{const r=vue(c.e,A);return r&&(r.d||1)*D<0&&(r.u-c.u)*D>-100&&(r.u-c.u)*D<2600});
         if(libre||q<dl+30&&y<py-h-12)X=Math.min(X,py-h-24);else if(g>-20){want=Math.min(want,g<14?p.v*.6:allure(p.v,g-14,60))}if(y>py-h-13&&g>-8&&g<40)want=Math.min(want,p.v*.7)}continue}
     if(q<-dl)continue;const g=q-dl-14,tau=Math.min(2.4,Math.max(0,g)/Math.max(50,vitS(c))+.5),v=p.st===1||p.st===3?(p.cx||0)*s*D*(p.st===3?215:p.sp||60)*tau:0,a=Math.min(py,py+v)-22,b=Math.max(py,py+v)+22;
+    if(p.st===0&&g>0&&appuie(p)){const w=allure(0,Math.max(0,g-22),110);if(w<want&&c.v<w*1.1+4)want=w}
     if(b>Math.min(y,X)-h&&a<Math.max(y,X)+h){if(a>y+h&&q<dl+60){X=Math.min(X,Math.max(y,46));continue}if(g>-10){const w=g<22?0:allure(0,g-22,110);if(w<want){want=w;if(w<c.v-10)fort=1}}else if(b>y-h&&a<y+h)want=0}}
   return[want,X,fort]}
 // Les voitures près d'un piéton, vues depuis sa route : [distance, écart, demi-longueur, demi-largeur, voiture]
@@ -2090,9 +2096,10 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   const glis=(z,o)=>{tr(z.t(o+4),10,'rgba(0,0,0,.24)');tr(z.t(o),7,'#9aa5af');tr(z.t(o-1.2),2.6,'#eef2f5')};
   for(const z of M){for(const o of[-178,-506]){glis(z.M,o)}if(vis(z.gl.bb))glis(z.gl,222)}
   const pose=(q,f)=>{g.save();g.translate(q[0],q[1]);g.rotate(q[2]);f(q);g.restore()};
-  // passages piétons et feux
-  for(const o of DD)for(const q of o.ps)if(ici(q[0],q[1],110))pose(q,()=>{rc(g,k.road,-97,-32,194,64);g.fillStyle='#f4f5f2';for(let i=-4;i<4;i++)g.fillRect(i*24+4,-25,14,50);for(const s of[-1,1]){rc(g,'#0005',s*112-7,s*44-6,17,17);rc(g,'#1f5fd0',s*112-9,s*44-9,17,17,3);g.fillStyle='#fff';g.beginPath();g.moveTo(s*112-6,s*44+5);g.lineTo(s*112,s*44-6);g.lineTo(s*112+5,s*44+5);g.fill()}});
-  for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(G.clk+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>{rc(g,'#0006',-6,-15,17,40,4);rc(g,'#1d222a',-9,-20,18,42,5);['#ff3b30','#ffb52e','#38e06a'].forEach((c,i)=>dq(g,i===e?c:'#3a424c',0,-12+i*12.5,5))})}
+  // passages piétons et feux : le même feu partout, assez gros pour être vu de loin ; seule la lampe allumée brille. e : 0 rouge, 1 orange, 2 vert
+  const feu=e=>{rc(g,'#0006',-10,-23,27,60,6);rc(g,'#1d222a',-14,-30,28,62,7);const C=['255,59,48','255,181,46','56,224,106'];C.forEach((c,i)=>{if(i===e){dq(g,`rgba(${c},.28)`,0,-19+i*19,21);dq(g,`rgb(${c})`,0,-19+i*19,9)}else dq(g,'#3a424c',0,-19+i*19,7)})};
+  for(const o of DD)o.ps.forEach((q,n)=>{if(ici(q[0],q[1],170)){const e=rougeP(o.e,passages(o.e)[n])?0:2;pose(q,()=>{rc(g,k.road,-97,-32,194,64);g.fillStyle='#f4f5f2';for(let i=-4;i<4;i++)g.fillRect(i*24+4,-25,14,50);for(const s of[-1,1]){rc(g,'#0005',s*112-7,s*44-6,17,17);rc(g,'#1f5fd0',s*112-9,s*44-9,17,17,3);g.fillStyle='#fff';g.beginPath();g.moveTo(s*112-6,s*44+5);g.lineTo(s*112,s*44-6);g.lineTo(s*112+5,s*44+5);g.fill()}for(const s of[-1,1]){rc(g,'#f4f5f2',s>0?4:-90,s*48-4,86,8);g.save();g.translate(s*134,s*78);if(s<0)g.rotate(PI);feu(e);g.restore()}})}});
+  for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(G.clk+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>feu(e))}
   for(const q of pres('brd'))if(ici(q[0],q[1],40)){const s=objet(q[3],q[4]);if(q[3]==='touffe')g.drawImage(s.c,q[0]-s.w/2,q[1]-s.h/2,s.w,s.h);else pose(q,()=>g.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h))}
   for(const z of T3){for(const q of z.bal)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0005';g.fillRect(-1,-4,9,17);g.fillStyle='#f4f6f8';g.fillRect(-4,-8,9,17);g.fillStyle='#e2382c';g.fillRect(-4,-5,9,5)});
    for(const o of z.D)if(vis(o.bb))for(const q of o.chev)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0006';g.fillRect(-17,-9,40,24);g.fillStyle='#10244c';g.fillRect(-20,-13,40,24);g.strokeStyle='#fff';g.lineWidth=5;const d=q[3]*7;g.beginPath();g.moveTo(-d,-8);g.lineTo(d,-1);g.lineTo(-d,6);g.stroke()});
@@ -2182,11 +2189,11 @@ let capM=0;function mini(){const c=$('mini'),w=c.clientWidth;if(!w)return;capM=G
     else{const p=G.clk*1.6%1;g.strokeStyle=`rgba(255,80,70,${1-p})`;g.lineWidth=2;g.beginPath();g.arc(0,0,5+p*9,0,7);g.stroke();g.fillStyle=G.pos.nu?'#ff3b30':'#ff3b3066';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(0,0,4.6,0,7);g.fill();g.stroke()}}}
 // le virage le plus pressant à venir
 // un seul panneau, « Freine » : il apparaît à côté de la voiture quand elle va trop vite pour le prochain virage. Ni vitesse maximum, ni bip, ni clignotement
-const PREV=2.05,REAC=1; // le panneau vient PREV secondes avant le virage, partout pareil ; plus tôt seulement si freiner prend plus de place (très vite, pluie, neige) : le temps du freinage, plus REAC secondes pour réagir
+const PREV=1,PREVQ=.83; // PREVQ : aux croisements, la voiture met un peu plus longtemps à arriver au virage que ne le dit la distance ; le panneau vient au plus tôt PREV seconde avant le virage, partout et par tous les temps (choix de l'utilisateur)
 // Il ne s'allume que si, sans toucher au levier, la voiture va vraiment quitter la route (fantome), taper un barrage (BARF : vitesse où l'on n'a plus le temps de changer de file).
 // Un virage situé après un croisement qu'on va passer tout droit attend son tour, sinon on croit que le panneau parle du croisement.
 const SUR=1.25,BARF=[0,0,140,180,170];
-function danger(){const F=FREINV[G.L.w]*.85,L=[];let pl=0;for(const q of virages(G,6400)){if(pl&&q.d>vitS(G)*2.4)break;if(!q.k&&q.e!=='M'&&q.d>0)pl=1;const bar=!q.k&&q.e==='M',a=bar?BARF[G.bar.n]:q.lim*SUR;if(a<G.v&&(q.d<=0||q.d-60<vitS(G)*PREV||allure(a,q.d-60-vitS(G)*REAC,F)<G.v))L.push({...q,sol:!q.k,trop:true})}
+function danger(){const L=[];let pl=0;for(const q of virages(G,6400)){if(pl&&q.d>vitS(G)*2.4)break;if(!q.k&&q.e!=='M'&&q.d>0)pl=1;const bar=!q.k&&q.e==='M',a=bar?BARF[G.bar.n]:q.lim*SUR;if(a<G.v&&q.d<vitS(G)*(q.e[0]==='Q'?PREVQ:PREV))L.push({...q,sol:!q.k,trop:true})}
   if(!L.length)return null;const s=L.find(q=>q.sol);if(s&&L[0]===s)return s;const f=fantome(L[L.length-1]);return f>=0?L.filter(q=>!q.sol&&q.d<=f).pop()||s||null:s||null}
 // panneau jaune « Bouchon », pour le voleur : sur l'autoroute, au moins deux files prises côte à côte devant lui, à moins de 3,5 s. Il reste toujours un passage (passage()). Au même endroit que « Freine », qui passe avant
 function bouchon(){if(G.role!=='rob'||!surM(G)||G.lane>2)return false;const L=[];for(const c of G.cars){if(!surM(c)||c.hit||c.x>140)continue;const d=c.u-G.u;if(d<-60||d>2900||d>clamp((vitS(G)-vitS(c))*3.5,420,2900))continue;L.push(c)}
