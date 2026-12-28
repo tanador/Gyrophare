@@ -26,6 +26,8 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #gap{position:absolute;left:14px;top:14px;width:clamp(150px,24vw,250px);padding:8px 14px 10px}
 #gap b{display:block;font:italic 800 clamp(34px,5.4vmin,56px)/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;font-variant-numeric:tabular-nums}
 #gap b small{font-size:.5em;margin-left:.15em}#gap #tpsN~b{font-size:clamp(20px,3vmin,30px)}#gap #tpsN~b small{font-size:.75em}
+/* la barre du grade : verte (voleur, un grade à gagner), orange (police, un grade qui va se perdre) */
+#gra{grid-column:1/-1;height:8px;margin:2px 0 3px;border-radius:4px;background:#ffffff40;overflow:hidden}#gra[hidden]{display:none}#gra i{display:block;height:100%;width:0;background:#3fdc74}#gra.pol i{background:#ff9d1f}
 #track{position:relative;height:16px;margin-top:6px}
 #track::before{content:"";position:absolute;inset:6px 0;border-radius:4px;background:#ffffff59}
 #track i{position:absolute;top:0;width:26px;height:16px;border-radius:5px;margin-left:-13px}
@@ -84,7 +86,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #hud.port #dial{left:8px;right:auto;bottom:8px;width:var(--dw)}
 #hud.port #msg,#hud.port #tip1{left:calc(var(--dw) + 16px)!important;right:106px!important;top:auto!important;bottom:6px!important;height:calc(var(--hb) - 12px);max-width:none!important;display:grid;place-content:center;text-align:center}
 #hud.port #msg{font-size:26px}#hud.port #tip1{padding:0 6px;font-size:15px;line-height:1.1;background:none}
-#hud.port:not(.pt) #gap b{font-size:36px}#hud.port:not(.pt) #gap #tpsN~b{font-size:24px}#hud.port:not(.pt) #gapL{font-size:17px}#hud.port:not(.pt) #tools button{width:48px;height:48px}#hud.port:not(.pt) #lat{top:64px;font-size:16px;max-width:172px}
+#hud.port:not(.pt) #gap b{font-size:30px}#hud.port:not(.pt) #gap #tpsN~b{font-size:21px}#hud.port:not(.pt) #et{margin-top:3px}#hud.port:not(.pt) #gapL{font-size:17px}#hud.port:not(.pt) #tools button{width:48px;height:48px}#hud.port:not(.pt) #lat{top:64px;font-size:16px;max-width:172px}
 #hud.port:not(.pt) #msg,#hud.port:not(.pt) #tip1{left:calc(clamp(164px,30vw,260px) + 26px)!important;right:190px!important;top:6px!important;bottom:auto!important;height:calc(var(--ht) - 12px)}
 #hud.port:not(.pt) #msg{font-size:clamp(28px,5vw,44px)}#hud.port:not(.pt) #tip1{font-size:18px}
 #hud.port.pt{--lh:min(36%,290px)}
@@ -92,7 +94,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 </style>
 <canvas id="road" aria-label="Route vue de dessus"></canvas>
 <div id="hud" hidden>
-  <div id="gap" class="plate"><span id="tpsL">Tiens encore</span><b id="tpsN">0:00</b><span id="gapL">Voleur à</span><b><span id="gapN">0</span><small>m</small></b>
+  <div id="gap" class="plate"><span id="tpsL">Tiens encore</span><b id="tpsN">0:00</b><div id="gra" hidden><i></i></div><span id="gapL">Voleur à</span><b><span id="gapN">0</span><small>m</small></b>
     <div id="track"><i id="cop"></i><i id="rob"></i></div><div id="et" role="img"><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i></div></div>
   <canvas id="mini" aria-label="Carte : position du voleur"></canvas><canvas id="pan" aria-hidden="true"></canvas>
   <div id="frein" role="status" hidden>FREINE</div>
@@ -189,7 +191,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 80</small></h1>
+  <h1>Gyrophare <small id="ver">version 81</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -280,10 +282,10 @@ const VIF=1.9,K=3*VIF,UM=16.2;
 const ELN=470,ELA=60,vsol=(v,m=1)=>K*v+m*ELN*v/Math.sqrt(v*v+ELA*ELA);
 const DEPART=140; // avance du voleur au départ (m), partout : en solo dans les deux camps, et à deux
 /* Le but du jeu (choix de l'utilisateur, 28 décembre 2026) : le voleur tient le plus longtemps possible sans être percuté.
-   En solo, aucun temps n'arrête la poursuite : elle devient de plus en plus dure, jusqu'à ce que le voleur soit percuté. La durée donne un grade : raté, 3e, 2e, puis 1er, le plus difficile. Sans le 3e grade, on ne passe pas au niveau suivant.
+   En solo, aucun temps n'arrête la poursuite : elle devient de plus en plus dure, jusqu'à ce que le voleur soit percuté. La durée donne un grade : raté, puis trois grades (GRADES). Sans le plus facile, on ne passe pas au niveau suivant. À l'écran, jamais de numéro : seulement le nom (l'utilisateur, 28 décembre 2026).
    À deux, deux manches : on inverse les rôles, et le deuxième voleur doit tenir plus longtemps que le premier.
-   paliers(niveau, voleur ?, difficulté) : les temps du 3e, du 2e et du 1er grade, en secondes. Le voleur doit les tenir ; la police doit l'attraper avant. gradeDe(temps) : 3, 2 ou 1 ; 0 : raté. */
-const GRADES={rob:['Raté','Insaisissable','Roi de la cavale','Filou'],cop:['Raté','Commissaire','Capitaine','Brigadier']},ORD=['','1er','2e','3e'];
+   paliers(niveau, voleur ?, difficulté) : les temps des trois grades, du plus facile au plus dur, en secondes. Le voleur doit les tenir ; la police doit l'attraper avant. gradeDe(temps) : 3, 2 ou 1 ; 0 : raté. */
+const GRADES={rob:['Raté','Légende','Pro','Débutant'],cop:['Raté','Commissaire','Capitaine','Brigadier']}; // 1 : le plus dur ; 3 : le plus facile
 const paliers=(i,rob,dif)=>(rob?[[40,60],[80,110],[140,180]]:[[95,80],[62,50],[36,28]]).map(([a,b])=>Math.round(lerp(a,b,i/15)*(rob?[.85,1,1.15]:[1.15,1,.85])[dif]/5)*5);
 const gradeDe=(t,i=G.lv,rob=G.role==='rob',dif=P.dif)=>{const q=paliers(i,rob,dif);for(const k of[2,1,0])if(rob?t>=q[k]-1e-6:t<=q[k])return 3-k;return 0};
 const LANE=92,LX=[-LANE,0,LANE];
@@ -1616,7 +1618,7 @@ const gapM=()=>Math.max(0,((G.th.d||0)-97)/UM);
    En solo, la poursuite n'a qu'une fin : le voleur est percuté. À deux, la seconde manche s'arrête aussi quand le voleur a battu le temps du premier (G.but ; 0 : on compte seulement). */
 function veille(){const rob=G.role==='rob';G.near0=Math.min(G.near0,gapM());
   if(!rob){const t=G.th,nu=t.r!=null||t.d<1500;if(nu||!G.pos||G.t-G.pos.t>3){const p=lieu(t.e,t.u);G.pos={x:p[0],y:p[1],t:G.t,nu}}}
-  if(!G.mp){const g=gradeDe(G.t);if(rob&&g&&g!==G.gv){G.gv=g;say(`${ORD[g]} grade : ${GRADES.rob[g]} !`);navigator.vibrate&&navigator.vibrate([40,60,40])}else if(!rob&&!g&&!G.gv){G.gv=1;say('Trop tard pour le 3e grade !')}}
+  if(!G.mp){const g=gradeDe(G.t);if(rob&&g&&g!==G.gv){G.gv=g;say(g>1?`${GRADES.rob[g]} ! Objectif : ${GRADES.rob[g-1]}`:`${GRADES.rob[g]} !`);navigator.vibrate&&navigator.vibrate([40,60,40])}else if(!rob&&!g&&!G.gv){G.gv=1;say(`Trop tard pour ${GRADES.cop[3]} !`)}}
   if(G.but&&G.t>=G.but){G.t=G.but;rob?tenu():lose()}}
 /* ───────── Pilotes ───────── */
 /* Caractère des pilotes du jeu, tiré au hasard à chaque poursuite, pour le voleur comme pour la police. De 0 à 1 :
@@ -2508,9 +2510,11 @@ let paused=false,msgT=0,shown='';
 function say(s){lit(s);const m=$('msg'),r=document.createRange();m.textContent=s.replace(/ ([!?:])/g,'\u00a0$1');m.className='on';m.style.fontSize='';msgT=G.clk+1.3+.035*s.length;if(!$('hud').classList.contains('port'))return;r.selectNodeContents(m);let f=parseFloat(getComputedStyle(m).fontSize);for(let b=r.getBoundingClientRect();f>13&&(b.height>m.clientHeight||b.width>m.clientWidth);b=r.getBoundingClientRect())m.style.fontSize=(f-=1.5)+'px'}
 // le compteur : en solo, le temps qui sépare du prochain grade (voleur), ou qu'il reste avant de perdre celui-ci (police) ; à deux, le temps à battre
 function compte(rob){if(G.mp)return G.but?[rob?'Tiens encore':'Attrape-le',Math.max(0,Math.ceil(G.but-G.t-1e-6))]:[rob?'Tu tiens':'Il tient',Math.floor(G.t)];
-  const q=paliers(G.lv,rob,P.dif),g=gradeDe(G.t),n=rob?g?g-1:3:g;return n?[`${ORD[n]} grade ${rob?'dans':'encore'}`,Math.max(0,Math.ceil(q[3-n]-G.t-1e-6))]:[rob?'1er grade':'Trop tard',Math.floor(G.t)]}
-function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),[lab,rest]=compte(rob),far=run&&(rob?m<70:G.mp?!!G.but&&rest<=10:gradeDe(G.t)===3&&rest<=10),port=$('hud').classList.contains('port');
-  $('gapN').textContent=m;$('gapL').textContent=rob?'Police à':'Voleur à';$('tpsL').textContent=lab;$('tpsN').textContent=chrono(rest);$('gap').classList.toggle('far',far);$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
+  const q=paliers(G.lv,rob,P.dif),g=gradeDe(G.t),n=rob?g?g-1:3:g;return n?[(rob?'Vers ':'')+GRADES[G.role][n],Math.max(0,Math.ceil(q[3-n]-G.t-1e-6)),barreG(q,rob,n)]:[rob?GRADES.rob[1]+' !':'Trop tard',Math.floor(G.t),1]}
+// la barre du grade, de 0 à 1. Voleur : du grade atteint au suivant. Police : pleine, le grade affiché est perdu et elle repart de zéro avec le suivant (choix de l'utilisateur)
+function barreG(q,rob,n){const b=q[3-n],a=rob?n<3?q[2-n]:0:n>1?q[4-n]:0;return clamp((G.t-a)/(b-a),0,1)}
+function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),[lab,rest,part]=compte(rob),far=run&&(rob?m<70:G.mp?!!G.but&&rest<=10:gradeDe(G.t)===3&&rest<=10),port=$('hud').classList.contains('port');
+  $('gapN').textContent=m;$('gapL').textContent=rob?'Police à':'Voleur à';$('tpsL').textContent=lab;$('tpsN').textContent=chrono(rest);$('gra').hidden=part==null;$('gra').className=rob?'':'pol';$('gra').firstChild.style.width=(part||0)*100+'%';$('gap').classList.toggle('far',far);$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
   {const r=P.run;$('lat').hidden=!G.mp&&!r;$('lat').textContent=G.mp?`Latence ${Math.round(SY.rtt/2)} ms`:r?(r.lives>1?`${r.lives} vies`:'Dernière vie'):'';$('lat').style.top=port?'':$('gap').offsetTop+$('gap').offsetHeight+6+'px'}
   {const n=etoiles(),E=$('et').children;for(let i=0;i<6;i++){const v=Math.round(clamp(G.rec-i,0,1)*20)*5+'%',s=E[i].firstChild;if(s.style.width!==v)s.style.width=v;E[i].className=i===n-1&&n>1&&G.t-G.recT<.35?'neuve':''}$('et').setAttribute('aria-label',`Recherche : ${n} étoile${n>1?'s':''} sur 6`)}
   $('knob').style.bottom=G.lever*100+'%';$('lever').setAttribute('aria-valuenow',Math.round(visee(G.c,G.lever)));if(msgT&&G.clk>msgT){$('msg').className='';msgT=0}
@@ -2540,7 +2544,7 @@ const bar=(p,j,add)=>`<div class="st">${STAT[j]}<em>${add?'':mesure(p,j).join(' 
 function garage(){show('cars');const r=P.run;$('carP').textContent=r?`Ta partie en cours, au niveau ${r.lv+1}, sera effacée.`:P.side==='rob'?'Une amélioration t’attend chaque fois que tu sèmes la police.':'Une amélioration t’attend après chaque arrestation.';$('carGo').textContent=r?'Effacer et commencer':'Commencer';
  $('carL').innerHTML=CARS.map((c,i)=>`<button class="card" data-c="${i}" aria-pressed="${i===P.car}"><canvas width="264" height="136" aria-hidden="true"></canvas><b>${c.n}</b><small>${c.s}</small><div class="bars">${[0,1,2].map(j=>bar(c.p,j)).join('')}</div></button>`).join('');[...$('carL').querySelectorAll('canvas')].forEach((c,i)=>face(c,i));difs()}
 function difs(){$('dif').innerHTML=DIF.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===P.dif}">${d.n}</button>`).join('')}
-function play(i,re){SY.at=null;SY.st=null;G.stars=0;if(P.run)P.dif=P.run.dif;start(i);paused=false;TR.g=2;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();show('');if(re)return;say(`Niveau ${i+1} : ${G.role==='rob'?'tiens':'attrape-le en moins de'} ${clock(paliers(i,G.role==='rob',P.dif)[0])}${G.role==='rob'?' pour le 3e grade':''}`)}
+function play(i,re){SY.at=null;SY.st=null;G.stars=0;if(P.run)P.dif=P.run.dif;start(i);paused=false;TR.g=2;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();show('');if(re)return;say(`Niveau ${i+1} : ${G.role==='rob'?'tiens':'attrape-le en moins de'} ${clock(paliers(i,G.role==='rob',P.dif)[0])}${G.role==='rob'?` pour ${GRADES.rob[3]}`:''}`)}
 /* Fermer l'application en pleine poursuite ne sauve plus une vie et n'en coûte pas : la poursuite en cours est gardée avec la partie (P.run.ec), et « Reprendre la poursuite » la relance au même endroit.
    Gardé : les deux voitures, la circulation, le barrage, les compteurs. Refait : piétons, autre chaussée, traces. Une autre version du jeu ne la reprend pas : le niveau repart du début, sans vie perdue. */
 const VER=$('ver').textContent,SANS=new Set(['ren','tt','par','L','c','k','th','cars','opp','fx','marks','marks2','pi','pas','piE','ia','mode','mp','role','lv','seed','ahead','behind','f','b','clk','kx','plan','jam']);
@@ -2554,10 +2558,10 @@ let choix=-1;
 function finish(){if(G.mp)return mpEnd();const w=G.gr>0;G.mode='end';w&&snd.fan();ending(w)}
 // écran de fin de poursuite. Une arrestation dont l'amélioration n'est pas encore choisie se retrouve ici, même après avoir quitté le jeu.
 function ending(w){const r=P.run,o=!w&&!r,q=w?r&&r.pend||{t:G.t,top:G.top,gr:G.gr,et:G.etM}:{t:G.t,top:G.top,gr:0,et:G.etM},fin=w&&G.lv===LAST;
- const V=P.side==='rob',pal=paliers(G.lv,V,r?r.dif:P.dif),gr=q.gr||0,fait=V?`Tu as tenu ${clock(q.t)}.`:`Voleur arrêté en ${clock(q.t)}.`;$('endT').textContent=gr?`${ORD[gr]} grade : ${GRADES[P.side][gr]}`:w?'Niveau réussi':'Raté';
- const cause=`${fait} Pour le 3e grade, il fallait ${V?'tenir':'moins de'} ${clock(pal[0])}.`,L=r?r.lives:0;
- $('endP').textContent=fin?`${fait} Les seize niveaux sont réussis, dont ${r&&r.g1||0} au 1er grade, au volant de ${CARS[cur().car].n}, avec ${vies(L)} en réserve.`:w?`${fait} ${q.net?`Aucun accident : une vie de plus. Tu en as ${L}.`:`Tu as ${vies(L)}. Une de plus sans aucun accident.`}`:o?`${cause} Tu es arrivé au niveau ${G.over?G.over.lv+1:1} sur ${LEVELS.length}. La prochaine partie repart du niveau 1, sans amélioration.`:`${cause} Il te reste ${vies(L)}.`;
- $('res').innerHTML=[[nf(q.t)+' s','Temps'],[Math.round(q.top)+' km/h','Pointe'],[`<u>${'★'.repeat(q.et||1)}</u>`,'Recherche']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<ul>${pal.map((s,i)=>`<li${gr&&gr<=3-i?' class="ok"':''}><b>${ORD[3-i]}</b> ${V?'':'< '}${chrono(s)}</li>`).join('')}</ul>`;
+ const V=P.side==='rob',pal=paliers(G.lv,V,r?r.dif:P.dif),gr=q.gr||0,fait=V?`Tu as tenu ${clock(q.t)}.`:`Voleur arrêté en ${clock(q.t)}.`;$('endT').textContent=gr?`Grade : ${GRADES[P.side][gr]}`:w?'Niveau réussi':'Raté';
+ const cause=`${fait} Pour le grade ${GRADES[P.side][3]}, il fallait ${V?'tenir':'moins de'} ${clock(pal[0])}.`,L=r?r.lives:0;
+ $('endP').textContent=fin?`${fait} Les seize niveaux sont réussis, dont ${r&&r.g1||0} au grade ${GRADES[P.side][1]}, au volant de ${CARS[cur().car].n}, avec ${vies(L)} en réserve.`:w?`${fait} ${q.net?`Aucun accident : une vie de plus. Tu en as ${L}.`:`Tu as ${vies(L)}. Une de plus sans aucun accident.`}`:o?`${cause} Tu es arrivé au niveau ${G.over?G.over.lv+1:1} sur ${LEVELS.length}. La prochaine partie repart du niveau 1, sans amélioration.`:`${cause} Il te reste ${vies(L)}.`;
+ $('res').innerHTML=[[nf(q.t)+' s','Temps'],[Math.round(q.top)+' km/h','Pointe'],[`<u>${'★'.repeat(q.et||1)}</u>`,'Recherche']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<ul>${pal.map((s,i)=>`<li${gr&&gr<=3-i?' class="ok"':''}><b>${GRADES[P.side][3-i]}</b> ${V?'':'< '}${chrono(s)}</li>`).join('')}</ul>`;
  choix=-1;const up=w&&r&&!fin;$('ups').hidden=!up;$('next').hidden=!up;if(up){upUi();$('next').disabled=true;$('next').textContent=`Niveau ${r.lv+2} : ${LEVELS[r.lv+1].n}`}
  if(fin){P.run=null;save()}
  $('swap').hidden=true;$('again2').hidden=!!up;$('again2').textContent=P.run?'Rejouer le niveau':'Nouvelle partie';$('again2').classList.add('go');$('home2').textContent='Menu';show('end')}
@@ -2749,7 +2753,7 @@ function cine(dt){const p=PLANS[CI.i];CI.q+=dt;G.clk+=dt;const q=CI.q;
 function home(){$('intro').hidden=true;paused=false;const r=P.run;G.lv=r?r.lv:0;attract();if(snd.ac&&snd.cur!==G.L.look)snd.tune();const e=(c,x)=>{const q=P.side===c?P.run:P.alt.run;$(x).textContent=q?`Niveau ${q.lv+1}, ${vies(q.lives)}`:`Seize niveaux, ${vies(LIVES)}`};e('cop','etC');e('rob','etR');if(r)P.dif=r.dif;
   const V=$('camps').querySelectorAll('canvas');face(V[0],(P.side==='cop'?cur():P.alt.run||{car:1}).car,POL);face(V[1],(P.side==='rob'?cur():P.alt.run||{car:1}).car,VOL);for(const x of $('camps').children)x.setAttribute('aria-pressed',x.dataset.c===P.side);
   const at=r?r.lv+(r.pend?1:0):-1,b=P.rec[P.dif],d=DIF[P.dif].n;$('lv').innerHTML=LEVELS.map((l,i)=>`<li class="${i<at?'done':i===at?'now':''}"${i===at?' aria-current="step"':''}><b>${i+1}</b><span>${l.n}</span></li>`).join('');
-  $('saveP').textContent=(r?`${CARS[r.car].n} · ${d} · ${clock(r.t)} de poursuite. `:'')+(b?`Record en ${d.toLowerCase()} : ${b.lv>LAST?'les seize niveaux':`${b.lv} niveau${b.lv>1?'x':''} réussi${b.lv>1?'s':''}`}${b.g1?`, dont ${b.g1} au 1er grade`:''}.`:'');
+  $('saveP').textContent=(r?`${CARS[r.car].n} · ${d} · ${clock(r.t)} de poursuite. `:'')+(b?`Record en ${d.toLowerCase()} : ${b.lv>LAST?'les seize niveaux':`${b.lv} niveau${b.lv>1?'x':''} réussi${b.lv>1?'s':''}`}${b.g1?`, dont ${b.g1} au grade ${GRADES[P.side][1]}`:''}.`:'');
   $('cont').hidden=!r;$('newG').classList.toggle('go',!r);if(r)$('cont').textContent=r.pend?(r.lv<LAST?'Choisir l’amélioration':'Voir le résultat'):enCours(r)?'Reprendre la poursuite':`Continuer : niveau ${r.lv+1}`;show('home')}
 $('camps').onclick=e=>{const b=e.target.closest('button');if(b){snd.on();camp(b.dataset.c);home()}};
 $('inX').onclick=e=>{e.stopPropagation();home()};$('intro').onclick=()=>home();$('intB').onclick=()=>intro();$('spB').onclick=()=>intro();
