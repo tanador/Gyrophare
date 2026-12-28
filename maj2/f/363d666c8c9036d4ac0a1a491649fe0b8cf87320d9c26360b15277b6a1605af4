@@ -36,6 +36,8 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #track i{position:absolute;top:0;width:26px;height:16px;border-radius:5px;margin-left:-13px}
 #cop{left:13px;background:linear-gradient(90deg,#fff 0 34%,#2f7bff 34% 62%,#fff 62%)}
 #rob{background:#0b0c0f;box-shadow:0 0 0 2px var(--red)}
+/* le voleur ne voit pas à quelle distance est la police : le but est de tenir, pas de la distancer (l'utilisateur, 28 décembre 2026) */
+#gap.sans #gapL,#gap.sans #gapL+b,#gap.sans #track{display:none}
 #gap.far{background:#b3201a;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #b3201a,0 6px 0 3px #0005}
 /* étoiles de recherche : pleines, ou en train de se remplir ; neuve : celle qui vient d'être gagnée grossit un instant */
 #et{display:flex;justify-content:space-between;margin-top:6px;grid-column:1/-1}#et i{width:14.5%;aspect-ratio:1;max-width:30px;background:#ffffff3d;clip-path:polygon(50% 2%,63% 36%,99% 38%,71% 60%,81% 96%,50% 75%,19% 96%,29% 60%,1% 38%,37% 36%);transition:transform .3s}#et s{display:block;height:100%;width:0;background:#ffd21f}#et i.neuve{transform:scale(1.35)}
@@ -83,7 +85,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #hud.port #gap{left:11px;top:11px;width:clamp(164px,30vw,260px);padding:5px 10px 7px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
 #hud.port #gapL{font-size:15px;line-height:1}#hud.port #gap b{font-size:29px}#hud.port #gap #tpsN~b{font-size:20px;text-align:right}#hud.port #tpsN{text-align:right}#hud.port #track{grid-column:1/-1}#hud.port #track{margin-top:2px}
 #hud.port #tpsL{white-space:nowrap}#hud.port.pt #tpsL{font-size:14.5px}
-#hud.port.pt #et{position:absolute;left:calc(100% + 15px);top:44px;width:126px;margin:0}
+#hud.port.pt #et{position:absolute;left:calc(100% + 15px);top:44px;width:126px;margin:0}#hud.port.pt #gap.sans #et{position:static;width:auto;margin-top:5px}#hud.port.pt #gap.sans{padding-block:8px 9px}
 #hud.port #tools{top:8px;right:8px;gap:6px}#hud.port #tools button{width:44px;height:44px;background:#2a323e}
 #hud.port #lat{left:auto;right:8px;top:77px;max-width:calc(100% - 200px);font-size:14px;line-height:1.1;text-align:right}
 #hud.port #dial{left:8px;right:auto;bottom:8px;width:var(--dw)}
@@ -194,7 +196,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 82</small></h1>
+  <h1>Gyrophare <small id="ver">version 83</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -2516,8 +2518,8 @@ function compte(rob){if(G.mp)return G.but?[rob?'Tiens encore':'Attrape-le',Math.
   const q=paliers(G.lv,rob,P.dif),g=gradeDe(G.t),n=rob?g?g-1:3:g;return n?['Objectif',Math.max(0,Math.ceil(q[3-n]-G.t-1e-6)),barreG(q,rob,n),n]:[rob?'Grade':'Trop tard',Math.floor(G.t),1,rob?1:0]}
 // la barre du grade, de 0 à 1. Voleur : du grade atteint au suivant. Police : pleine, le grade affiché est perdu et elle repart de zéro avec le suivant (choix de l'utilisateur)
 function barreG(q,rob,n){const b=q[3-n],a=rob?n<3?q[2-n]:0:n>1?q[4-n]:0;return clamp((G.t-a)/(b-a),0,1)}
-function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),[lab,rest,part,gr]=compte(rob),far=run&&(rob?m<70:G.mp?!!G.but&&rest<=10:gradeDe(G.t)===3&&rest<=10),port=$('hud').classList.contains('port');
-  $('gapN').textContent=m;$('gapL').textContent=rob?'Police à':'Voleur à';{const L=$('tpsL'),k=[lab,gr,rob].join();if(L.k!==k){L.k=k;L.className=gr?'obj':'';if(gr)L.innerHTML=`${medaille(gr,rob)}<span><small>${lab}</small>${GRADES[gr]}</span>`;else L.textContent=lab}}$('tpsN').textContent=chrono(rest);$('gra').hidden=part==null;$('gra').className=rob?'':'pol';$('gra').firstChild.style.setProperty('--v',((part||0)*100).toFixed(1)+'%');$('gap').classList.toggle('far',far);$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
+function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),[lab,rest,part,gr]=compte(rob),far=run&&!rob&&(G.mp?!!G.but&&rest<=10:gradeDe(G.t)===3&&rest<=10),port=$('hud').classList.contains('port');
+  $('gap').classList.toggle('sans',rob);if(!rob)$('gapN').textContent=m;{const L=$('tpsL'),k=[lab,gr,rob].join();if(L.k!==k){L.k=k;L.className=gr?'obj':'';if(gr)L.innerHTML=`${medaille(gr,rob)}<span><small>${lab}</small>${GRADES[gr]}</span>`;else L.textContent=lab}}$('tpsN').textContent=chrono(rest);$('gra').hidden=part==null;$('gra').className=rob?'':'pol';$('gra').firstChild.style.setProperty('--v',((part||0)*100).toFixed(1)+'%');$('gap').classList.toggle('far',far);if(!rob)$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
   {const r=P.run;$('lat').hidden=!G.mp&&!r;$('lat').textContent=G.mp?`Latence ${Math.round(SY.rtt/2)} ms`:r?(r.lives>1?`${r.lives} vies`:'Dernière vie'):'';$('lat').style.top=port?'':$('gap').offsetTop+$('gap').offsetHeight+6+'px'}
   {const n=etoiles(),E=$('et').children;for(let i=0;i<6;i++){const v=Math.round(clamp(G.rec-i,0,1)*20)*5+'%',s=E[i].firstChild;if(s.style.width!==v)s.style.width=v;E[i].className=i===n-1&&n>1&&G.t-G.recT<.35?'neuve':''}$('et').setAttribute('aria-label',`Recherche : ${n} étoile${n>1?'s':''} sur 6`)}
   $('knob').style.bottom=G.lever*100+'%';$('lever').setAttribute('aria-valuenow',Math.round(visee(G.c,G.lever)));if(msgT&&G.clk>msgT){$('msg').className='';msgT=0}
