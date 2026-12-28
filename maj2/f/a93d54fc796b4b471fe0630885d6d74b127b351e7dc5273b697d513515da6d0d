@@ -188,7 +188,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 86</small></h1>
+  <h1>Gyrophare <small id="ver">version 87</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -850,9 +850,9 @@ const newRun=()=>({car:P.car,up:[0,0,0],lv:0,lives:LIVES,dif:P.dif,t:0,pend:null
 // prend une voiture : son dessin, son gabarit, son comportement
 function skin(){const d=G.mp||P.side!=='rob',i=cur().car;Object.assign(COP,d&&!G.mp?POL[i].S:POL[1].S);Object.assign(ROB,d?VOL[1].S:VOL[i].S)}
 function take(c){G.c=c;skin();const l=$('lever');l.setAttribute('aria-valuemin',0);l.setAttribute('aria-valuemax',c.vm)}
-const ZERO=()=>({cpt:0,ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,ren:[],tt:null,alN:0,reT:0,par:null,rec:1,recT:0,etM:1,dE:'',dU:0,dO:false,flash:null,pgQ:'',pgT:0,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,gr:0,gv:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
+const ZERO=()=>({cpt:0,ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,ren:[],tt:null,alN:0,reT:0,par:null,rec:1,recT:0,etM:1,dE:'',dO:false,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,gr:0,gv:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
 const rival=(c,v,x)=>({c,v,x:0,vx:0,dodge:0,burst:0,rest:0,rot:0,seen:0,sw:2,inv:0,haz:0,f:900,b:500,s:0,fil:0,fib:0,...x});
-function start(i,duo){const r=cur();take(carOf(r));Object.assign(G,ZERO(),{mode:'run',role:!duo&&P.side==='rob'?'rob':'cop',mp:duo||null,lv:i,L:level(i),v:125,lever:levier(G.c,132),seed:i*131+7});carte();G.s=0;place0(G,'M',cel(KDEP).o+DEP,1);CAM.a=null;CAM.o=0;
+function start(i,duo){snd.tais();const r=cur();take(carOf(r));Object.assign(G,ZERO(),{mode:'run',role:!duo&&P.side==='rob'?'rob':'cop',mp:duo||null,lv:i,L:level(i),v:125,lever:levier(G.c,132),seed:i*131+7});carte();G.s=0;place0(G,'M',cel(KDEP).o+DEP,1);CAM.a=null;CAM.o=0;
   G.gap0=G.near0=DEPART;const rob=G.role==='rob';G.res=rob?APPELS:DIF[P.dif].res;
   if(rob){G.th=rival(G.L.rob,G.L.th,{ia:audPolice,pil:caractere(),rest:2.5,sir:1,aim:1,aimT:0,no:0});place0(G.th,'M',G.u-DEPART*UM-97,1)}
   else{G.th=rival(G.L.rob,G.L.th,{ia:choixVoleur,pil:caractere(),ap:APPELS});place0(G.th,'M',G.u+DEPART*UM+97,1)}
@@ -994,11 +994,12 @@ function creve(o){use(o);o.ac=1;o.haz=5;o.burst=o.slam=0;o.crv=2.6;o.v=Math.max(
    Chacune roule comme les autres voitures (carPhys) : derrière le voleur, elle le suit et l'attaque ; devant, elle ralentit et lui bouche sa file ; en face, elle choisit sa file assez tôt pour qu'on puisse l'éviter, et fonce ; dépassée, elle fait demi-tour (patrouille). Toucher le voleur, c'est l'arrêter, pour n'importe laquelle ; sauf quand le joueur est la police contre le jeu : un collègue ne fait que ralentir le voleur, c'est au joueur de finir. */
 const VAGUES=[{n:0,q:[0],b:-1},{n:1,q:[0,0,1],b:-1,s:'Une patrouille arrive en renfort !'},{n:2,q:[0,1,2,2],b:-1,s:'Les 4×4 de la police arrivent !'},{n:3,q:[1,2,3],b:-1,s:'Les fourgons blindés arrivent !'},{n:4,q:[1,4,4,5],b:-1,s:'L’armée arrive !'},{n:5,q:[1,4,5,5],b:6,s:'Les chars barrent la route !'}],
  /* ───── Les étoiles de recherche ─────
-    De 1 à 6 (idée de l'utilisateur, 28 décembre 2026) : la police ne se renforce pas avec le temps, mais avec les dégâts du voleur. Chaque délit rend service sur le moment (on ne freine pas au feu rouge, on prend de l'avance à contresens), et se paie ensuite.
+    De 1 à 6 (idée de l'utilisateur, 28 décembre 2026) : la police ne se renforce pas avec le temps, mais avec les dégâts du voleur. Chaque délit se paie ensuite.
+    Griller un feu ne coûte rien (choix de l'utilisateur, version 87) : c'est un pari, le risque de se faire percuter suffit. Seul l'accident compte.
     DELIT : ce que coûte chaque délit, en étoiles. G.rec : le total ; la partie après la virgule remplit l'étoile suivante.
     Elles ne font que monter, à chaque infraction (l'utilisateur, 28 décembre 2026) : on ne sème pas la police, on lui résiste. Rien ne les fait redescendre, ni la distance, ni une conduite propre.
     À deux, l'appareil de la police compte, l'autre reçoit le total. */
- ETOILES=6,DELIT={acc:.7,feu:.4,dec:.6,pie:1,vel:1,con:1,bar:1},
+ ETOILES=6,DELIT={acc:.7,dec:.6,pie:1,vel:1,con:1,bar:1},
  etoiles=()=>clamp(Math.floor(G.rec+1e-6),1,ETOILES),alerte=()=>etoiles()-1,
  tous=()=>G.tt||acteurs(), // toutes les voitures de la poursuite
  seul1=()=>G.role==='cop'&&!G.mp, // le joueur est la police, contre le jeu : ses collègues l'aident sans lui voler l'arrestation
@@ -1025,12 +1026,10 @@ function delit(k,F,dit){const t=fuyard();if(G.mode!=='run'||!t)return;if(dit&&(t
 // l'heure des feux : la même sur les deux appareils
 const hFeu=()=>G.mp?G.t:G.clk;
 function delits(dt){const t=fuyard(),e=t.e,p=G.dE;
-  if(p&&p!==e){if(e[0]==='Q'&&p[0]!=='Q'){const l=lien(e),N=noeud(l.n),A=N.b[l.i];if(N.c&&A&&A.in===p&&[0,1].every(s=>FEUV(hFeu()+14-s+(Math.abs(Math.cos(A.b))>.7?0:7))===0))delit('feu',null,'Feu rouge grillé !')}else if(surX(t)&&p[0]!=='m')delit('con',null,'À contresens !')}
-  // le feu d'un passage piéton : compté s'il était rouge depuis assez longtemps pour être vu
-  if(deux(e)&&t.v>25){const u0=p===e?G.dU:t.u;let q=null;for(const y of passages(e))if(y>u0&&(q==null||y<q))q=y;if(q!=null&&q-t.u<1400){if(G.pgQ!==e+q){G.pgQ=e+q;G.pgT=0}G.pgT=rougeP(e,q)?G.pgT+dt:0;if(t.u>=q&&G.pgT>.9)delit('feu',null,'Feu rouge grillé !')}}
+  if(p&&p!==e&&surX(t)&&p[0]!=='m')delit('con',null,'À contresens !')
   // une sortie de route : des dégâts dans le décor
   {const o=!!(t.out||t.out2);if(o&&!G.dO&&t.v>60)delit('dec');G.dO=o}
-  G.dE=e;G.dU=t.u;if(G.mp==='cli')return;}
+  G.dE=e}
 function vagues(dt){delits(dt);const V=fuyard(),k=alerte(),A=VAGUES[k];G.etM=Math.max(G.etM,k+1);if(k>G.alN){say('★'.repeat(k+1)+' '+A.s);G.reT=Math.min(G.reT,.5);if(k>0&&!G.bar)G.obT=Math.min(G.obT,rnd(3,6))}G.alN=k;
   if(G.mp==='cli')return;G.reT-=dt;if(G.ren.length<(seul1()?Math.min(4,A.n):A.n)&&G.reT<=0){const mo=pick(A.q),w=renfort(V,mo);if(w)recrue(mo,w);G.reT=w?rnd(2.5,6)*(k>4?.6:1):.35}
   // loin et hors de vue : elle est rappelée, une autre viendra d'ailleurs. De même s'il y en a trop
@@ -1385,11 +1384,11 @@ const CO={
     la caisse · J, am : nervosité · as : angle où le pneu arrière est à fond · br, sec : irrégularités du sol
     le gaz · R, Rs : levier à fond, ce qu'on demande aux roues par rapport à ce que le sol tient (1 : la limite), pneus propres puis sales · pat : excès de gaz qui fait patiner à fond · sp, fl, tg : ce que patiner, et pousser, retirent à l'arrière · pp, pq : poussée perdue en patinant · lent : plus docile à basse vitesse
     le frein · bloc : ce que des roues bloquées retirent à l'arrière
-    hors du bitume · herbe : adhérence · terre, lab : ce que l'herbe ralentit · sale : ce que des pneus sales perdent · net, net2, enc : comment ils se nettoient · leve : en plus, quand on lève le pied · bord : secousse d'une bordure
+    hors du bitume · herbe : adhérence · terre, lab : ce que l'herbe ralentit · sale : ce que des pneus sales perdent · net, net2, enc : comment ils se nettoient · leve : en plus, quand on lève le pied, même en travers · rep : ce qui patine encore à fond en repartant d'un arrêt au milieu d'un dérapage · bord : secousse d'une bordure
     un terre-plein traversé tout droit · il : secousse en montant, puis en descendant (de base, et selon l'excès de vitesse) · ilt : ce que son herbe retire, pareil à toutes les allures (km/h par s) · ilb, ils : part de ce que la bordure et la glisse coûtent d'habitude · ilp, ilg : après, tant que les pneus sont sales, ils se nettoient moins vite, et trop de gaz fait glisser l'arrière davantage
     ce que coûte une glisse (km/h par s, à 90°) · fd : voulue · frot : le reste · racle, rmax : pneus qui raclent dans un virage trop serré · gf : ce que trop de gaz retire à l'allure du grand dérapage
     tq : patinage en dessous duquel le joueur ne fait jamais de tour complet */
- P:{man:[2800,2400,2000],vif:7,kw:11,ret:.11,fin:.7,biais:.36,lock:.92,bloc:[.35,.8,1.15],net:.25,net2:5000,leve:6,terre:.6,racle:30,rmax:12,vue:.15,J:22,as:.15,sp:2.2,kb:1.6,kd:.28,kr:1,ks:5,d0:.08,dz:.04,exc:.35,der:1.8,sty:.44,dev:2,enc:.3,ser:60,pq:1.05,sec:[1,1.1,1.1],fl:[.4,.34,.32],bord:.15,lab:1.3,lent:.45,vueg:.2,vuer:.2,sorr:.2,sort:.2,smax:.64,vsc:10,large:110,tg:.36,R:[1.1,1.35,1.5],Rs:[3,2.85,2.9],pp:.6,pat:.7,frot:[140,121,102],fd:[70,62,54],br:1,herbe:.45,tau:.05,per:.06,flou:1.3,main:13,am:1.6,sale:.6,il:[.8,3,1.2,3],ilt:[50,62,78],ilb:.1,ils:.1,ilp:.6,ilg:1.5,gf:.55,tq:.5},
+ P:{man:[2800,2400,2000],vif:7,kw:11,ret:.11,fin:.7,biais:.36,lock:.92,bloc:[.35,.8,1.15],net:.25,net2:5000,leve:6,rep:[.12,.4,.6],terre:.6,racle:30,rmax:12,vue:.15,J:22,as:.15,sp:2.2,kb:1.6,kd:.28,kr:1,ks:5,d0:.08,dz:.04,exc:.35,der:1.8,sty:.44,dev:2,enc:.3,ser:60,pq:1.05,sec:[1,1.1,1.1],fl:[.4,.34,.32],bord:.15,lab:1.3,lent:.45,vueg:.2,vuer:.2,sorr:.2,sort:.2,smax:.64,vsc:10,large:110,tg:.36,R:[1.1,1.35,1.5],Rs:[3,2.85,2.9],pp:.6,pat:.7,frot:[140,121,102],fd:[70,62,54],br:1,herbe:.45,tau:.05,per:.06,flou:1.3,main:13,am:1.6,sale:.6,il:[.8,3,1.2,3],ilt:[50,62,78],ilb:.1,ils:.1,ilp:.6,ilg:1.5,gf:.55,tq:.5},
  neuf:()=>({cap:null,rte:0,wr:0,dph:0,fa:0,sf:0,df:0,kp:0,pt:0,sale:0,mu:1,mou:0,bn:0,gaz:0,av:1,h:0,tr:60,s:0,er:0,erT:0,bete:0,ss:0,sv:0,roue:0,rho:0,pv:0,nt:1}),
  // la courbe d'un pneu : elle monte, plafonne à 1, puis retombe un peu quand il glisse pour de bon
  pneu:z=>{const a=Math.abs(z);return Math.sign(z)*(a<1?a*(1.5-.5*a*a):1-.17*Math.min(1,(a-1)/3))},
@@ -1427,7 +1426,7 @@ const CO={
   if(her!==!!c.h){c.h=her?1:0;if(!o.fan){const F=clamp(v/200,.1,1);c.wr+=(R()<.5?-1:1)*rnd(.5,1)*(.5+1.9*F)*(her?1:.6)*P.br;if(o.td)c.bo=P.bord*F*P.ilb;if(peutVoir(o)){terre(o,3+6*F|0);snd.noise(.16,140,.3+.4*F);if(o===G){G.shake=Math.max(G.shake,.15+.35*F);navigator.vibrate&&navigator.vibrate(30+60*F|0)}}}} // la bordure secoue la voiture
   c.sale=her?Math.max(c.sale,Math.min(clamp(v/170,.35,1),c.sale+dt*3)):c.sale*Math.exp(-dt*(c.sale<.08?c.nt=1:c.nt)*(P.net+vs/P.net2)*(1-P.enc*c.pt));c.mou+=((her?1:0)-c.mou)*Math.min(1,dt*10);
   // lever le pied rend l'adhérence : sur la route, sans gaz et à peu près droite, les pneus raccrochent en une demi-seconde. On peut alors réaccélérer sans patiner (l'utilisateur, 28 décembre 2026)
-  if(!her&&q.gaz<.25&&Math.abs(s)<.25)c.sale*=Math.exp(-dt*P.leve*(1-q.gaz*4));const prise=c.mu*(1-P.sale*c.sale)*ADH[w]**1.5;
+  if(!her&&q.gaz<.25)c.sale*=Math.exp(-dt*P.leve*(1-q.gaz*4)*(Math.abs(s)<.25?1:clamp((45-v)/30,.25,1)));const prise=c.mu*(1-P.sale*c.sale)*ADH[w]**1.5;
   // ── ce que les pneus tiennent : la courbe la plus serrée possible à cette allure
   let km=(LIMV*ADH[w]/Math.max(25,v))**2;if(vrai)km*=.5+.5/part(m);else if(k)km=Math.max(km,Math.abs(k)/.7);if(tenuT(o))km=Math.max(km,Math.abs(k)/.8);
   const lb=Math.abs(k)/km,cap=Math.max(Math.min(lerp(Math.max(km,P.man[w]/(vs*vs+1)),km,Math.min(1,lb)),.0075),Math.min(km,Math.abs(k)*1.05))*c.mu*(1-P.sale*c.sale);c.lb=lb/c.mu;
@@ -1536,20 +1535,22 @@ const CO={
   if(q.gd){if(CO.derive(o,q,dt,e))return;return CO.traceD(o,dt,e,q,clamp((Math.abs(c.s)-.1)/.6,0,1))}
   if(q.q&&o.e[0]!=='Q'){q.q=0;if(!deux(o.e)&&!rampe(o.e)){o.dem=null;return}[q.X,q.Y]=posD(o);o.lane=deux(o.e)||rampeX(o.e)?1:0;q.x0=o.x} // elle est déjà sortie du croisement : demi-tour ordinaire
   if(q.so&&!q.Y1){const f=fondA(o)-o.u-CO.dist(o.v,q.dc),C=celA(f);q.Y1=1;if(f>C.ue)q.Y=-coteX(C,f)}
-  q.t+=dt;const v1=Math.max(0,o.v-q.dc*dt),tau=v1/q.dc,p=clamp(1-tau/q.Tt,0,1),S=p*p*(2.7-1.7*p),a=lieu(o.e,o.u,0)[2],vs=vitS(o);o.v=v1;o.bk=.95;o.pk=0;
+  CO.calme(o,q,dt);q.t+=dt;const v1=Math.max(0,o.v-q.dc*dt),tau=v1/q.dc,p=clamp(1-tau/q.Tt,0,1),S=p*p*(2.7-1.7*p),a=lieu(o.e,o.u,0)[2],vs=vitS(o);o.v=v1;o.bk=.95;o.pk=0;
   const Yv=q.q?0:q.Y,x=lerp(Yv,q.x0,douce(CO.dist(v1,q.dc)/q.D)),dx=x-o.x,ds=Math.max(1e-3,vs*dt),sn=clamp(dx/ds,-.95,.95);o.x+=sn*ds;c.av=Math.sqrt(1-sn*sn);c.rte=a+Math.asin(sn);
   const y=q.y0*(1-p)-PI*(1+2*q.n)*.93*S,y1=q.yp??q.y0;q.yp=y;c.wr=(y-y1)/dt;c.cap=a+y;c.s=tourne(c.cap-c.rte);o.yaw=o.wob=y;o.vx=0;o.dr=1;
   CO.traceD(o,dt,e,q);
-  if(v1<=3){let wr=c.wr;if(q.q)pivotQ(o,q);else retourne(o);const b=lieu(o.e,o.u,0)[2];c.rte=b;c.s=tourne(c.cap-b);c.cap=b+c.s;c.wr=clamp(wr,-5,5)*.6;c.fa=0;c.sf=c.df=0;c.kp=0;c.sale=Math.max(c.sale,clamp(.08+q.ex*.0038,q.len&&q.j?.45:0,.85));c.av=1;o.dem=null;o.yaw=o.wob=c.s;o.bk=0;o.lv0=null;o.slip=.6;if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q)}},
+  if(v1<=3){let wr=c.wr;if(q.q)pivotQ(o,q);else retourne(o);const b=lieu(o.e,o.u,0)[2];c.rte=b;c.s=tourne(c.cap-b);c.cap=b+c.s;c.wr=clamp(wr,-5,5)*.6;c.fa=0;c.sf=c.df=0;c.kp=0;c.sale=Math.max(c.sale,clamp(.08+q.ex*.0038,q.len&&q.j?.45:0,.85)*(1-(q.cal||0)));c.av=1;o.dem=null;o.yaw=o.wob=c.s;o.bk=0;o.lv0=null;o.slip=.6;if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q)}},
  // g : à quel point elle glisse (1 : en plein travers)
  traceD(o,dt,e,q,g=1){const c=o.co,w=G.L.w;g=Math.max(g,c.pt||0);o.slip=.8*g;if(o===G)G.shake=Math.max(G.shake,(.14+.2*clamp(o.v/150,0,1))*g);if(!peutVoir(o)||g<.12)return;
   if(o.s-(o.mkS||0)>7||o.s<(o.mkS||0)-50){const p=lieu(o.e,o.u,o.x);e.M.push({x:p[0]-Math.sin(c.cap)*34,y:p[1]+Math.cos(c.cap)*34,a:c.cap,f:.85,n:o.s-(o.mkS||-99)>30||q.t<.02});o.mkS=o.s;if(e.M.length>160)e.M.shift()}
   if(R()<dt*g*(26+30*Math.abs(Math.sin(c.s)))){const p=lieu(o.e,o.u,o.x),d=R()<.5?-17:17;smoke(p[0]-Math.sin(c.cap)*38+Math.cos(c.cap)*d,p[1]+Math.cos(c.cap)*38+Math.sin(c.cap)*d,o.v*.15,w>1?'245,249,252':'226,228,232',o)}},
  /* ───── Le grand dérapage ───── le chemin est tracé d'avance (lienG) ; la voiture s'y tient en travers, d'autant plus qu'elle va vite, et le levier décide de l'allure et de l'angle */
  // à la fin, plus elle est arrivée vite, plus les pneus ont souffert (c.sale)
- derive(o,q,dt,e){const c=o.co,m=lien(o.e),moi=o===G,P=CO.P;let f=.85;
+ // q.cal : ce que les pneus ont retrouvé en levant le pied, d'autant plus vite qu'elle est lente. Arrêtée au milieu d'un dérapage, elle repart comme d'un arrêt ordinaire (l'utilisateur, version 87)
+ calme(o,q,dt){if(o===G&&G.lever<.25)q.cal=1-(1-(q.cal||0))*Math.exp(-dt*CO.P.leve*(1-G.lever*4)*clamp((70-o.v)/40,0,1))},
+ derive(o,q,dt,e){const c=o.co,m=lien(o.e),moi=o===G,P=CO.P;let f=.85;CO.calme(o,q,dt);const ca=1-(q.cal||0)*(1-P.rep[G.L.w]);
   // chaque cran de levier compte : au-dessus de la bonne position elle patine de plus en plus, en dessous elle traîne de plus en plus
-  let ro=1;if(q.ro){const[m,x]=CO.dose(o,q,dt);q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*6);ro=m;f=1}else if(moi){const h=ideal(o),e=G.lever-h,x=clamp((e-.05)/Math.max(.2,.95-h),0,1),m=clamp((-e-.05)/Math.max(.1,h-.05),0,1);q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*5);q.tp=(q.tp||0)+dt;if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+clamp((e>0?1-1.05*x:1-1.25*m),0,1)*dt}G.shake=Math.max(G.shake,.3*q.k);f=(1-P.gf*q.k)*(1-.7*m)}c.pt+=((q.k||0)-c.pt)*Math.min(1,dt*6);
+  let ro=1;if(q.ro){const[m,x]=CO.dose(o,q,dt);q.k=(q.k||0)+(x*ca-(q.k||0))*Math.min(1,dt*6);ro=m;f=1}else if(moi){const h=ideal(o),e=G.lever-h,x=clamp((e-.05)/Math.max(.2,.95-h),0,1),m=clamp((-e-.05)/Math.max(.1,h-.05),0,1);q.k=(q.k||0)+(x*ca-(q.k||0))*Math.min(1,dt*5);q.tp=(q.tp||0)+dt;if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+clamp((e>0?1-1.05*x:1-1.25*m),0,1)*dt}G.shake=Math.max(G.shake,.3*q.k);f=(1-P.gf*q.k)*(1-.7*m)}c.pt+=((q.k||0)-c.pt)*Math.min(1,dt*6);
   /* L'allure et l'angle vont ensemble : elle ralentit en travers dans le virage, se redresse à mesure qu'elle ralentit, et repart droite dès que la route file droit. Seules des roues qui patinent la gardent de travers. */
   if(q.va==null){let La=0;for(const z of m.p)if(z.k&&z.u<m.gf)La+=z.l;const L=Math.max(1,m.gf-m.gd),Ld=Math.max(0,L-La),e=(La/.8+Ld/1.25)/L;q.va=q.vb*.8*e;q.vl=q.vb*1.25*e;q.zc=1} // même durée qu'à allure constante
   const[mo]=morceau(o.e,o.u),arc=!!mo.k||o.u<m.gd;q.zc+=((arc?1:.15)-q.zc)*Math.min(1,dt*7);
@@ -1557,7 +1558,7 @@ const CO={
   const zv=clamp((o.v-40)/40,0,1)*q.zc;o.v=o.v>vt?Math.max(vt,o.v-(dr?Math.max(q.dcg,moi&&G.lever<BAS?200:0):130)*dt):Math.min(vt,o.v+(q.ro?32:Math.min(60,accel(o.v,o.c)))*dt);const du=vitS(o)*dt;o.u+=du;o.s+=du;q.t+=dt;
   const a=lieu(o.e,o.u,0),z=clamp((m.gf-o.u)/280,0,1),st=q.sg*((.5+.75*Math.min(1,q.ex/130))*douce(q.t/.4)*(.2+.8*douce(z))*lerp(zv,Math.max(zv,.75),c.pt)+.3*c.pt*z);c.bn+=-c.bn*dt/.22+(R()+R()+R()-1.5)*1.6*Math.sqrt(dt/.22);
   if(q.t<=dt*1.5){c.ss=tourne(c.cap-a[2]);c.sv=c.wr}{const n=dt*Math.min(1,o.v/24);c.sv+=((st-c.ss)*70-11*c.sv+c.bn*(4+26*c.pt))*n;c.ss+=c.sv*n}c.rte=a[2];c.cap=a[2]+c.ss;c.s=c.ss;c.wr=c.sv+vitS(o)*a[3];o.x=0;o.vx=0;o.yaw=o.wob=c.ss;o.dr=Math.min(1,Math.abs(c.ss)*1.15);o.bk=0;c.roue=clamp(a[3]*48-c.ss,-.7,.7);
-  if(o.u>=m.gf){o.u-=du;o.s-=du;/* avance() fait ce pas */c.wr=c.sv+.35*vitS(o)*a[3];o.dem=null;o.lv0=null;o.hv=0;c.fa=0;c.sf=c.ss;c.df=c.sv;c.kp=0;c.sale=Math.max(c.sale,q.ro?.5*q.k:clamp(.08+q.ex*.0022,.15,.6));finDT(o,q);return 1}},
+  if(o.u>=m.gf){o.u-=du;o.s-=du;/* avance() fait ce pas */c.wr=c.sv+.35*vitS(o)*a[3];o.dem=null;o.lv0=null;o.hv=0;c.fa=0;c.sf=c.ss;c.df=c.sv;c.kp=0;c.sale=Math.max(c.sale,q.ro?.5*q.k:clamp(.08+q.ex*.0022,.15,.6)*(1-(q.cal||0)));finDT(o,q);return 1}},
  // rejoue la conduite en avance, sans rien toucher : la voiture va-t-elle quitter la route ?
  double:(o,x)=>({fan:1,e:o.e,u:o.u,ent:o.ent,lane:o.lane,x:o.x,sel:o.sel,H:o.H.slice(-3),c:o.c,v:o.v,s:0,d:1e9,vi:o.vi,vp:o.vp,hv:o.hv||0,tj:o.tj,co:{...(o.co||CO.neuf())},...x}),
  fan(o,but,dt){const g=o.v-but,q={goal:but,V:0,gaz:g<0?o.lv!=null?CO.pedale(o,o.lv):.8:0,xt:lx(o)+voieQ(o)+CO.serre(o,vitS(o)),run:0,dec:FREINV[G.L.w]*.8},z=CO.mene(o,dt,q);o.hv=z.vrai?0:o.hv+vitS(o)*dt;return z},
@@ -1806,7 +1807,8 @@ function ondes(dt){if(G.mode!=='run'||paused||!G.th)return;const t=G.th,m=gapM()
 function boom(x,y,F=1,v=0){for(let i=0;i<6+24*F;i++){const a=R()*TOUR,q=rnd(40,330),f=(v||0)*K*.8;G.fx.push({x,y,vx:Math.cos(a)*q+Math.sin(CAM.a||0)*f,vy:Math.sin(a)*q-Math.cos(CAM.a||0)*f,t:0,life:rnd(.25,.7),k:'spark',c:pick(['#ffe27a','#ff9d2e','#fff'])})}for(let i=0;i<2+9*F;i++)smoke(x+rnd(-20,20),y+rnd(-20,20),(v||0)*.8,'225,228,232')}
 function smoke(x,y,v,c,o){const a=o?lieu(o.e,o.u)[2]:CAM.a||0;G.fx.push({x,y,vx:rnd(-22,22)+Math.sin(a)*v*K*.75,vy:rnd(-22,22)-Math.cos(a)*v*K*.75,t:0,life:rnd(.6,1.2),k:'smoke',c,z:rnd(9,17)})}
 function pop(s,o){lit(s,o);G.fx.push({o,x:0,y:0,vx:0,vy:0,t:0,life:1.05,k:'txt',s})}
-function win(o){if(G.mode!=='run')return;G.par=o||null;const t=G.th,a=autour(o||G),b=autour(t),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(G.mp)ev('w',x,y,1,n1(G.t));const F=clamp((G.v-t.v)/200+.5,.6,1);G.haz=9;G.mode='won';G.endT=0;t.spin=(t.x>=G.x?1:-1)*4.2;t.wob=0;t.v=Math.max(t.v,G.v)+14;G.shake=1;boom(x,y,F,G.v);snd.crash(G.mp?1:F);navigator.vibrate&&navigator.vibrate([70,40,140]);say('Percuté !');if(!G.mp||G.role==='cop')snd.radio('fin',1,-1,.7);
+function win(o){if(G.mode!=='run')return;G.par=o||null;const t=G.th,a=autour(o||G),b=autour(t),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(G.mp)ev('w',x,y,1,n1(G.t));const F=clamp((G.v-t.v)/200+.5,.6,1);G.haz=9;G.mode='won';G.endT=0;t.spin=(t.x>=G.x?1:-1)*4.2;t.wob=0;t.v=Math.max(t.v,G.v)+14;G.shake=1;boom(x,y,F,G.v);snd.crash(G.mp?1:F);navigator.vibrate&&navigator.vibrate([70,40,140]);say('Percuté !');if(!G.mp||G.role==='cop')snd.radio('fin',1,0,.3); // « On l'a eu ! » ; les félicitations dépendent du grade, à l'écran de fin
+ 
   G.stars=1;if(G.mp){G.why='ram';return}bilan()}
 // la fin d'une poursuite en solo : le grade décide. Au moins le 3e : niveau réussi. Raté : une vie de moins, et on rejoue le niveau
 function bilan(){G.gr=gradeDe(G.t);G.stars=G.gr?1:0;G.over=null;if(G.gr)primes();else pay()}
@@ -1886,14 +1888,16 @@ const DIRE={'Ils t’ont retrouvé !':['ret'],'Percuté !':['fin'],'Police dans 
 const DEST=new Set([...'INEVCAnvwy']),MUET=new Set([...DEST,'srt']),CRG={fin:6,fre:5,bar:5,bou:4,ret:4,ass:3,dem:3,pha:3,taq:2,ren:2,vel:2,cho:2,dec:2,pan:1,srt:1},CRP={fre:6,bou:7,ass:12,dem:6,cho:9,pan:20,taq:3,rou:3,pha:3,dt:3,ret:4,dec:6};
 function lit(s,o){if(G.role!=='rob'||G.mode==='cine')return;const q=s==='Choc !'&&G.nb>1?['cho',1,1]:DIRE[s]||DIRE[(s.match(/^(?:Sortie|Retour) : (.*)|^Un tour, puis (.*)/)||[]).slice(1).filter(Boolean).map(t=>t[0].toUpperCase()+t.slice(1))[0]];if(q&&!(q[2]&&o!==G))snd.chef(q[0],q[1])}
 const KLX=[[.05,.62],[.75,.55],[1.4,.42],[1.95,.75],[2.8,.5]]; // position et durée des coups de klaxon dans klaxon.mp3
-const RAW={};for(const f of['moteur','chocs','radio','klaxon','chef'])RAW[f]=fetch(f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+// Voix de la fin (jeu/fin.mp3, fait par voix/fin.py) : moqueuses, selon le résultat et le grade, cinq phrases par cas tirées au hasard (choix de l'utilisateur, version 87). À deux, pas de grade : gagné ou perdu
+const FINV={"chefrate":[[0.05,2.045],[2.215,2.804],[5.139,2.17],[7.429,2.574],[10.123,2.454]],"chefdebutant":[[12.698,2.325],[15.142,2.829],[18.091,2.4],[20.61,2.854],[23.584,2.429]],"chefpro":[[26.133,2.395],[28.648,2.385],[31.153,2.39],[33.662,2.0],[35.783,2.913]],"cheflegende":[[38.816,1.507],[40.443,2.125],[42.688,3.258],[46.065,2.554],[48.74,2.12]],"chefgagne":[[50.98,1.951],[53.05,2.33],[55.5,2.29],[57.91,2.664],[60.694,2.285]],"chefperdu":[[63.099,2.709],[65.927,2.07],[68.118,2.11],[70.348,3.033],[73.501,3.103]],"policerate":[[76.724,3.033],[79.877,3.278],[83.275,1.676],[85.071,2.33],[87.52,2.075]],"policedebutant":[[89.716,2.295],[92.131,1.861],[94.111,2.21],[96.441,2.075],[98.637,3.263]],"policepro":[[102.019,2.524],[104.663,2.135],[106.919,2.295],[109.333,3.013],[112.466,2.15]],"policelegende":[[114.737,2.539],[117.396,1.606],[119.122,2.185],[121.427,2.559],[124.106,2.19]],"policegagne":[[126.416,2.215],[128.751,2.38],[131.251,2.649],[134.02,2.375],[136.515,2.554]],"policeperdu":[[139.189,2.045],[141.354,2.619],[144.093,2.624],[146.837,2.564],[149.521,2.559]]};
+const RAW={};for(const f of['moteur','chocs','radio','klaxon','chef','fin'])RAW[f]=fetch(f+'.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
 const snd={ac:null,on(){if(this.ac){this.ac.state!=='running'&&this.ac.resume&&this.ac.resume();return}try{const a=this.ac=new(window.AudioContext||window.webkitAudioContext)();const lim=a.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=14;lim.attack.value=.002;lim.release.value=.16;lim.connect(a.destination);this.m=a.createGain();this.m.gain.value=P.mute?0:1;this.m.connect(lim);
    const F=(t,f,q,to)=>{const n=a.createBiquadFilter();n.type=t;n.frequency.value=f;n.Q.value=q;n.connect(to);return n},GN=(v,to)=>{const n=a.createGain();n.gain.value=v;n.connect(to);return n};
    // moteur : enregistrements → son direct + léger saturé → filtre ouvert par l'accélérateur
    this.cg=GN(1,this.m);this.eg=GN(0,this.cg);this.lp=F('lowpass',3000,.6,this.eg);const lo=F('lowshelf',170,.7,this.lp);lo.gain.value=7;const pk=F('peaking',1500,.8,lo);pk.gain.value=-4;this.ex=a.createGain();const ws=a.createWaveShaper(),cu=new Float32Array(512);for(let i=0;i<512;i++)cu[i]=Math.tanh((i/256-1)*2);ws.curve=cu;this.dry=GN(.8,pk);this.ex.connect(this.dry);this.ex.connect(ws);this.drv=GN(.2,pk);ws.connect(this.drv);
    this.e=[];const run=(buf,q,s0,l)=>{const s=a.createBufferSource();s.buffer=buf;s.loop=true;if(l){s.loopStart=s0;s.loopEnd=s0+l}const v=GN(0,this.ex);s.connect(v);s.start(0,s0||0);this.e.push({s,v,q})};
    const dec=(r,ok,ko)=>r?a.decodeAudioData(r.slice(0),ok,ko):ko();this.dec=dec;
-   RAW.moteur.then(r=>dec(r,b=>BANK.forEach(k=>run(b,k.rpm,k.a,k.l)),()=>[1500,2700,4300,6300].forEach(q=>run(engine(a,q),q))));this.cry=GN(0,this.m);RAW.radio.then(r=>dec(r,b=>{this.rad=b},()=>{}));RAW.chef.then(r=>dec(r,b=>{this.chf=b},()=>{}));RAW.klaxon.then(r=>dec(r,b=>{this.kx=b},()=>{}));RAW.chocs.then(r=>dec(r,b=>{this.fx=b;const s=this.crs=a.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=FX.cri[0]+.06;s.loopEnd=s.loopStart+1.5;s.connect(F('lowpass',4200,.6,this.cry));s.start(0,s.loopStart)},()=>{}));
+   RAW.moteur.then(r=>dec(r,b=>BANK.forEach(k=>run(b,k.rpm,k.a,k.l)),()=>[1500,2700,4300,6300].forEach(q=>run(engine(a,q),q))));this.cry=GN(0,this.m);RAW.radio.then(r=>dec(r,b=>{this.rad=b},()=>{}));RAW.chef.then(r=>dec(r,b=>{this.chf=b},()=>{}));RAW.fin.then(r=>dec(r,b=>{this.fv=b},()=>{}));RAW.klaxon.then(r=>dec(r,b=>{this.kx=b},()=>{}));RAW.chocs.then(r=>dec(r,b=>{this.fx=b;const s=this.crs=a.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=FX.cri[0]+.06;s.loopEnd=s.loopStart+1.5;s.connect(F('lowpass',4200,.6,this.cry));s.start(0,s.loopStart)},()=>{}));
    const bp=F('bandpass',1250,.7,this.sg=GN(0,this.m));this.so=[1,1.006].map(k=>{const o=a.createOscillator();o.type='sawtooth';o.k=k;o.connect(bp);o.start();return o});
    const b=this.nb=a.createBuffer(1,a.sampleRate,a.sampleRate),q=b.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=R()*2-1;
    const mk=(ty,f,q)=>{const s=a.createBufferSource(),v=GN(0,this.cg);s.buffer=b;s.loop=true;s.connect(F(ty,f,q,v));s.start(0,R());return v};this.tyre=mk('lowpass',300,.6);this.wind=mk('bandpass',780,.5);
@@ -1938,6 +1942,10 @@ const snd={ac:null,on(){if(this.ac){this.ac.state!=='running'&&this.ac.resume&&t
   if(n<(q.vu[k]||-99)+(REP[k]||0)||n<q.fin&&RANG[k]<=q.rang)return false;if(n<q.fin&&q.s){q.g.gain.setTargetAtTime(0,n,.012);try{q.s.stop(n+.08)}catch(e){}}
   const L=RAD[k];let i=no;if(i<0){const free=L.map((_,j)=>j).filter(j=>!q.der.includes(k+j));i=pick(free.length?free:L.map((_,j)=>j));q.der.push(k+i);if(q.der.length>7)q.der.shift()}
   const s=this.ac.createBufferSource(),g=this.ac.createGain();s.buffer=this.rad;g.gain.value=(RANG[k]?1.05:.72)*(P.vr??1);s.connect(g);g.connect(this.m);s.start(n+at,L[i][0],L[i][1]);Object.assign(q,{fin:n+at+L[i][1]+.15,rang:RANG[k],s,g});q.vu[k]=n;return true},
+ // la phrase de fin attend que la radio ait fini ; jamais une des deux dernières du même cas
+ fin(k,at=.5){this.tais();const c=(G.role==='rob'?'chef':'police')+k,L=FINV[c];if(!this.ac||!this.fv||!L||(P.vr??1)<=0)return false;const n=this.ac.currentTime,d=(this.fd||(this.fd={}))[c]||(this.fd[c]=[]),i=pick(L.map((_,j)=>j).filter(j=>!d.includes(j))),t=Math.max(n+at,this.rq?this.rq.fin:0,this.cq?this.cq.fin:0);d.push(i);if(d.length>2)d.shift();
+  const s=this.fs=this.ac.createBufferSource(),g=this.ac.createGain();s.buffer=this.fv;g.gain.value=1.12*(P.vr??1);s.connect(g);g.connect(this.m);s.start(t,L[i][0],L[i][1]);return true},
+ tais(){if(this.fs){try{this.fs.stop()}catch(e){}this.fs=null}},
  // k 1 : l'appel du voleur ; sinon une voiture du trafic, prise au hasard. Klaxon à deux notes, fabriqué par voix/klaxon.py
  klaxon(v,k){if(!this.ac||!this.kx)return;const s=this.ac.createBufferSource(),g=this.ac.createGain(),q=k?KLX[0]:pick(KLX.slice(1));s.buffer=this.kx;s.playbackRate.value=k?1:rnd(.96,1.04);g.gain.value=v*.6;s.connect(g);g.connect(this.m);s.start(0,q[0],q[1])},
  honk(){this.klaxon(rnd(.1,.18))},squeal(v){if(!this.ac||!this.fx)return;const s=this.ac.createBufferSource(),g=this.ac.createGain(),n=this.ac.currentTime;s.buffer=this.fx;s.playbackRate.value=1.12;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+.85);s.connect(g);g.connect(this.m);s.start(0,FX.cri[0]+.1,1)},roar(){this.noise(.75,240,.55);this.noise(.4,900,.16,'bandpass')},
@@ -2582,7 +2590,7 @@ function garde(){const r=P.run;if(!r||G.mp||G.mode!=='run'||!G.th)return;const c
 const enCours=r=>!!(r&&r.ec&&!r.pend&&r.ec.v===VER&&r.ec.lv===r.lv);
 function reprend(){const r=P.run,q=r.ec;if(!enCours(r))return play(r.lv);delete r.ec;save();play(r.lv,1);Object.assign(G,q.g);Object.assign(G.th,q.t);G.cars=q.c.filter(o=>T[o.kk]&&T[o.kk][o.ki]).map(({kk,ki,...o})=>({...o,k:T[kk][ki]}));G.opp=[];if(surA(G)||rampe(G.e))oppFill(surM(G)?G.u:0);CAM.a=null}
 let choix=-1;
-function finish(){if(G.mp)return mpEnd();const w=G.gr>0;G.mode='end';w&&snd.fan();ending(w)}
+function finish(){if(G.mp)return mpEnd();const w=G.gr>0;G.mode='end';w&&snd.fan();snd.fin(['rate','legende','pro','debutant'][G.gr||0]);ending(w)}
 // écran de fin de poursuite. Une arrestation dont l'amélioration n'est pas encore choisie se retrouve ici, même après avoir quitté le jeu.
 function ending(w){const r=P.run,o=!w&&!r,q=w?r&&r.pend||{t:G.t,top:G.top,gr:G.gr,et:G.etM}:{t:G.t,top:G.top,gr:0,et:G.etM},fin=w&&G.lv===LAST;
  const V=P.side==='rob',pal=paliers(G.lv,V,r?r.dif:P.dif),gr=q.gr||0,fait=V?`Tu as tenu ${clock(q.t)}.`:`Voleur arrêté en ${clock(q.t)}.`;$('endT').innerHTML=gr?`${medaille(gr,V)}<span>Grade : ${GRADES[gr]}</span>`:w?'Niveau réussi':'Raté';
@@ -2729,7 +2737,7 @@ function mpRecv(o){if(o.t==='q')return NET.send({t:'r',a:o.a,b:Math.round(perfor
 // fin d'une manche. Après la première, on inverse les rôles ; après la seconde, celui qui a tenu le plus longtemps en voleur a gagné
 function mpEnd(){const w=G.mode==='won',cop=G.role==='cop',T=n1(G.t),dec=t=>t<60?nf(t)+' s':clock(t),m1=DU.m===1;G.mode='end';$('ups').hidden=true;$('next').hidden=true;$('swap').hidden=true;$('again2').hidden=false;$('again2').classList.add('go');$('home2').textContent='Quitter';
  if(m1){DU.tenu=T;$('endT').textContent=cop?`Il a tenu ${dec(T)}`:`Tu as tenu ${dec(T)}`;$('endP').textContent=cop?`Manche 2 : c’est toi le voleur. Tiens plus longtemps que ${dec(T)} pour gagner.`:`Manche 2 : c’est toi la police. Attrape l’autre voleur avant ${dec(T)} pour gagner.`;$('again2').textContent='Manche 2';if(w)snd.fan()}
- else{const g=w;/* le second voleur a tenu : il gagne ; percuté avant : c'est le premier, maintenant dans la police */$('endT').textContent=g?'Tu as gagné !':'Tu as perdu';const moi=cop?DU.but:T,lui=cop?T:DU.but;$('endP').textContent=(cop?!w:w)?(cop?`En voleur, tu avais tenu ${dec(DU.but)}. L’autre joueur a tenu plus longtemps.`:`L’autre joueur avait tenu ${dec(DU.but)}. Tu as tenu plus longtemps.`):`En voleur, tu as tenu ${dec(moi)}, l’autre joueur ${dec(lui)}.`;$('again2').textContent='Revanche';if(g)snd.fan()}
+ else{const g=w;/* le second voleur a tenu : il gagne ; percuté avant : c'est le premier, maintenant dans la police */$('endT').textContent=g?'Tu as gagné !':'Tu as perdu';const moi=cop?DU.but:T,lui=cop?T:DU.but;$('endP').textContent=(cop?!w:w)?(cop?`En voleur, tu avais tenu ${dec(DU.but)}. L’autre joueur a tenu plus longtemps.`:`L’autre joueur avait tenu ${dec(DU.but)}. Tu as tenu plus longtemps.`):`En voleur, tu as tenu ${dec(moi)}, l’autre joueur ${dec(lui)}.`;$('again2').textContent='Revanche';if(g)snd.fan();snd.fin(g?'gagne':'perdu',g?.5:3.2)/* les deux appareils sont dans la même pièce : le perdant parle après */}
  $('res').innerHTML=[[dec(T),m1?'Temps à battre':'Durée'],[Math.round(G.top)+' km/h','Pointe'],[`<u>${'★'.repeat(G.etM||1)}</u>`,'Recherche']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');show('end')}
 function mpLost(m){SY.close();if(window.GB)GB.close();home();duo(m)}
 // salon : créer, rejoindre, choisir son rôle
@@ -2777,7 +2785,7 @@ function cine(dt){const p=PLANS[CI.i];CI.q+=dt;G.clk+=dt;const q=CI.q;
   $('inP').className=q>p.mots[0]&&q<p.mots[1]?'on':'';
   if(q>=p.d){if(CI.i<PLANS.length-1)plan1(CI.i+1);else{CI.i=99;CI.q=0;$('inP').className='';$('inT').className='on';G.sir=0;G.th=null;G.v=60;snd.crash(1);navigator.vibrate&&navigator.vibrate([60,40,120])}}}
 // l'accueil : seul contre la machine dans l'un des deux camps, ou à deux
-function home(){$('intro').hidden=true;paused=false;const r=P.run;G.lv=r?r.lv:0;attract();if(snd.ac&&snd.cur!==G.L.look)snd.tune();const e=(c,x)=>{const q=P.side===c?P.run:P.alt.run;$(x).textContent=q?`Niveau ${q.lv+1}, ${vies(q.lives)}`:`Seize niveaux, ${vies(LIVES)}`};e('cop','etC');e('rob','etR');if(r)P.dif=r.dif;
+function home(){snd.tais();$('intro').hidden=true;paused=false;const r=P.run;G.lv=r?r.lv:0;attract();if(snd.ac&&snd.cur!==G.L.look)snd.tune();const e=(c,x)=>{const q=P.side===c?P.run:P.alt.run;$(x).textContent=q?`Niveau ${q.lv+1}, ${vies(q.lives)}`:`Seize niveaux, ${vies(LIVES)}`};e('cop','etC');e('rob','etR');if(r)P.dif=r.dif;
   const V=$('camps').querySelectorAll('canvas');face(V[0],(P.side==='cop'?cur():P.alt.run||{car:1}).car,POL);face(V[1],(P.side==='rob'?cur():P.alt.run||{car:1}).car,VOL);for(const x of $('camps').children)x.setAttribute('aria-pressed',x.dataset.c===P.side);
   const at=r?r.lv+(r.pend?1:0):-1,b=P.rec[P.dif],d=DIF[P.dif].n;$('lv').innerHTML=LEVELS.map((l,i)=>`<li class="${i<at?'done':i===at?'now':''}"${i===at?' aria-current="step"':''}><b>${i+1}</b><span>${l.n}</span></li>`).join('');
   $('saveP').textContent=(r?`${CARS[r.car].n} · ${d} · ${clock(r.t)} de poursuite. `:'')+(b?`Record en ${d.toLowerCase()} : ${b.lv>LAST?'les seize niveaux':`${b.lv} niveau${b.lv>1?'x':''} réussi${b.lv>1?'s':''}`}${b.g1?`, dont ${b.g1} au grade ${GRADES[1]}`:''}.`:'');
