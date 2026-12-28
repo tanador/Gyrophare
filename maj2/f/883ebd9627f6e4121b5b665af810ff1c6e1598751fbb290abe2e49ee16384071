@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gyrophare</title>
-<meta name="claude:search" content="Jeu d'arcade en français, vu de dessus : une voiture de police poursuit une RS6 noire sur un vrai réseau de routes : autoroute, sorties, nationale à deux voies, ville et carrefours. Le voleur doit tenir un temps donné ; la police se renforce toute seule avec des relais, des herses, des barrages et des routes bloquées. On glisse le doigt pour changer de file ou choisir sa sortie, un levier règle la vitesse et une sirène fait s’écarter les voitures. Introduction en cinématique, puis deux camps au choix en solo : la police ou le voleur, chacun avec sa carrière de seize niveaux et trois vies, cinq véhicules par camp aux caractéristiques différentes (vitesse, accélération, freinage) et une amélioration à choisir après chaque victoire. Campagne, lavande, littoral, forêt d’automne, canyon, pluie, nuit, brouillard, neige, orage. Police chase, highway racer, traffic dodge, car upgrades, jeu de voiture pour tablette.">
+<meta name="claude:search" content="Jeu d'arcade en français, vu de dessus : une voiture de police poursuit une RS6 noire sur un vrai réseau de routes : autoroute, sorties, nationale à deux voies, ville et carrefours. Le voleur tient le plus longtemps possible, et la durée lui donne un grade ; ses dégâts lui valent de une à six étoiles de recherche, et la police se renforce avec elles : patrouilles, intercepteurs, 4×4, fourgons, herses, barrages, puis l’armée avec ses Hummer et ses chars. On glisse le doigt pour changer de file ou choisir sa sortie, un levier règle la vitesse et une sirène fait s’écarter les voitures. Introduction en cinématique, puis deux camps au choix en solo : la police ou le voleur, chacun avec sa carrière de seize niveaux et trois vies, cinq véhicules par camp aux caractéristiques différentes (vitesse, accélération, freinage) et une amélioration à choisir après chaque victoire. Campagne, lavande, littoral, forêt d’automne, canyon, pluie, nuit, brouillard, neige, orage. Police chase, highway racer, traffic dodge, car upgrades, jeu de voiture pour tablette.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="polices/polices.css">
 <style>
@@ -32,6 +32,8 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #cop{left:13px;background:linear-gradient(90deg,#fff 0 34%,#2f7bff 34% 62%,#fff 62%)}
 #rob{background:#0b0c0f;box-shadow:0 0 0 2px var(--red)}
 #gap.far{background:#b3201a;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #b3201a,0 6px 0 3px #0005}
+/* étoiles de recherche : pleines, ou en train de se remplir ; perd : la police est semée, la dernière étoile s'efface */
+#et{display:flex;justify-content:space-between;margin-top:6px;grid-column:1/-1}#et i{width:14.5%;aspect-ratio:1;max-width:30px;background:#ffffff3d;clip-path:polygon(50% 2%,63% 36%,99% 38%,71% 60%,81% 96%,50% 75%,19% 96%,29% 60%,1% 38%,37% 36%);transition:opacity .5s,transform .3s}#et s{display:block;height:100%;width:0;background:#ffd21f}#et i.perd{opacity:.4}#et i.neuve{transform:scale(1.35)}
 #mini,#pan{position:absolute;pointer-events:none}
 #msg{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font:italic 800 clamp(30px,7vmin,64px)/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-shadow:0 3px 0 #000a,0 0 18px #000a;opacity:0;transition:opacity .25s;padding:0 130px 0 16px}
 #msg.on{opacity:1}
@@ -75,6 +77,8 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #hud.port::before{top:-80px;height:calc(var(--ht) + 80px);box-shadow:0 2px 0 #4d5766}#hud.port::after{bottom:-80px;height:calc(var(--hb) + 80px);box-shadow:0 -2px 0 #4d5766}#hud.port:not(.bas)::after{display:none}
 #hud.port #gap{left:11px;top:11px;width:clamp(164px,30vw,260px);padding:5px 10px 7px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}
 #hud.port #gapL{font-size:15px;line-height:1}#hud.port #gap b{font-size:29px}#hud.port #gap #tpsN~b{font-size:20px;text-align:right}#hud.port #tpsN{text-align:right}#hud.port #track{grid-column:1/-1}#hud.port #track{margin-top:2px}
+#hud.port #tpsL{white-space:nowrap}#hud.port.pt #tpsL{font-size:14.5px}
+#hud.port.pt #et{position:absolute;left:calc(100% + 15px);top:54px;width:126px;margin:0}
 #hud.port #tools{top:8px;right:8px;gap:6px}#hud.port #tools button{width:44px;height:44px;background:#2a323e}
 #hud.port #lat{left:auto;right:8px;top:58px;max-width:calc(100% - 200px);font-size:14px;line-height:1.1;text-align:right}
 #hud.port #dial{left:8px;right:auto;bottom:8px;width:var(--dw)}
@@ -89,7 +93,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 <canvas id="road" aria-label="Route vue de dessus"></canvas>
 <div id="hud" hidden>
   <div id="gap" class="plate"><span id="tpsL">Tiens encore</span><b id="tpsN">0:00</b><span id="gapL">Voleur à</span><b><span id="gapN">0</span><small>m</small></b>
-    <div id="track"><i id="cop"></i><i id="rob"></i></div></div>
+    <div id="track"><i id="cop"></i><i id="rob"></i></div><div id="et" role="img"><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i><i><s></s></i></div></div>
   <canvas id="mini" aria-label="Carte : position du voleur"></canvas><canvas id="pan" aria-hidden="true"></canvas>
   <div id="frein" role="status" hidden>FREINE</div>
   <div id="msg" role="status"></div>
@@ -157,6 +161,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 #duoL.grp{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center}#duoL.grp .btn{padding-inline:12px}#duoL.grp>span{font-weight:700;font-size:20px}#duoL.grp .wide{grid-column:1/-1}
 /* améliorations après une victoire */
 @media(min-height:481px) and (min-width:700px){#end .panel{width:min(100%,640px)}}
+@media(max-width:480px){#endT{font-size:clamp(27px,8.4vw,36px)}#end #res{gap:10px 12px;margin-top:12px}#end #res div{font-size:15px}#end #res div b{font-size:25px}#end #res u{font-size:15px;letter-spacing:0}#end .panel>p{margin-top:.3em}}
 #ups{margin-top:16px}#ups p{margin:0 0 8px;font-size:19px}
 #upL{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 #upL .card:disabled{background:var(--deep);color:#b9d0f3;cursor:default}
@@ -172,7 +177,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 #maj{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:18px;min-height:46px;padding:4px 18px;white-space:nowrap;box-shadow:0 0 0 3px #231b00}
 .btn.go{background:var(--hot);color:#231b00;box-shadow:none}
 #res{display:flex;gap:26px;margin:18px 0 0;padding:0;flex-wrap:wrap}
-#res div{font-size:17px;color:var(--pale)}#res b{display:block;font:italic 800 36px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#fff}
+#res div{font-size:17px;color:var(--pale)}#res u{text-decoration:none;color:#ffd21f;font-style:normal;font-size:27px;letter-spacing:1px}#res ul{display:flex;gap:8px;list-style:none;margin:0;padding:0;align-items:center;flex-wrap:wrap}#res li{padding:5px 11px;border-radius:9px;background:var(--deep);color:#b9d0f3;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}#res li b{display:inline;font-size:21px;color:inherit}#res li.ok{background:var(--hot);color:#231b00}#res b{display:block;font:italic 800 36px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#fff}
 @media(max-height:480px){.vol{min-height:31px;margin-top:2px;font-size:17px}.vol input{height:28px}.screen{padding:8px}.panel>p{font-size:16px;margin-top:.2em}h1,h2{font-size:32px}#lv{grid-template-columns:repeat(16,1fr);gap:4px;margin-top:9px}#lv span{display:none}#lv li{padding:5px 0}#lv b{width:30px;height:30px;font-size:19px}#dif{margin-top:8px}#dif button{min-height:42px}#turn{display:none}.panel{padding-block:13px}.panel.small{width:min(100%,640px)}.row{margin-top:12px}.btn{min-height:48px;font-size:20px;padding:6px 20px}#carL{margin-top:8px}.card{padding:6px 10px 9px}.card canvas{max-width:112px;margin-bottom:0}.card>b{font-size:23px}.card>small{display:none}.st{font-size:15px;margin-top:3px}.st i{height:6px}#ups{margin-top:9px}#ups p{font-size:17px;margin-bottom:5px}#upL .card>small{display:block;min-height:0;margin:0}#res{margin-top:8px;gap:20px}#res b{font-size:26px}#res div{font-size:15px}.go2{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.go2 .row,.go2 #dif{margin-top:0}.go2 #dif{flex:1;min-width:260px}}
 </style>
 <div id="intro" hidden>
@@ -184,10 +189,10 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 77</small></h1>
+  <h1>Gyrophare <small id="ver">version 78</small></h1>
   <div id="camps" role="group" aria-label="Camp">
-    <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur avant la fin du temps. Les renforts arrivent tout seuls.</small><em id="etC"></em></button>
-    <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens jusqu’à la fin du temps sans être percuté. La police se renforce.</small><em id="etR"></em></button>
+    <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
+    <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
   </div>
   <ol id="lv" aria-label="Les seize niveaux"></ol>
   <p id="saveP"></p>
@@ -275,14 +280,17 @@ const VIF=1.9,K=3*VIF,UM=16.2;
 const ELN=470,ELA=60,vsol=(v,m=1)=>K*v+m*ELN*v/Math.sqrt(v*v+ELA*ELA);
 const DEPART=140; // avance du voleur au départ (m), partout : en solo dans les deux camps, et à deux
 /* Le but du jeu (choix de l'utilisateur, 28 décembre 2026) : le voleur tient le plus longtemps possible sans être percuté.
-   En solo, un temps par niveau : le voleur doit le tenir, la police doit l'attraper avant. À deux, deux manches : on inverse les rôles, et le deuxième voleur doit tenir plus longtemps que le premier.
-   aTenir(niveau, voleur ?, difficulté) : ce temps, en secondes. */
-const aTenir=(i,rob,dif)=>Math.round((rob?lerp(30,50,i/15)*[.8,1,1.2][dif]:lerp(80,65,i/15)*[1.1,1,.8][dif])/5)*5;
+   En solo, aucun temps n'arrête la poursuite : elle devient de plus en plus dure, jusqu'à ce que le voleur soit percuté. La durée donne un grade : raté, 3e, 2e, puis 1er, le plus difficile. Sans le 3e grade, on ne passe pas au niveau suivant.
+   À deux, deux manches : on inverse les rôles, et le deuxième voleur doit tenir plus longtemps que le premier.
+   paliers(niveau, voleur ?, difficulté) : les temps du 3e, du 2e et du 1er grade, en secondes. Le voleur doit les tenir ; la police doit l'attraper avant. gradeDe(temps) : 3, 2 ou 1 ; 0 : raté. */
+const GRADES={rob:['Raté','Insaisissable','Roi de la cavale','Filou'],cop:['Raté','Commissaire','Capitaine','Brigadier']},ORD=['','1er','2e','3e'];
+const paliers=(i,rob,dif)=>(rob?[[40,60],[80,110],[140,180]]:[[95,80],[62,50],[36,28]]).map(([a,b])=>Math.round(lerp(a,b,i/15)*(rob?[.85,1,1.15]:[1.15,1,.85])[dif]/5)*5);
+const gradeDe=(t,i=G.lv,rob=G.role==='rob',dif=P.dif)=>{const q=paliers(i,rob,dif);for(const k of[2,1,0])if(rob?t>=q[k]-1e-6:t<=q[k])return 3-k;return 0};
 const LANE=92,LX=[-LANE,0,LANE];
 const $=id=>document.getElementById(id),R=Math.random,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // P.run : la partie en cours {car, up:[points ajoutés], lv, lives, dif, t, pend: arrestation dont l'amélioration reste à choisir}
-// P.rec : meilleur parcours par difficulté {lv: niveaux réussis, t: temps total}
+// P.rec : meilleur parcours par difficulté {lv: niveaux réussis, g1 : 1ers grades, t: temps total}
 const SAVE='gyrophare.v1';let P={side:'cop',dif:0,car:1,run:null,rec:[],alt:null,mute:false};
 try{P=Object.assign(P,JSON.parse(localStorage.getItem(SAVE)||'{}'))}catch(e){}
 for(const k of['open','st','best','x','cb','cn'])delete P[k];if(!DIF[P.dif])P.dif=0;if(!CARS[P.car])P.car=1;if(!Array.isArray(P.rec))P.rec=[];
@@ -465,7 +473,38 @@ const CAMIONS=[
  poids('#2f78c4',(g,w,l,y)=>{g.fillStyle='#3a434d';rr(g,-28,y,56,l/2-y-1,2);g.fill();g.fillStyle='#8b949e';for(const s of[-1,1])g.fillRect(s>0?22:-26,y,4,l/2-y-2);for(const[i,c]of[0,5].entries()){const s=carSpr({...CIRC.car[c],w:42,l:78});g.drawImage(s.c,-s.w/2,lerp(y,l/2,.26+i*.48)-s.h/2,s.w,s.h)}}), // porte-voitures
  spr(56+34,226+34,g=>{const w=56,l=226;ombreV(g,w,l);pneus(g,w,[-l*.33,l*.27,l*.37]);caisse(g,-28,-l/2,56,l,'#e9ecef',11);const k=g.createLinearGradient(-28,-l/2,28,-l/2+16);k.addColorStop(0,'#46607a');k.addColorStop(1,'#0c1218');g.fillStyle=k;lisse(g,miroir([[0,-l/2+4],[20,-l/2+5],[25,-l/2+9],[22,-l/2+16],[0,-l/2+15]]));g.fill();poly(g,'rgba(196,226,250,.42)',[[-18,-l/2+6],[-7,-l/2+5.4],[-10,-l/2+14],[-18,-l/2+14]]);for(const s of[-1,1]){g.fillStyle='#17212b';g.fillRect(s>0?24:-27,-l/2+24,3,l-44);g.fillStyle='#fff6cf';g.fillRect(s*20-5,-l/2+.8,10,3)}g.fillStyle='#1a8f7a';poly(g,'#1a8f7a',[[-24,-10],[24,-44],[24,-14],[-24,20]]);poly(g,'#f0b52a',[[-24,24],[24,-10],[24,0],[-24,34]]);for(const q of[-68,58]){g.fillStyle='rgba(0,0,0,.25)';rr(g,-14,q+3,34,26,4);g.fill();g.fillStyle='#cfd5da';rr(g,-17,q,34,26,4);g.fill();g.fillStyle='#8b949e';for(let i=0;i<5;i++)g.fillRect(-13,q+4+i*4.4,26,1.6)}feuxC(g,w,l)})]; // autocar
 const T={car:CIRC.car.map(o=>({s:carSpr(o),w:44,l:92})),city:CIRC.city.map(o=>({s:carSpr({w:40,l:72,...o}),w:40,l:72})),van:UTIL.map(s=>({s,w:48,l:120})),truck:CAMIONS.map(s=>({s,w:56,l:226}))};
-const paint=()=>{for(const c of[...POL,...VOL]){const o=MODELE[c.o];c.S={s:carSpr(o),w:o.w,l:o.l}}};paint();const COP={...POL[1].S},ROB={...VOL[1].S},ME=()=>G.role==='rob'?ROB:COP;
+/* Les renforts, de plus en plus gros : d'abord la police (voitures, 4×4, fourgon blindé), puis l'armée (Hummer, blindé à six roues, char).
+   S : dessin et taille · v, a, b : vitesse maxi, reprise, freins · un : comment on en parle. La tourelle du char est à part : elle suit le voleur. */
+const kaki=(g,w,l,T)=>{g.save();rr(g,-w/2+2,-l/2+2,w-4,l-4,7);g.clip();for(const[c,x,y,a,b,r]of T){g.fillStyle=c;g.beginPath();g.ellipse(x*w,y*l,a*w,b*l,r,0,7);g.fill()}g.restore()},
+ TACHES=[['#4a5232',-.3,-.36,.3,.09,.5],['#8b8557',.3,-.2,.28,.08,-.4],['#3c4329',.1,.05,.34,.07,.3],['#8b8557',-.35,.2,.26,.08,.6],['#4a5232',.32,.3,.3,.1,-.5],['#3c4329',-.2,.44,.3,.07,.2]],
+ cocarde=(g,x,y,r)=>{for(const[k,c]of[[1,'#d8262c'],[.7,'#f4f6f8'],[.38,'#1f4fb0']]){g.fillStyle=c;g.beginPath();g.arc(x,y,r*k,0,7);g.fill()}},
+ pareB=(g,h,y,p)=>{const k=g.createLinearGradient(-h,y,h,y+p);k.addColorStop(0,'#46607a');k.addColorStop(1,'#0c1218');for(const s of[-1,1]){rr(g,s>0?1.4:-h,y,h-1.4,p,2);g.fillStyle=k;g.fill();g.fillStyle='rgba(196,226,250,.32)';g.fillRect((s>0?1.4:-h)+3,y+1.5,h*.26,p-3)}},
+ rampeB=(g,y,w)=>{g.fillStyle='#10151d';rr(g,-w/2,y-4.5,w,9,3);g.fill();g.fillStyle='#1a56cf';g.fillRect(-w/2+2,y-3,w/2-3,6);g.fillRect(1,y-3,w/2-3,6)};
+const FOURGON=spr(54+34,126+34,g=>{const w=54,l=126;ombreV(g,w,l);pneus(g,w,[-l*.31,l*.3],23);const y=cabine(g,w,l,42,'#22304a',1);caisse(g,-27,y-7,54,l/2-y+6,'#22304a',5);
+  g.fillStyle='#0c0f14';rr(g,-w*.46,-l/2-4,w*.92,6,2);g.fill();g.fillStyle='#3a4557';for(let i=-3;i<4;i++)g.fillRect(i*6.6-1,-l/2-3,2,4);
+  g.fillStyle='rgba(255,255,255,.07)';rr(g,-20,y+2,40,l/2-y-12,4);g.fill();g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1.4;g.stroke();for(const q of[y+20,y+52])trait(g,'rgba(0,0,0,.35)',1.3,[[-20,q],[20,q]]);
+  g.fillStyle='#e9edf2';g.fillRect(-27,y+4,4.5,60);g.fillRect(22.5,y+4,4.5,60);g.fillStyle='#d8262c';g.fillRect(-27,y+30,4.5,10);g.fillRect(22.5,y+30,4.5,10);
+  g.fillStyle='#e9edf2';g.font='800 11.5px "Barlow Condensed",Arial,sans-serif';g.textAlign='center';g.fillText('POLICE',0,y+40);g.fillStyle='#14181f';g.beginPath();g.arc(0,y+61,7,0,7);g.fill();g.strokeStyle='#4a5568';g.stroke();rampeB(g,y-1,40);feuxC(g,w,l)}),
+ HUMMER=spr(62+34,110+34,g=>{const w=62,l=110,h=w/2;ombreV(g,w,l);pneus(g,w,[-l*.31,l*.31],25);caisse(g,-h+2,-l/2+2,w-4,l-4,'#6a7146',7);kaki(g,w,l,TACHES);
+  g.fillStyle='#14181e';rr(g,-h*.6,-l/2+1,h*1.2,6,1.6);g.fill();g.fillStyle='#8f9672';for(let i=-3;i<4;i++)g.fillRect(i*4.6-1,-l/2+2,2,4.4);deuxCotes(g,()=>{g.fillStyle='#1a2028';g.beginPath();g.arc(h*.78,-l/2+6.5,4.4,0,7);g.fill();g.fillStyle='#fff6cf';g.beginPath();g.arc(h*.78,-l/2+6,3.1,0,7);g.fill()});
+  trait(g,'rgba(0,0,0,.35)',1.3,[[-h*.62,-l*.4],[-h*.7,-l*.17]],[[h*.62,-l*.4],[h*.7,-l*.17]],[[-h*.5,-l*.29],[h*.5,-l*.29]]);g.fillStyle='rgba(0,0,0,.4)';for(let i=0;i<4;i++)g.fillRect(-9,-l*.4+i*3.4,18,1.6);
+  pareB(g,h*.84,-l*.165,11);caisse(g,-h*.8,-l*.055,h*1.6,l*.34,'#727950',4);trait(g,'rgba(0,0,0,.32)',1.2,[[-h*.8,l*.11],[h*.8,l*.11]]);
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(2,l*.05+2,11,0,7);g.fill();g.fillStyle='#5a6140';g.beginPath();g.arc(0,l*.05,11,0,7);g.fill();g.strokeStyle='#2f3520';g.lineWidth=1.6;g.stroke();g.beginPath();g.arc(0,l*.05,7,0,7);g.stroke();cocarde(g,0,l*.21,6);
+  g.fillStyle='#333a24';rr(g,-h*.76,l*.31,h*1.52,l*.13,2.5);g.fill();for(const[x,c]of[[-15,'#8a7a4a'],[0,'#5a6140'],[14,'#8a7a4a']]){g.fillStyle=c;rr(g,x-6,l*.325,12,11,2);g.fill()}trait(g,'#1c2114',1.4,[[h*.9,l*.3],[h*.98,-l*.12]]);feuxC(g,w,l)}),
+ BLINDE=spr(64+34,142+34,g=>{const w=64,l=142,h=w/2;ombreV(g,w,l);pneus(g,w,[-l*.33,l*.03,l*.32],27);g.fillStyle='#5c6440';lisse(g,miroir([[0,-l/2],[h*.62,-l/2+2],[h*.94,-l/2+22],[h*.97,l*.2],[h*.95,l/2-4],[h*.7,l/2],[0,l/2]]));g.fill();g.lineWidth=1.8;g.strokeStyle='#23281a';g.stroke();kaki(g,w-6,l-14,TACHES);
+  trait(g,'rgba(255,255,255,.2)',2,[[-h*.72,-l*.34],[-h*.8,l*.42]]);trait(g,'rgba(0,0,0,.4)',1.6,[[-h*.86,-l*.3],[0,-l*.36],[h*.86,-l*.3]]);pareB(g,h*.7,-l*.29,10);caisse(g,-h*.72,-l*.18,h*1.44,l*.62,'#697049',5);
+  for(const q of[-.02,.2]){g.fillStyle='rgba(0,0,0,.3)';rr(g,-h*.5+2,q*l+2,h,18,4);g.fill();g.fillStyle='#565d3b';rr(g,-h*.5,q*l,h,18,4);g.fill();g.strokeStyle='#2b301f';g.lineWidth=1.3;g.stroke()}cocarde(g,0,-l*.1,6.5);g.fillStyle='#2b301f';for(let i=0;i<5;i++)g.fillRect(-15,l*.37+i*3.4,30,1.7);
+  deuxCotes(g,()=>{g.fillStyle='#fff6cf';rr(g,h*.52,-l/2+7,8,4.6,1.6);g.fill()});feuxC(g,w,l)}),
+ CHAR=spr(78+34,150+34,g=>{const w=78,l=150,h=w/2;ombreV(g,w,l);for(const s of[-1,1]){const x=s>0?h-19:-h;g.fillStyle='#17191c';rr(g,x,-l/2,19,l,6);g.fill();g.fillStyle='#3b4046';for(let i=0;i<24;i++)g.fillRect(x+1.5,-l/2+4+i*6,16,2.6);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x+2,-l/2+4,3,l-8)}
+  caisse(g,-h+14,-l/2+5,w-28,l-10,'#667049',5);kaki(g,w-26,l-12,TACHES);poly(g,'rgba(255,255,255,.12)',[[-h+16,-l/2+7],[h-16,-l/2+7],[h-20,-l*.3],[-h+20,-l*.3]]);trait(g,'rgba(0,0,0,.4)',1.6,[[-h+16,-l*.3],[h-16,-l*.3]]);
+  g.fillStyle='#23281a';for(let i=0;i<7;i++)g.fillRect(-19,l*.3+i*4.2,38,2.2);deuxCotes(g,()=>{g.fillStyle='#fff6cf';rr(g,h-27,-l/2+7,8,4.6,1.6);g.fill()});for(const s of[-1,1]){g.fillStyle='#7d0f12';g.fillRect(s*16-4,l/2-9,8,3.6)}}),
+ TOURELLE=spr(70,190,g=>{g.fillStyle='rgba(0,0,0,.3)';rr(g,-1,-82,9,70,3);g.fill();lisse(g,miroir([[0,-20],[17,-16],[25,4],[22,30],[12,37],[0,37]]).map(([x,y])=>[x+4,y+6]));g.fill();
+  const k=g.createLinearGradient(-5,0,5,0);k.addColorStop(0,'#9aa275');k.addColorStop(1,'#3a4129');g.fillStyle=k;g.fillRect(-3.6,-88,7.2,74);rr(g,-5.4,-92,10.8,14,2);g.fill();g.fillRect(-5,-46,10,12);
+  lisse(g,miroir([[0,-20],[17,-16],[25,4],[22,30],[12,37],[0,37]]));g.fillStyle='#737b50';g.fill();g.lineWidth=1.8;g.strokeStyle='#23281a';g.stroke();for(const[c,x,y,a,b]of[['#4a5232',-10,-4,9,6],['#8b8557',11,14,9,6],['#3c4329',-8,24,10,5]]){g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,.4,0,7);g.fill()}
+  g.fillStyle='#565d3b';g.beginPath();g.arc(-7,7,8,0,7);g.fill();g.strokeStyle='#23281a';g.lineWidth=1.4;g.stroke();cocarde(g,10,-4,5)});
+const RV=[{un:'Une patrouille',v:236,a:74,b:.8,m:'octavia'},{un:'Un intercepteur',v:270,a:100,b:.95,m:'charger'},{un:'Un 4×4 de la police',v:214,a:66,b:.74,m:'defender'},{un:'Un fourgon blindé',v:190,a:52,b:.66,S:{s:FOURGON,w:54,l:126}},{un:'Un Hummer de l’armée',v:210,a:62,b:.72,S:{s:HUMMER,w:62,l:110}},{un:'Un blindé de l’armée',v:176,a:46,b:.62,S:{s:BLINDE,w:64,l:142}},{un:'Un char',v:60,a:30,b:.7,S:{s:CHAR,w:78,l:150}}];
+for(const r of RV)r.c=mkCar({vn:50,vm:r.v,acc:r.a,brk:r.b,sk:.95,k:.8,pit:1});
+const paint=()=>{for(const c of[...POL,...VOL]){const o=MODELE[c.o];c.S={s:carSpr(o),w:o.w,l:o.l}}for(const r of RV)if(r.m){const o=MODELE[r.m];r.S={s:carSpr(o),w:o.w,l:o.l}}};paint();const COP={...POL[1].S},ROB={...VOL[1].S},ME=()=>G.role==='rob'?ROB:COP;
 const glow=(rgb,r)=>spr(r*2,r*2,g=>{const k=g.createRadialGradient(0,0,0,0,0,r);k.addColorStop(0,`rgba(${rgb},.95)`);k.addColorStop(.35,`rgba(${rgb},.42)`);k.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=k;g.fillRect(-r,-r,r*2,r*2)});
 const G_BLUE=glow('40,120,255',62),G_REDB=glow('255,45,35',62),G_RED=glow('255,40,30',15),G_ORG=glow('255,170,20',14),G_PINK=glow('255,60,190',90),G_CYAN=glow('60,220,255',90),G_HOLE=glow('0,0,0',60);
 const CONE=spr(360,620,g=>{const k=g.createRadialGradient(0,300,20,0,300,600);k.addColorStop(0,'rgba(0,0,0,1)');k.addColorStop(.55,'rgba(0,0,0,.8)');k.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=k;g.globalAlpha=.2;for(let i=0;i<10;i++){const q=.5+i*.055;g.beginPath();g.moveTo(-16*q,300);g.quadraticCurveTo(-62*q,60,-176*q,-300);g.lineTo(176*q,-300);g.quadraticCurveTo(62*q,60,16*q,300);g.fill()}});
@@ -570,7 +609,9 @@ const jum=e=>AUTRE[e[0]]?AUTRE[e[0]]+e.slice(1):null, // la même rue en sens in
 const fond=e=>{const c=cel(+e.slice(1));return c.o+c.L},surX=A=>A.e[0]==='m',surA=A=>A.e==='M'||A.e[0]==='m',fondA=A=>A.e==='M'?fond('m'+celA(A.u).k):A.e[0]==='m'?fond(A.e):lien(A.e).L,envers=A=>A.e==='M'?'m'+celA(A.u).k:A.e[0]==='m'?'M':jum(A.e),
  inverse=(a,b)=>a[0]==='m'?b==='M':a==='M'?b[0]==='m':jum(a)===b;
 function vue(e,c){if(c.e===e)return c;if(e[0]==='m'&&c.e[0]==='m')return{o:c,e,u:c.u+fond(e)-fond(c.e),x:c.x,d:c.d||1,v:c.v,k:c.k,hit:c.hit,gar:c.gar,bord:c.bord};if(e[0]==='m'&&c.e==='M'||e==='M'&&c.e[0]==='m')return{o:c,e,u:fond(e==='M'?c.e:e)-c.u,x:-c.x,d:-(c.d||1),v:c.v,k:c.k,hit:c.hit,gar:c.gar,bord:c.bord};if(AUTRE[e[0]]!==c.e[0]||c.e.slice(1)!==e.slice(1))return null;return{o:c,e,u:lien(e).L-c.u,x:-c.x,d:-(c.d||1),v:c.v,k:c.k,hit:c.hit,gar:c.gar,bord:c.bord}}
-const autos=e=>{const r=[];for(const c of G.cars){const z=vue(e,c);if(z)r.push(z)}return r};
+// A : celui qui regarde ; il voit aussi les autres voitures de police, sauf lui-même (A = 1 : toutes)
+const autos=(e,A)=>{const r=[];for(const c of G.cars){const z=vue(e,c);if(z)r.push(z)}if(A)for(const c of flotte(A)){const z=vue(e,c);if(z)r.push(z)}return r},
+ flotte=A=>{const r=[];for(const o of G.ren)if(o!==A)r.push(o);if(A.mo!=null){const q=patron();if(q)r.push({k:COP,e:q.e,u:q.u,x:q.x,v:q.v,lane:q.lane,to:-1,hit:0,d:1})}return r};
 function noeud(id){let n=RS.nd.get(id);if(n)return n;const t=id[0],[k,j=0]=id.slice(1).split('.').map(Number),jk=k+'.'+j,h=q=>hash(k*13+j*5+q,700+t.charCodeAt(0)*3),ns=X=>{const b=X.toLowerCase(),q=k-1+'.0';return[['S',180,46,X+q,k>1?b+q:''],['N',0,46,b+jk,X+jk]]};
  const b=t==='R'?[['S',180,46,'N'+(k-1),k>1?'n'+(k-1):''],['N',0,46,'n'+k,'N'+k],['E',90,46,'O'+k,'E'+k],['X',240,0,'X'+k,''],['I',300,0,'','I'+k]]
   :t==='V'?[...ns('V'),['E',90,46,'D'+jk,'C'+jk],...(j?[]:[['W',270,46,'E'+k,'O'+k]])]
@@ -647,11 +688,11 @@ function lienR(id,N,A,tr){const th=A.b+PI,[r,a]=SR[N.R],large=tr==='r'&&A.a,la=l
 const CB=240,idC=(N,i,o,x,y)=>`Q|${N.id}|${i}|${o}|c${Math.round((x-N.x)/8)}_${Math.round((y-N.y)/8)}`;
 /* Le grand dérapage : un seul chemin, d'un trait, de la voiture à la route choisie. Elle file d'abord tout droit sur son élan (d), puis tourne en grand (rayon GD, côté s) vers la route.
    Le nom du lien dit tout (c : place, d, cap en degrés, côté) : à deux, l'autre appareil retrouve exactement le même. */
-const GD=130,idG=(N,i,o,x,y,d,h,s)=>`Q|${N.id}|${i}|${o}|g${Math.round((x-N.x)/2)}_${Math.round((y-N.y)/2)}_${Math.round(d/4)}_${Math.round(tourne(h)*57.29578)}_${s>0?1:0}`;
+const GD=130,idG=(N,i,o,x,y,d,h,s,ro)=>`Q|${N.id}|${i}|${o}|g${Math.round((x-N.x)/2)}_${Math.round((y-N.y)/2)}_${Math.round(d/4)}_${Math.round(tourne(h)*57.29578)}_${(s>0?1:0)+(ro?2:0)}`; // + 2 : en roulant doucement, elle tourne plus court
 // deux virages reliés par une droite, calculés exactement : on garde le plus court, en préférant les virages larges
-function lienG(id,N,i,o,tr){const B=N.b[o],[a,b,c4,hd,cs]=tr.slice(1).split('_').map(Number),x=N.x+a*2,y=N.y+b*2,d=c4*4,h0=hd/57.29578,s1=cs?1:-1,sb=Math.sin(B.b),cb=Math.cos(B.b),X=x+Math.sin(h0)*d,Y=y-Math.cos(h0)*d,tr0=a=>{a=tourR(a);return a>6.28?0:a};let best=null;
- for(const f of[N.R+70,N.R+170,N.R+300]){const fin=Math.min(B.h,f);for(const R1 of[GD,100,75,55])for(const r of[240,170,120,80,55])for(const s2 of[1,-1]){const qx=N.x+sb*fin+cb*(B.a+s2*r)-X-s1*R1*Math.cos(h0),qy=N.y-cb*fin+sb*(B.a+s2*r)-Y-s1*R1*Math.sin(h0),D=Math.hypot(qx,qy),q=(s2*r-s1*R1)/D;if(!(Math.abs(q)<1))continue;
-  const h=Math.atan2(qx,-qy)-Math.asin(q),t1=tr0((h-h0)*s1),t2=tr0((B.b-h)*s2),l=D*Math.sqrt(1-q*q),n=t1*R1+t2*r+l+30*(t1+t2)+9*(GD-R1)+1.5*(240-r)-fin;if(!best||n<best.n-.01)best={n,R1,r,t1:t1*s1,t2:t2*s2,l,fin}}}
+function lienG(id,N,i,o,tr){const B=N.b[o],[a,b,c4,hd,cs]=tr.slice(1).split('_').map(Number),x=N.x+a*2,y=N.y+b*2,d=c4*4,h0=hd/57.29578,s1=cs&1?1:-1,pt=cs>1,sb=Math.sin(B.b),cb=Math.cos(B.b),X=x+Math.sin(h0)*d,Y=y-Math.cos(h0)*d,tr0=a=>{a=tourR(a);return a>6.28?0:a};let best=null;
+ for(const f of[N.R+70,N.R+170,N.R+300]){const fin=Math.min(B.h,f);for(const R1 of pt?[80,65,55]:[GD,100,75,55])for(const r of pt?[130,100,80,55]:[240,170,120,80,55])for(const s2 of[1,-1]){const qx=N.x+sb*fin+cb*(B.a+s2*r)-X-s1*R1*Math.cos(h0),qy=N.y-cb*fin+sb*(B.a+s2*r)-Y-s1*R1*Math.sin(h0),D=Math.hypot(qx,qy),q=(s2*r-s1*R1)/D;if(!(Math.abs(q)<1))continue;
+  const h=Math.atan2(qx,-qy)-Math.asin(q),t1=tr0((h-h0)*s1),t2=tr0((B.b-h)*s2),l=D*Math.sqrt(1-q*q),n=t1*R1+t2*r+l+30*(t1+t2)+9*((pt?80:GD)-R1)+1.5*((pt?130:240)-r)-fin;if(!best||n<best.n-.01)best={n,R1,r,t1:t1*s1,t2:t2*s2,l,fin}}}
  const c=chemin(x,y,h0).dr(d).tr(best.t1,best.R1).dr(best.l).tr(best.t2,best.r),f=c.L;c.dr(B.h-best.fin);const l={id,p:c.p,L:c.L,out:B.out||'x'+N.id.slice(1),ao:B.a,cut:0,n:N.id,i,o,tr,R:0,u0:0,gd:d,gf:f};RS.lien.set(id,l);return l}
 function lienC(id,N,i,o,tr){const B=N.b[o],[a,b]=tr.slice(1).split('_').map(Number),x=N.x+a*8,y=N.y+b*8,sb=Math.sin(B.b),cb=Math.cos(B.b),fin=Math.min(B.h,N.R+70);let T=0,h=0,D=0,t=0,r=240;
  for(let q=0;q<30;q++){const k=fin-T,dx=N.x+sb*k+cb*B.a-x,dy=N.y-cb*k+sb*B.a-y;h=Math.atan2(dx,-dy);D=Math.hypot(dx,dy);t=clamp(tourne(B.b-h),-2.4,2.4);const v=Math.tan(Math.abs(t)/2);r=Math.min(240,Math.max(60,D*.9/Math.max(.01,v)));T+=(r*v-T)*.5}
@@ -704,6 +745,7 @@ const rangeL=(d,e,vs)=>Math.min(Math.max(vs*(.45+.0014*Math.abs(d)),3.7*Math.abs
  cibleX=(A,e,u)=>deux(e)?46:rampeX(e)?VX.r[1]:e==='M'?VX.M[3]:e[0]==='m'?VX.m[A.lane]??0:e[0]==='Q'&&A.vi?voieQ({e,u,vi:1,vp:A.vp}):0;
 // le chemin que la voiture va suivre, en partant d'elle, jusqu'à la route choisie : toujours d'un seul trait
 function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&!A.dem.gd&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.x);p.moveTo(w[0],w[1])}
+  if(A.dem&&A.dem.bo){let u=A.u,x=A.x;for([u,x]of CO.trajet(A,A.dem))pt(A.e,u,x);const e=envers(A),v=fondA(A)-u,c=A.dem.so?VX.M[3]:surA(A)?VX.m[fileD(-x)]:cibleX(A,e,v),r={u:v,d:-x-c,L:rangeL(-x-c,e,200)};for(let s=25;s<620;s+=25)pt(e,v+s,c+(s<r.L?rangeX(r,v+s):0));return p} // demi-tour en roulant : la boucle, puis sa voie
   if(q){let u=q.u,e=A.e,c0=lieu(A.e,A.u,A.x),c1=c0;if(!q.ph){const l=lien(A.e),uE=Math.min(l.L-5,A.u+numD(A)/Math.max(30,q.dc)),z=uE-A.u;for(let s=25;s<z;s+=25)pt(A.e,A.u+s,A.x*(1-s/z));c0=lieu(A.e,uE);p.lineTo(c0[0],c0[1]);c1=[c0[0]+Math.sin(c0[2])*110,c0[1]-Math.cos(c0[2])*110];({id:e,u}=cibleQ({e:A.e,u:uE,x:0},q))} // elle glisse encore, puis pivote et repart vers la route choisie
     const f=Math.min(u+170,lien(e).L-2),w=lieu(e,f);p.bezierCurveTo(c1[0],c1[1],w[0]-Math.sin(w[2])*110,w[1]+Math.cos(w[2])*110,w[0],w[1]);B={e,u:f,lane:0,sel:null};deb=1}
   else if(A.dem&&A.dem.j&&!A.dem.gd&&!A.dem.inv&&jum(A.e)){const e=jum(A.e),w=lieu(A.e,A.u,A.x),f=Math.min(lien(e).L-5,Math.max(5,lien(A.e).L-A.u+70)),z=lieu(e,f,cibleX(A,e,f));p.bezierCurveTo(w[0]+Math.sin(w[2])*130,w[1]-Math.cos(w[2])*130,z[0]-Math.sin(z[2])*110,z[1]+Math.cos(z[2])*110,z[0],z[1]);B={e,u:f,lane:1,sel:A.dem.j};deb=1} // geste tout au bout : demi-tour sur la route, puis elle revient prendre la rue choisie
@@ -715,7 +757,7 @@ function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&!A.dem.gd&&A.e[0]==='Q'?
     x=R(fin);pt(e,fin,x);if(Q&&!k&&!surM(A))break;if(k)Q=1}
   return p}
 function passe(A,n){if(A.e[0]!=='Q')n=fonce(A,n);if(n.to[0]!=='Q')A.vi=A.vp=0;const o=A.u-n.at;A.H.push({e:A.e,a:A.ent,b:n.at});if(A.H.length>12)A.H.shift();A.e=n.to;A.ent=n.v0;A.u=n.v0+Math.max(0,o);A.x+=n.dx;A.lane=n.lane;A.sel=defaut(n.to);if(A.e[0]==='X')CO.biseau(A);if(A===G){CAM.o+=n.dx;A.tj='';if(A.vtd){if(A.vtd===A.H[A.H.length-1].e&&A.e[0]==='Q')tientQ(A);A.vtd=0}}if(A.ia)A.ia(A);if(A.vj){const j=A.vj;A.vj=0;if(A.e[0]==='Q')demiQ(A,j)}}
-function avance(A,dt){if(A.dem&&A.dem.ph)return;if(surX(A)&&!A.dem&&!(G.mp&&A===G.th)&&(+A.e.slice(1)<2||A!==G&&!suitX(A))&&lien(A.e).L-A.u<elan(A)+300)demi(A);const d=vitS(A)*dt*(A.co?A.co.av:1);let n=suiv(A);A.s+=d;A.u+=d;replie(A);for(let i=0;i<3&&n&&A.u>=n.at;i++){passe(A,n);n=suiv(A)}
+function avance(A,dt){if(A.dem&&A.dem.bo){const d=vitS(A)*dt;A.s+=d;A.u+=d*A.co.av;return}if(A.dem&&A.dem.ph)return;if(surX(A)&&!A.dem&&!(G.mp&&A===G.th)&&(+A.e.slice(1)<2||A!==G&&!suitX(A))&&lien(A.e).L-A.u<elan(A)+300)demi(A);const d=vitS(A)*dt*(A.co?A.co.av:1);let n=suiv(A);A.s+=d;A.u+=d;replie(A);for(let i=0;i<3&&n&&A.u>=n.at;i++){passe(A,n);n=suiv(A)}
  if(A.e==='M'){if(A===G&&A.arm){if(A.lane!==2||A.u>A.arm)A.arm=0;else if(A.u>=A.arm-BRET){A.lane=3;A.arm=0}}if(A.lane===3&&!libre3(A)){A.lane=2;if(A===G&&A.ins)A.arm=prochS(A.u).ue;A.ins=0}}else if(A===G&&A.arm)A.arm=0;if(A.e==='M'){}else if(A.lane===0&&(deux(A.e)||A.e[0]==='i')&&lien(A.e).L-A.u<AP)A.lane=1}
 /* Au rond-point, chaque glissé à gauche passe à la sortie suivante, sans fin : c'est ainsi qu'on fait des tours complets. À droite : la toute prochaine sortie.
    La route d'où l'on vient compte aussi (branches), pour repartir en sens inverse. Le lien finit par « |1 » quand la sortie choisie vient après un tour de plus.
@@ -770,7 +812,7 @@ function passages(e){const l=lien(e);if(l.ps)return l.ps;const t=e[0];if(INV[t])
  const r=[],v='VWC'.includes(t),[a,b]=v?[3000,2400]:[4200,3000];let s=v?620:1900,i=0;while(s<l.L-560&&i++<40){const[m,q]=morceau(e,s);if(!m.k&&q>110&&m.l-q>110&&'EVWCNYA'.includes(t)){r.push(Math.round(s));s+=a+b*hash(Math.round(s),911+t.charCodeAt(0))}else s+=90}return l.ps=r}
 /* Tout ce qu'une tranche contient, avec les tracés prêts à dessiner */
 function genere(k){if(k<0)return null;let z=RS.gen.get(k);if(z)return z;const c=cel(k),T=(p,m)=>{const t={};return{p,bb:boite(p,m),t:o=>t[o]||(t[o]=trace2(p,o))}},at=pointP,h=q=>hash(k,820+q),y=k*CEL;
- z={k,M:T(c.p,620),V3:[T(coupe(c.p,3600-BRET,3600),300),T(coupe(c.p,c.L-3000,c.L-400),300)],gl:T(coupe(c.p,4500,c.L-3900),400),D:[],S:[],R:[],lamp:[],bal:[],det:[],brd:[],fle:[],feu:[],rt:[],pont:[],por:[300,5600,9900].map(s=>at(c.p,s,0))};RS.gen.set(k,z);
+ z={k,M:T(c.p,620),V3:[T(coupe(c.p,3600-BRET,3600),300),T(coupe(c.p,c.L-3000,c.L-400),300)],gl:T(coupe(c.p,4500,c.L-3900),400),D:[],S:[],R:[],lamp:[],bal:[],det:[],brd:[],fle:[],feu:[],rad:[],rt:[],pont:[],por:[300,5600,9900].map(s=>at(c.p,s,0))};RS.gen.set(k,z);
  for(let s=1000;s<3400;s+=460)z.fle.push([...at(c.p,s,VOIE),1]);for(let s=c.L-2850;s<c.L-600;s+=460)z.fle.push([...at(c.p,s,VOIE),-1]);
  const route=(p,w,e,x)=>z.rt.push({p,w,e,bb:boite(p,w),...x});route(c.p,250,'M',{M:1,bb:boite(c.p,560)});
 // usure de la chaussée (det) et vie des bas-côtés (brd) : pour l'œil seulement, rien ne s'y heurte
@@ -779,10 +821,11 @@ function genere(k){if(k<0)return null;let z=RS.gen.get(k);if(z)return z;const c=
  use(c.p,c.L,[-92,0,92,-352,-260,-440],1);bord(c.p,4550,c.L-3950,[236],2,1);bord(c.p,40,c.L-40,[-522],3);for(let s=30;s<c.L;s+=110+110*bru(s+k))z.brd.push([...at(c.p,s,-189+bru(s*2)*6),'touffe',bru(s*5+k)*.55]);
  // biseaux : la voie de sortie s'ouvre et la voie d'insertion se referme en douceur
  z.coin=[[280,601],[c.L-80,c.L-401]].map(([a,b])=>({p:[[224,264],[153,236],[148,231]].map(([x0,x1])=>{const q=new Path2D;for(let i=0;i<=8;i++){const t=i/8,s=t*t*(3-2*t),w=at(c.p,a+(b-a)*t,x0+(x1-x0)*s);i?q.lineTo(w[0],w[1]):q.moveTo(w[0],w[1])}for(let i=8;i>=0;i--){const w=at(c.p,a+(b-a)*i/8,120);q.lineTo(w[0],w[1])}return q}),bb:boite(coupe(c.p,Math.min(a,b),Math.max(a,b)),300)}));
- for(let s=100;s<c.L;s+=760)z.lamp.push(at(c.p,s,-178));for(let s=100;s<c.L;s+=300)z.bal.push(at(c.p,s,-172));for(let s=4600;s<c.L-3900;s+=300)z.bal.push(at(c.p,s,212));
+ for(let s=100;s<c.L;s+=760)z.lamp.push(at(c.p,s,-178));for(let s=100;s<c.L;s+=300)z.bal.push(at(c.p,s,-172));{const s=radarA('M',c.o)-c.o;z.rad.push({q:at(c.p,s,RADX.M),s:at(c.p,s-RADP,RADX.M),e:'M',u:s+c.o})}for(let s=4600;s<c.L-3900;s+=300)z.bal.push(at(c.p,s,212));
  for(const e of['X'+k,'I'+k]){const p=lien(e).p;z.S.push(T(p,200));route(p,95,e)}
  for(const e of['N'+k,'E'+k,...['V','W','C','Y','A'].map(t=>`${t}${k}.0`)]){const l=lien(e),o=T(l.p,300);o.e=e;o.L=l.L;o.v='VWC'.includes(e[0]);o.fin=trace2(coupe(l.p,l.L-AP,l.L),0);o.deb=trace2(coupe(l.p,0,500),0);z.D.push(o);route(l.p,155,e);if(l.lac){const[x,n,r]=l.lac;z.lac=T([{u:0,x:x-r,y:-n,a:0,l:TOUR*r,k:1/r}],60);Object.assign(z.lac,{x,y:-n,r});z.rt.push({x,y:-n,r:r+30,bb:[x-r,-n-r,x+r,-n+r]})}
-  for(let s=250;s<l.L;s+=520)z.lamp.push(at(l.p,s,s%1040<520?-122:122));if('NY'.includes(e[0]))for(let s=500;s<l.L-300;s+=260)for(const x of[-116,116])z.bal.push(at(l.p,s,x));
+  for(let s=250;s<l.L;s+=520)z.lamp.push(at(l.p,s,s%1040<520?-122:122));if('NY'.includes(e[0]))for(const r of[e,jum(e)]){const u=r&&radarA(r,0);if(u==null)continue;const v=r!==e,X=RADX[e[0]]*(v?-1:1),f=u=>{const q=at(l.p,v?l.L-u:u,X);if(v)q[2]+=PI;return q};z.rad.push({q:f(u),s:f(u-RADP),e:r,u})}
+  if('NY'.includes(e[0]))for(let s=500;s<l.L-300;s+=260)for(const x of[-116,116])z.bal.push(at(l.p,s,x));
   o.ps=passages(e).map(s=>at(l.p,s,0));
   // chevrons à l'extérieur des virages serrés
   o.chev=[];for(const m of l.p)if(serre(e,m))for(let s=m.u-60;s<m.u+m.l;s+=130)if(s>0){const q=at(l.p,s,-Math.sign(m.k)*(o.v?130:150));o.chev.push([q[0],q[1],q[2],Math.sign(m.k)])}}
@@ -804,10 +847,10 @@ const newRun=()=>({car:P.car,up:[0,0,0],lv:0,lives:LIVES,dif:P.dif,t:0,pend:null
 // prend une voiture : son dessin, son gabarit, son comportement
 function skin(){const d=G.mp||P.side!=='rob',i=cur().car;Object.assign(COP,d&&!G.mp?POL[i].S:POL[1].S);Object.assign(ROB,d?VOL[1].S:VOL[i].S)}
 function take(c){G.c=c;skin();const l=$('lever');l.setAttribute('aria-valuemin',0);l.setAttribute('aria-valuemax',c.vm)}
-const ZERO=()=>({ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
+const ZERO=()=>({ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,ren:[],tt:null,alN:0,reT:0,par:null,rec:1,recT:0,smT:0,etM:1,dE:'',dU:0,dO:false,flash:null,pgQ:'',pgT:0,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,gr:0,gv:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
 const rival=(c,v,x)=>({c,v,x:0,vx:0,dodge:0,burst:0,rest:0,rot:0,seen:0,sw:2,inv:0,haz:0,f:900,b:500,s:0,fil:0,fib:0,...x});
 function start(i,duo){const r=cur();take(carOf(r));Object.assign(G,ZERO(),{mode:'run',role:!duo&&P.side==='rob'?'rob':'cop',mp:duo||null,lv:i,L:level(i),v:125,lever:levier(G.c,132),seed:i*131+7});carte();G.s=0;place0(G,'M',cel(KDEP).o+DEP,1);CAM.a=null;CAM.o=0;
-  G.gap0=G.near0=DEPART;const rob=G.role==='rob';if(!duo)G.but=aTenir(i,rob,P.dif);G.res=rob?APPELS:DIF[P.dif].res;
+  G.gap0=G.near0=DEPART;const rob=G.role==='rob';G.res=rob?APPELS:DIF[P.dif].res;
   if(rob){G.th=rival(G.L.rob,G.L.th,{ia:audPolice,pil:caractere(),rest:2.5,sir:1,aim:1,aimT:0,no:0});place0(G.th,'M',G.u-DEPART*UM-97,1)}
   else{G.th=rival(G.L.rob,G.L.th,{ia:choixVoleur,pil:caractere(),ap:APPELS});place0(G.th,'M',G.u+DEPART*UM+97,1)}
   G.th.r=ecart(G,G.th);G.th.d=Math.abs(G.th.r);for(let r=600;r<1250;r+=G.L.sp[0])spawn(G.u+r);oppFill(G.u)}
@@ -822,7 +865,7 @@ const occ=(c,l)=>c.lane===l||c.to===l,surM=c=>c.e==='M';
 const auto1=(k,kind,e,u,lane,v,x)=>({k,kind,e,u,d:1,lane,to:-1,x:voies(e)[lane],v,vd:v,blink:0,next:rnd(1,6),brk:0,hit:0,rot:0,...x});
 function spawn(u){if(G.bar&&G.bar.e==='M'&&u>G.bar.u0-1600&&u<G.bar.u1+900)return false;const d=diff(),q=R(),g0=R(),lane=g0<.17?0:g0<.55?1:2;
   const kind=lane&&q<.16+d*.06||lane==1&&q<.1?'truck':q<.34?'van':q<.55?'city':'car',k=pick(T[kind==='truck'&&lane===0?'van':kind]);
-  for(const A of acteurs())if(surM(A)&&Math.abs(A.u-u)<260)return false;
+  for(const A of tous())if(surM(A)&&Math.abs(A.u-u)<260)return false;
   let near=new Set;for(const c of G.cars){if(!surM(c))continue;const m=(c.k.l+k.l)/2;if(occ(c,lane)&&Math.abs(c.u-u)<m+70)return false;if(Math.abs(c.u-u)<m+125){near.add(c.lane);if(c.to>=0)near.add(c.to)}}
   near.delete(lane);if(near.size>1)return false;
   const ts=G.L.ts;let v=(kind==='truck'?rnd(80,92):[138,117,98][lane]+rnd(-1,1)*(7+42*d))*ts;v=clamp(v,72*ts,196*ts);const n=auto1(k,kind,'M',u,lane,v);
@@ -853,7 +896,7 @@ function issue(t,cs,m){const n=Math.round(HZ/PAS),L=[[],[],[]],nv=Math.round(VOL
       for(const q of[l-1,l+1])if(q>=0&&q<3&&!w[q]){let ok=1;for(let j=k;j<=Math.min(n,k+nv);j++){if(L[q][j]&&j>k){bl.add(L[q][j]);ok=0;break}if(j<k+nv*.6&&L[l][j]){ok=0;break}}if(L[q][k])ok=0;if(ok)w[q]=1}}
     if(!w[0]&&!w[1]&&!w[2])return{T:k*PAS,bl};st=w}
   return{T:HZ,bl}}
-function libre(c,l){if(l<0||l>2)return false;for(const p of acteurs()){if(!surM(p))continue;if((p.lane===l||Math.abs(p.x-VX.M[l])<60)&&c.u-p.u>-190&&c.u-p.u<170+Math.max(0,p.v-c.v)*K*.6)return false}
+function libre(c,l){if(l<0||l>2)return false;for(const p of tous()){if(!surM(p))continue;if((p.lane===l||Math.abs(p.x-VX.M[l])<60)&&c.u-p.u>-190&&c.u-p.u<170+Math.max(0,p.v-c.v)*K*.6)return false}
   return!G.cars.some(o=>o!==c&&surM(o)&&!o.hit&&occ(o,l)&&Math.abs(o.u-c.u)<(o.k.l+c.k.l)/2+18+Math.max(0,(o.u<c.u?o.v-c.v:c.v-o.v))*K*.4)}
 // jamais trois voitures de front devant le voleur : dès qu'un mur se dessine, celle qui a le plus de place devant elle file, sa voisine lève le pied
 function ouvre(t,cs){for(const a of cs){if(a.lane!==0||a.u<t.u)continue;const W=[a];for(const l of[1,2]){const o=cs.find(o=>occ(o,l)&&o!==W[1]&&Math.abs(o.u-a.u)<175);if(o)W.push(o)}if(W.length<3||Math.max(...W.map(c=>c.u))-Math.min(...W.map(c=>c.u))>175)continue;
@@ -873,7 +916,7 @@ function jamCar(c,dt,want){const J=c.jam,near=approche(c);if(near>8e8||c.to>=0&&
 function sideFree(c,l){for(const o of G.cars)if(o!==c&&surM(o)&&!o.hit&&occ(o,l)&&Math.abs(o.u-c.u)<(o.k.l+c.k.l)/2+58+Math.max(0,(o.u<c.u?o.v-c.v:c.v-o.v))*K*.7)return false;
   // jamais de mur à trois voitures, ni de queue de poisson impossible à éviter
   const other=3-l-c.lane;for(const a of G.cars)if(a!==c&&surM(a)&&occ(a,other)&&Math.abs(a.u-c.u)<(a.k.l+c.k.l)/2+110)return false;
-  for(const A of acteurs())if(surM(A)&&(A.lane===l||Math.abs(A.x-VX.M[l])<60)){const m=(COP.l+c.k.l)/2,q=c.u-A.u;if(q>-m-120&&q<m+(G.mp&&A===G.th?110:70)+Math.max(0,A.v-c.v)*K*(G.mp&&A===G.th?1.5:.85))return false}return true}
+  for(const A of tous())if(surM(A)&&(A.lane===l||Math.abs(A.x-VX.M[l])<60)){const m=((A.k||COP).l+c.k.l)/2,q=c.u-A.u;if(q>-m-120&&q<m+(G.mp&&A===G.th?110:70)+Math.max(0,A.v-c.v)*K*(G.mp&&A===G.th?1.5:.85))return false}return true}
 // Sirène : la file du joueur se vide devant lui, et personne ne vient s'y mettre.
 // Chaque conducteur réagit à sa façon ; pedale et volant ont chacun leur délai (s), tirés au hasard à chaque fois.
 //   part : fréquence · dv : écart de vitesse (km/h) · dur : durée du coup de pédale · pied, volant : délais après la réaction · q : vitesse du changement de file
@@ -905,10 +948,12 @@ const fuyard=()=>G.role==='rob'?G:G.th;
      h, herse : pneus crevés, la route glisse quelques secondes (creve) · b, barrage : un choc · r, route bloquée : au carrefour, la route d'en face est fermée, il faut tourner.
    Herse et barrage laissent toujours une file libre. Plus la poursuite dure, plus ils se suivent de près. Rester sur l'autoroute rend les barrages plus durs (n) : 1, une rangée ; 2, deux rangées, la file libre se décale d'une file ; 3, de deux files ; 4, trois rangées.
    Toucher un obstacle n'arrête jamais la poursuite, et la police le range dès que le voleur est passé. À deux, l'appareil de la police choisit et l'autre reçoit la même description (d) : id, ty, e (route), u, l (file libre, -1 : aucune), n, et pour une route bloquée nd, i, o (croisement, d'où l'on vient, route fermée). */
-const RENF={deb:12,loin:230,att:6,ecart:[13,6],pause:[28,16],pres:[200,130]},BARV=[0,0,125,105,100],BARE=[0,0,640,1150,1050],monte=(a,b,T=80)=>lerp(a,b,clamp(G.t/T,0,1));
-function pose(d){const L=deux(d.e)?[0,1]:[0,1,2],X=voies(d.e),N=d.n<2?1:d.n<4?2:3,h=hash(d.id*7+G.seed%97,977),R=[];let l=d.l;
-  for(let i=0;i<N;i++){R.push({u:d.u+i*BARE[d.n],l,o:0,cr:0,A:L.filter(x=>x!==l).map((x,j)=>({l:x,x:X[x],r:(x<(l<0?1:l)?1:-1)*1.25,j,hit:0,px:0,pr:0,pu:0}))});l=d.n<3?(l===1?(h*7%1<.5?0:2):1):2-l}
-  return{...d,R,v:BARV[d.n],u0:R[0].u,u1:R[N-1].u,fin:0}}
+const RENF={deb:12,loin:230,att:6,ecart:[14,4],pause:[28,16],pres:[200,130]},BARV=[0,0,125,105,100],BARE=[0,0,640,1150,1050],monte=(a,b)=>lerp(a,b,alerte()/5); // de a (une étoile) à b (six étoiles)
+// d.g : les véhicules du barrage (RV ; -1 : des voitures de police). Plus ils sont gros, moins ils se mettent en travers ; le char fait face au voleur
+const TRAV={'-1':1.25,3:.45,4:.5,6:.1},RANG2=1150;
+function pose(d){const D2=deux(d.e),L=D2?[0,1]:[0,1,2],X=voies(d.e),N=d.n<2?1:D2||d.n<4?2:3,h=hash(d.id*7+G.seed%97,977),R=[],g=TRAV[d.g]?+d.g:-1,k=g<0?COP:RV[g].S,b=TRAV[g],hl=g<0?72:(k.l*Math.cos(b)+k.w*Math.sin(b)+ROB.l)/2-6,hw=g<0?57:(k.l*Math.sin(b)+k.w*Math.cos(b)+ROB.w)/2-8;let l=d.l;
+  for(let i=0;i<N;i++){R.push({u:d.u+i*(D2?RANG2:BARE[d.n]),l,o:0,cr:0,A:L.filter(x=>x!==l).map((x,j)=>({l:x,x:X[x],hl,hw,r:(g>5?PI:0)+(x<(l<0?1:l)?1:-1)*b,j,hit:0,px:0,pr:0,pu:0}))});l=D2?1-l:d.n<3?(l===1?(h*7%1<.5?0:2):1):2-l}
+  return{...d,g,R,v:BARV[d.n],u0:R[0].u,u1:R[N-1].u,fin:0}}
 const surB=(e,B=G.bar)=>!!B&&(e===B.e||e!=='M'&&B.e!=='M'&&jum(e)===B.e), // sur la route de l'obstacle, dans un sens ou dans l'autre
  barDevant=A=>{const B=G.bar;return B&&A.e===B.e?B.R.find(r=>r.u>A.u-40):null},
  // la route fermée au prochain carrefour : le voleur y arrive, ou s'y engage
@@ -917,11 +962,11 @@ const surB=(e,B=G.bar)=>!!B&&(e===B.e||e!=='M'&&B.e!=='M'&&jum(e)===B.e), // sur
  distB=A=>{const B=G.bar;if(!B)return null;const r=barDevant(A);if(r)return r.u-A.u;if(!fermee(A))return null;return Math.max(0,lien(A.e).L-A.u)};
 // une place en ligne droite, avec m unités de chaque côté
 const droite=(e,u,m)=>{const[p,s]=morceau(e,u);return!p.k&&s>m&&p.l-s>m};
-function choisitR(t){const T=G.t,vs=vitS(t),q=R(),id=(G.nob||0)+1;if(t.dem||t.out||t.spin)return null;
-  if(surM(t)){if(t.lane===3)return null;const b=T>20&&q<.7,n=b?clamp(1+Math.floor(G.tM/20),1,4):1,lg=b?BARE[n]*(n<2?0:n<4?1:2):0;for(let d=Math.max(2300,vs*4);d<9000;d+=170){const u=t.u+d;if(droite('M',u,200)&&droite('M',u+lg,200)&&!voie3(u-260)&&!voie3(u+lg+200)&&!voie3(u+lg/2))return{id,ty:b?'b':'h',e:'M',u,l:n<3?R()*3|0:R()<.5?0:2,n}}return null}
+function choisitR(t){const vs=vitS(t),q=R(),id=(G.nob||0)+1,ka=alerte(),g=R()<.2?-1:VAGUES[ka].b;if(t.dem||t.out||t.spin)return null;
+  if(surM(t)){if(t.lane===3)return null;const b=ka>1&&q<.7,n=b?clamp(ka-1+(R()<.4?1:0),1,4):ka>3&&R()<.5?3:ka>2&&R()<.6?2:1,lg=BARE[n]*(n<2?0:n<4?1:2);for(let d=Math.max(2300,vs*4);d<9000;d+=170){const u=t.u+d;if(droite('M',u,200)&&droite('M',u+lg,200)&&!voie3(u-260)&&!voie3(u+lg+200)&&!voie3(u+lg/2))return{id,ty:b?'b':'h',e:'M',u,l:n<3?R()*3|0:R()<.5?0:2,n,g:b?g:-1}}return null}
   if(!deux(t.e))return null;const L=lien(t.e).L,D=Math.max(1250,vs*2.4),b=bout(t.e);
-  if(T>22&&q<.45&&b&&L-t.u>D*.9&&L-t.u<D+2400){const S=sorties(...b),i=defaut(t.e),s=S.find(s=>s.i===i);if(S.length>1&&deux(s.out))return{id,ty:'r',e:s.out,u:180,l:-1,n:1,nd:b[0],i:b[1],o:i}}
-  for(let u=t.u+D;u<L-1050;u+=80)if(u>450&&droite(t.e,u,120)&&!passages(t.e).some(p=>Math.abs(p-u)<220))return{id,ty:T>20&&q>.6?'b':'h',e:t.e,u,l:R()*2|0,n:1};
+  if(ka>1&&q<.45&&b&&L-t.u>D*.9&&L-t.u<D+2400){const S=sorties(...b),i=defaut(t.e),s=S.find(s=>s.i===i);if(S.length>1&&deux(s.out))return{id,ty:'r',e:s.out,u:180,l:-1,n:1,nd:b[0],i:b[1],o:i,g}}
+  for(let u=t.u+D;u<L-1050;u+=80)if(u>450&&droite(t.e,u,120)&&!passages(t.e).some(p=>Math.abs(p-u)<220)){const w=u+RANG2,n=ka>2&&R()<.55&&w<L-1050&&droite(t.e,w,120)&&!passages(t.e).some(p=>Math.abs(p-w)<220)?2:1;return{id,ty:ka>1&&q>.6?'b':'h',e:t.e,u,l:R()*2|0,n,g}}
   return null}
 function arme(d){const B=G.bar=pose(d),t=fuyard();G.nob=d.id;t.bv0=null;if(t!==G&&!G.mp&&d.ty==='r')choixVoleur(t);
   if(G.mp!=='cli'){const V=acteurs().map(A=>[lieu(A.e,A.u),A.f+300]),cache=c=>{const p=lieu(c.e,c.u);return V.every(([a,f])=>Math.hypot(a[0]-p[0],a[1]-p[1])>f)}; // seulement les voitures que personne ne voit
@@ -929,14 +974,128 @@ function arme(d){const B=G.bar=pose(d),t=fuyard();G.nob=d.id;t.bv0=null;if(t!==G
   say(t===G?{h:'Herse devant !',b:'Barrage devant !',r:'Route bloquée devant !'}[d.ty]:{h:'Une herse l’attend !',b:'Un barrage l’attend !',r:'Sa route est bloquée !'}[d.ty])}
 function renforts(dt){const t=fuyard();if(!t||G.mode!=='run')return;G.rlF=Math.max(0,(G.rlF||0)-dt*2.2);
   for(const A of acteurs())if(A.crv>0){A.crv-=dt;if(A.co)A.co.sale=Math.max(A.co.sale,.8)}
-  if(G.mp!=='cli'){G.tM=surA(t)?(G.tM||0)+dt:0;if(!G.bar&&(G.obT-=dt)<=0){const d=choisitR(t);if(d)arme(d);else G.obT=.3}}
+  if(G.mp!=='cli'){G.tM=surA(t)?(G.tM||0)+dt:0;if(!G.bar&&alerte()>0&&(G.obT-=dt)<=0){const d=choisitR(t);if(d)arme(d);else G.obT=.3}}
   const B=G.bar;if(!B)return;const vise=distB(t)!=null;
-  for(const r of B.R){if(!vise||t.e===B.e&&t.u>r.u+130)r.o=Math.min(1,r.o+dt/.75);for(const a of r.A){if(a.hit&&B.ty!=='h'){a.hit+=dt;const q=Math.exp(-a.hit*2.2);a.px+=a.vx*q*dt;a.pr+=a.vr*q*dt;a.pu+=a.vu*q*dt}
-    else if(t.e===B.e&&!r.o&&Math.abs(t.u-r.u)<(B.ty==='h'?30:72)&&Math.abs(t.x-a.x)<57&&!(t.inv>0&&t===G&&!G.mou)&&!t.out){if(B.ty==='h'){if(!r.cr){r.cr=1;a.hit=1;if(!G.mp||t===G)creve(t)}continue}
-      const s=Math.sign(a.x-t.x)||1,F=clamp(t.v/190,.35,1);a.hit=.01;a.vx=s*rnd(90,170);a.vr=s*rnd(2,4);a.vu=t.v*2.2;const[x,y]=lieu(B.e,r.u,(t.x+a.x)/2);if(peutVoir(t)){boom(x,y,F,t.v);snd.crash(F)}if(!G.mp||t===G)choc(t,null,F,'Barrage !')}}}
+  for(const r of B.R){if(!vise||t.e===B.e&&t.u>r.u+130||r.A.some(a=>a.hit>1.2))r.o=Math.min(1,r.o+dt/(B.g>5?1.3:.75));
+    // un char ne bouge pas quand on le percute : la voiture reste contre lui, et glisse de côté vers la file libre, ou attend qu'il recule
+    if(B.g>5&&B.ty!=='h'&&t.e===B.e&&r.o<.7&&!t.out)for(const a of r.A)if(a.hit&&Math.abs(t.x-a.x)<a.hw-6&&t.u<r.u&&t.u>r.u-a.hl-40){t.u=Math.min(t.u,r.u-a.hl);t.v=Math.min(t.v,24);if(r.l>=0)t.lane=r.l}for(const a of r.A){if(a.hit&&B.ty!=='h'){a.hit+=dt;const q=Math.exp(-a.hit*2.2);a.px+=a.vx*q*dt;a.pr+=a.vr*q*dt;a.pu+=a.vu*q*dt}
+    else if(t.e===B.e&&!r.o&&Math.abs(t.u-r.u)<(B.ty==='h'?30:a.hl)&&Math.abs(t.x-a.x)<(B.ty==='h'?57:a.hw)&&!(t.inv>0&&t===G&&!G.mou)&&!t.out){if(B.ty==='h'){if(!r.cr){r.cr=1;a.hit=1;if(!G.mp||t===G)creve(t)}continue}
+      const s=Math.sign(a.x-t.x)||1,F=clamp(t.v/190,.35,1),m=B.g>5?0:B.g>2?.55:1;a.hit=.01;a.vx=s*rnd(90,170)*m;a.vr=s*rnd(2,4)*m*m;a.vu=t.v*2.2*m;delit('bar');const[x,y]=lieu(B.e,r.u,(t.x+a.x)/2);if(peutVoir(t)){boom(x,y,F,t.v);snd.crash(F)}if(!G.mp||t===G)choc(t,null,F,'Barrage !')}}}
   if(!vise){if(!B.fin)G.obT=monte(...RENF.ecart)*rnd(.8,1.25)*[1.25,1,.85][P.dif];B.fin+=dt;const p=lieu(B.e,B.u1);if(B.fin>1.5&&(B.fin>14||acteurs().every(A=>{const a=lieu(A.e,A.u);return Math.hypot(a[0]-p[0],a[1]-p[1])>A.f+300})))G.bar=null}}
 // les pneus crevés : la voiture part en travers et glisse un moment. Au levier de la tenir ; après, elle roule comme avant
 function creve(o){use(o);o.ac=1;o.haz=5;o.burst=o.slam=0;o.crv=2.6;o.v=Math.max(40,o.v*.8);if(o.co){o.co.sale=1;o.co.wr+=(R()<.5?-1:1)*rnd(1.6,3)}if(peutVoir(o)){snd.squeal(.8);snd.crash(.3)}pop('Pneus crevés !',o);if(o===G){G.shake=.6;navigator.vibrate&&navigator.vibrate([40,30,90])}}
+/* ───── Les voitures de renfort ─────
+   Au début, une seule voiture de police. Puis la police envoie du monde, dans les deux camps, selon les étoiles de recherche du voleur : des voitures, des 4×4, des fourgons blindés, enfin l'armée (choix de l'utilisateur).
+   VAGUES : une ligne par étoile · n, combien à la fois · q, lesquelles (RV) · b, ce qui barre la route (RV, -1 : des voitures de police) · s, ce qui s'affiche.
+   Elles arrivent d'où l'on ne regarde pas : derrière, devant, d'une bretelle, d'une rue de côté, ou en face (renfort). Elles n'apparaissent et ne disparaissent jamais sous les yeux d'un joueur (cachee).
+   Chacune roule comme les autres voitures (carPhys) : derrière le voleur, elle le suit et l'attaque ; devant, elle ralentit et lui bouche sa file ; en face, elle choisit sa file assez tôt pour qu'on puisse l'éviter, et fonce ; dépassée, elle fait demi-tour (patrouille). Toucher le voleur, c'est l'arrêter, pour n'importe laquelle ; sauf quand le joueur est la police contre le jeu : un collègue ne fait que ralentir le voleur, c'est au joueur de finir. */
+const VAGUES=[{n:0,q:[0],b:-1},{n:1,q:[0,0,1],b:-1,s:'Une patrouille arrive en renfort !'},{n:2,q:[0,1,2,2],b:-1,s:'Les 4×4 de la police arrivent !'},{n:3,q:[1,2,3],b:3,s:'Les fourgons blindés arrivent !'},{n:4,q:[1,4,4,5],b:4,s:'L’armée arrive !'},{n:5,q:[1,4,5,6],b:6,s:'Les chars barrent la route !'}],
+ /* ───── Les étoiles de recherche ─────
+    De 1 à 6 (idée de l'utilisateur, 28 décembre 2026) : la police ne se renforce pas avec le temps, mais avec les dégâts du voleur. Chaque délit rend service sur le moment (on ne freine pas au feu rouge, on sème la police à contresens), et se paie ensuite.
+    DELIT : ce que coûte chaque délit, en étoiles. G.rec : le total ; la partie après la virgule remplit l'étoile suivante.
+    Elles redescendent : semer toutes les voitures de police pendant SEME secondes enlève une étoile ; rouler proprement vide peu à peu celle qui se remplissait.
+    À deux, l'appareil de la police compte, l'autre reçoit le total. */
+ ETOILES=6,SEME=4,DELIT={acc:.7,feu:.4,dec:.6,rad:.4,pie:1,vel:1,con:1,bar:1},
+ etoiles=()=>clamp(Math.floor(G.rec+1e-6),1,ETOILES),alerte=()=>etoiles()-1,
+ semes=()=>gapM()>RENF.loin&&G.ren.every(o=>o.dv>RENF.loin*UM),
+ tous=()=>G.tt||acteurs(), // toutes les voitures de la poursuite
+ seul1=()=>G.role==='cop'&&!G.mp, // le joueur est la police, contre le jeu : ses collègues l'aident sans lui voler l'arrestation
+ patron=()=>G.role==='cop'?G:G.th, // la voiture de police principale
+ cachee=(e,u,m=300)=>{const p=lieu(e,u);for(const W of G.mp?[G,G.th]:[G]){const q=lieu(W.e,W.u);if(Math.hypot(p[0]-q[0],p[1]-q[1])<W.f+m)return false}return true},
+ vide=(e,u,x,m=230)=>!autos(e,1).some(c=>Math.abs(c.u-u)<m&&Math.abs(c.x-x)<64)&&!acteurs().some(A=>{const z=vue(e,A);return z&&Math.abs(z.u-u)<m});
+let nRen=2;
+function recrue(mo,[e,u,lane,v]){const M=RV[mo],o=rival(M.c,Math.min(v,M.v*.95),{id:nRen++,mo,k:M.S,d:9999,dv:9999,hit:0,to:-1,sir:1,t:0,aimT:0,aim:1,pil:caractere(),rest:rnd(.5,2),dmT:0,dmR:0,mk2:[],perdu:0,ec:0});place0(o,e,u,lane);o.sait=repere(fuyard());o.ose=R()<(seul1()?.25:[.1,.2,.3][P.dif]+.09*alerte())?1:0;G.ren.push(o);return o}
+// d'où arrive la prochaine ? Une liste de possibilités, tirée au sort ; null s'il n'y a pas de place sans être vue
+function renfort(V,mo){const M=RV[mo],lourd=M.v<205,vs=Math.max(200,vitS(V)),L=[],dv=!G.bar||distB(V)==null,D=V.f+320; // dv : aucun obstacle n'attend le voleur devant
+  if(V.dem||V.out||V.spin||V.e[0]==='Q')return null;
+  if(!lourd)L.push([seul1()?.5:1.6,()=>{const w=derriere(V,Math.max(D,1700)+rnd(0,500));if(!w)return null;const[e,u]=w,n=voies(e).length,l=deux(e)?1:n>2?R()*3|0:0;return cachee(e,u,200)?[e,u,l,V.v+25]:null}]);
+  if(surM(V)){if(dv&&mo!==1)L.push([3,()=>{const u=V.u+V.f+rnd(700,1900);return['M',u,R()*3|0,rnd(84,102)]}]);
+    const c=celA(V.u),t=(c.um-V.u)/vs;if(dv&&t>1.6&&t<6&&c.um-V.u>V.f*.7)L.push([4,()=>{const e='I'+c.k,l=lien(e),u=l.L-vsol(100,.8)*(t-rnd(.1,.9));return u>40&&u<l.L-60?[e,u,0,96]:null}])}
+  else if(surX(V))L.push([4,()=>{const u=fond(V.e)-V.u-V.f-rnd(500,1500);return u>0?['M',u,R()*3|0,100]:null}]);
+  else{const b=bout(V.e),dn=b?lien(V.e).L-V.u:1e9;
+    if(dv&&deux(V.e))L.push([seul1()?1:3,()=>{const r=devant(V,V.f+3000),d=V.f+rnd(500,2500),[e,u]=surRoute(r,d),j=deux(e)&&jum(e);if(!j)return null;const w=lien(e).L-u;return w>150&&w<lien(j).L-500?[j,w,1,95]:null}]);
+    if(b&&dn/vs>1&&dn/vs<5)L.push([2.6,()=>{const B=pick(Object.values(noeud(b[0]).b).filter(B=>B.in&&deux(B.in)&&B.i!==b[1]&&!surB(B.in)));if(!B)return null;const L=lien(B.in).L,u=L-(dn/vs+rnd(.7,1.9)-.06*alerte())*vsol(82,.55); // elle débouche juste après son passage, pas sous ses roues
+     return u>80?[B.in,u,1,88]:null}])}
+  for(let i=0;i<4&&L.length;i++){let k=R()*L.reduce((a,q)=>a+q[0],0),q=L[0];for(const z of L){q=z;if((k-=z[0])<0)break}const w=q[1]();if(w&&okLien(w[0])&&cachee(w[0],w[1],200)&&vide(w[0],w[1],voies(w[0])[w[2]]))return w}
+  return null}
+// Les radars : un par tranche d'autoroute, un sur chaque nationale et chaque route de campagne, annoncé par un panneau RADP unités avant. Passer devant plus vite que RADV se paie en étoiles ; lever le pied l'évite.
+const RADV={M:140,N:115,Y:115},RADX={M:240,N:142,Y:142},RADP=2300;
+// la place du premier radar après u, sur la route e ; null : il n'y en a pas
+function radarA(e,u){if(e==='M'){for(let k=celA(Math.max(0,u)).k,i=0;i<2;i++,k++){const p=cel(k).o+6100+3600*hash(k,310);if(p>=u)return p}return null}const t=e[0].toUpperCase();if(t!=='N'&&t!=='Y')return null;const p=lien(e).L*(.36+.3*hash(+e.slice(1).split('.')[0]+(e[0]===t?0:50),311));return p>=u?p:null}
+// un délit du voleur. F : sa gravité, pour un accident · dit : ce qui s'affiche à côté de la voiture, si le jeu ne l'a pas déjà dit
+function delit(k,F,dit){const t=fuyard();if(G.mode!=='run'||!t)return;if(dit&&(t===G||t.d<2600))pop(dit,t);if(G.mp==='cli')return;G.rec=Math.min(ETOILES,G.rec+DELIT[k]*(F==null?1:.6+.9*F)*(G.mp?1:[.8,1,1.25][P.dif]));G.recT=G.t}
+// l'heure des feux : la même sur les deux appareils
+const hFeu=()=>G.mp?G.t:G.clk;
+function delits(dt){const t=fuyard(),e=t.e,p=G.dE;
+  if(p&&p!==e){if(e[0]==='Q'&&p[0]!=='Q'){const l=lien(e),N=noeud(l.n),A=N.b[l.i];if(N.c&&A&&A.in===p&&FEUV(hFeu()+(Math.abs(Math.cos(A.b))>.7?0:7))===0)delit('feu',null,'Feu rouge grillé !')}else if(surX(t)&&p[0]!=='m')delit('con',null,'À contresens !')}
+  // le feu d'un passage piéton : compté s'il était rouge depuis assez longtemps pour être vu
+  if(deux(e)&&t.v>25){const u0=p===e?G.dU:t.u;let q=null;for(const y of passages(e))if(y>u0&&(q==null||y<q))q=y;if(q!=null&&q-t.u<1400){if(G.pgQ!==e+q){G.pgQ=e+q;G.pgT=0}G.pgT=rougeP(e,q)?G.pgT+dt:0;if(t.u>=q&&G.pgT>.9)delit('feu',null,'Feu rouge grillé !')}}
+  // un radar
+  if(p===e){const q=radarA(e,G.dU+.01);if(q!=null&&t.u>=q&&t.v>RADV[e[0].toUpperCase()]){delit('rad',null,'Flashé !');G.flash={e,u:q,t:G.clk}}}
+  // une sortie de route : des dégâts dans le décor
+  {const o=!!(t.out||t.out2);if(o&&!G.dO&&t.v>60)delit('dec');G.dO=o}
+  G.dE=e;G.dU=t.u;if(G.mp==='cli')return;
+  if(G.t-G.recT>10&&G.rec<ETOILES){const n=Math.floor(G.rec+1e-6);G.rec=Math.max(n,G.rec-.03*dt)}
+  G.smT=G.rec>=2&&semes()?G.smT+dt:Math.max(0,G.smT-dt*2);if(G.smT>=SEME){G.smT=0;G.rec=Math.max(1,G.rec-1);G.alN=alerte();say(G.role==='rob'?'Semés : une étoile de moins !':'Il nous a semés : une étoile de moins')}}
+function vagues(dt){delits(dt);const V=fuyard(),k=alerte(),A=VAGUES[k];G.etM=Math.max(G.etM,k+1);if(k>G.alN){say('★'.repeat(k+1)+' '+A.s);G.reT=Math.min(G.reT,.5);if(k>0&&!G.bar)G.obT=Math.min(G.obT,rnd(3,6))}G.alN=k;
+  if(G.mp==='cli')return;G.reT-=dt;if(G.ren.length<(seul1()?Math.min(4,A.n):A.n)&&G.reT<=0){const mo=pick(A.q),w=renfort(V,mo);if(w)recrue(mo,w);G.reT=w?rnd(2.5,6)*(k>4?.6:1):.35}
+  // loin et hors de vue : elle est rappelée, une autre viendra d'ailleurs. De même quand il y en a trop, après une étoile perdue
+  const trop=G.ren.length>A.n;G.ren=G.ren.filter(o=>{const loin=o.dv>5600||trop&&o.dv>1500||o.dv>2600&&(o.r==null||o.r>0&&o.v<V.v+8);o.perdu=loin?o.perdu+dt:Math.max(0,o.perdu-dt*2);return!(o.perdu>(o.dv>5600?.5:5)&&cachee(o.e,o.u,250))});
+  G.tt=G.ren.length?[...acteurs(),...G.ren]:null}
+// les autres voitures de police autour de o
+const amis=o=>{const r=[];for(const q of G.ren)if(q!==o)r.push(q);const q=patron();if(q&&q!==o)r.push(q);return r};
+// deux voitures de police ne se rentrent pas dedans : celle de derrière lève le pied, et elles s'écartent l'une de l'autre
+function espace(o,want,dt){let ec=0;const k=o.k||COP,p=lieu(o.e,o.u,o.x),h=p[2]+(o.yaw||0),S=Math.sin(h),C=Math.cos(h);for(const q of amis(o)){const z=vue(o.e,q),j=q.k||COP,lg=(k.l+j.l)/2,la=(k.w+j.w)/2;let d,x,f;
+    if(z){d=z.u-o.u;x=z.x-o.x;f=(z.d||1)<0}else{const w=lieu(q.e,q.u,q.x),X=w[0]-p[0],Y=w[1]-p[1];if(Math.abs(X)>420||Math.abs(Y)>420)continue;d=X*S-Y*C;x=X*C+Y*S;const c=Math.cos(w[2]+(q.yaw||0)-h);if(c<-.3)f=true;else if(c<.5&&q.v>30)continue} // à un croisement : leur place vue de o
+    if(f){if(d>0&&d<1300){if(deux(o.e))o.lane=1;if(d<700)ec+=30}continue} // un collègue en face : chacun tient sa droite
+    if(Math.abs(d)>lg+400||Math.abs(x)>la+30)continue;
+    if(Math.abs(x)<la+4){if(d>0&&d<lg+50+Math.max(0,vitS(o)-vitS(q))*.6)want=Math.min(want,q.v-(d<lg+16?16:3));if(Math.abs(d)<lg+6)ec+=(x||(o.id||1)-(q.id||1))>0?-30:30}}
+  if(o.cd>G.t)ec=50; // un collègue se range pour laisser passer le joueur
+  o.ec=(o.ec||0)+(clamp(ec,-34,50)-(o.ec||0))*Math.min(1,dt*3);return want}
+// si elles se touchent quand même : celle de derrière perd un peu de terrain, et elles s'écartent. Le joueur n'est jamais déplacé
+function separe(dt){const L=[patron(),...G.ren].filter(o=>o&&!o.out&&!o.spin),P=L.map(o=>lieu(o.e,o.u,o.x));for(let i=1;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],X=P[j][0]-P[i][0],Y=P[j][1]-P[i][1];if(Math.abs(X)>190||Math.abs(Y)>190)continue;
+    const h=P[i][2]+(a.yaw||0),av=X*Math.sin(h)-Y*Math.cos(h),co=X*Math.cos(h)+Y*Math.sin(h),A=a.k||COP,B=b.k||COP,pl=(A.l+B.l)/2+4-Math.abs(av),pc=(A.w+B.w)/2+2-Math.abs(co);if(pl<=0||pc<=0)continue;const f=Math.cos(P[j][2]+(b.yaw||0)-h)<0,bouge=o=>o!==G&&!o.dem;
+    if(f){for(const o of[a,b])if(bouge(o)){o.x+=Math.min(pc,130*dt);o.v=Math.max(30,o.v-120*dt)}continue}
+    const ar=av>0?a:b,de=ar===a?b:a,s=co>0?1:-1;if(bouge(ar)){ar.v=Math.min(ar.v,Math.max(12,de.v-10));ar.u=Math.max(1,ar.u-Math.min(pl,130*dt))}else if(bouge(de)){de.v=Math.max(de.v,Math.min(ar.v+10,RV[de.mo]?RV[de.mo].v:300));de.u+=Math.min(pl,130*dt)}
+    if(bouge(a))a.x-=s*Math.min(pc,45*dt);if(bouge(b)){const m=Math.cos(P[j][2]+(b.yaw||0)-h);if(m>.8)b.x+=s*Math.min(pc,45*dt)}}}
+// o touche-t-elle v ? Les deux vraies silhouettes, avec leur angle
+const touche=(o,v)=>{if(o.d>9e8||o.dv>400)return false;const a=lieu(o.e,o.u,o.x),b=lieu(v.e,v.u,v.x);if(Math.abs(a[0]-b[0])>220||Math.abs(a[1]-b[1])>220)return false;return croise(coins(a[0],a[1],a[2]+(o.yaw||0),o.k.w*.92,o.k.l*.97),coins(b[0],b[1],b[2]+(v.yaw||0),ROB.w*.92,ROB.l*.97))};
+// la file libre du prochain rang de l'obstacle, vue par une voiture de renfort (à l'envers si elle arrive en face) ; null : rien devant
+const voieLibre=o=>{const B=G.bar;if(!B||B.fin)return null;if(o.e===B.e){const r=B.R.find(r=>r.u>o.u-60&&r.o<.6);return r&&r.u-o.u<1500&&r.l>=0?r.l:null}
+  if(deux(o.e)&&jum(o.e)===B.e){const L=lien(o.e).L;for(let i=B.R.length-1;i>=0;i--){const r=B.R[i],d=L-r.u-o.u;if(r.o<.6&&d>-60)return d<1500&&r.l>=0?1-r.l:null}}return null};
+function patrouille(o,dt,d,run){const V=fuyard(),M=RV[o.mo],p=o.pil,m=(o.k.l+ROB.l)/2,aide=seul1();o.t+=dt;o.inv=Math.max(0,o.inv-dt);o.haz=Math.max(0,o.haz-dt);
+  {const a=lieu(o.e,o.u,o.x),b=lieu(G.e,G.u,G.x),c=V===G?b:lieu(V.e,V.u,V.x);o.d=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));o.dv=V===G?o.d:Math.hypot(a[0]-c[0],a[1]-c[1])}
+  if(!run){o.dem=null;o.v=Math.min(Math.max(0,o.v-95*dt),vitVirage(o));o.braking=1;avance(o,dt);return}
+  const r=o.r=ecart(o,V),ici=r!=null,g=ici?r-m:1e9,z=vue(o.e,V),face=!!z&&(z.d||1)<0,q=z?z.u-o.u:0;o.burst-=dt;o.rest-=dt;o.dodge-=dt;
+  if((o.aimT-=dt)<0){o.aimT=(o.dv<1900?[.85,.65,.5][P.dif]:1.4)*(1.35-.7*p.ha);o.aim=V.lane;o.sait=repere(V);o.vx2=z?z.x:0}
+  const S=o.sait;let want;
+  if(ici&&r>0){want=Math.max(95,V.v+(g>1100?55:g>450?26:g>210?7:-6)); // derrière lui : elle revient, puis attaque par moments
+    if(o.burst<=0&&o.rest<=0&&g<900&&g>-30){o.burst=rnd(1.2,1.9);o.rest=o.burst+rnd(2.8,5)*lerp(1.5,.7,p.ag)*(1.6-.15*alerte())}
+    if(o.burst>0)want=Math.max(want,V.v+8+3*alerte()+10*p.ag)}
+  else if(ici)want=-r>2600?72:-r>1300?Math.min(96,Math.max(60,V.v*.75)):clamp(V.v*(-r<430?.86:.78),58,M.v); // devant : elle l'attend, puis roule moins vite que lui
+  else if(face&&q>0)want=q<1300?[78,70,64][P.dif]:q<3600?100:M.v*.8;
+  else want=M.v*.85;
+  if(face&&q>0&&q<2700&&!o.dit&&V===G&&run){o.dit=1;say(o.mo>3?'L’armée en face !':'Police en face !')}
+  const jo=aide?ecart(G,o):null; // le joueur arrive derrière un collègue : on le laisse passer
+  if(surM(o)){const F=[0,1,2,3].map(l=>libreDevant(o,l,o.k)),c=prochS(o.u),rest=c.ue-o.u;let but=S&&!(ici&&r<0)&&suis(o,S)===3?(rest<BRET?3:2):null;if(o.lane===3&&but!==3)but=2;const lb=voieLibre(o);if(lb!=null)but=lb;
+    if(face&&q>0&&q<3000){if(o.ose&&q>1250){let b=0;for(const l of[0,1,2])if(Math.abs(VX.M[l]-o.vx2)<Math.abs(VX.M[b]-o.vx2))b=l;vers(o,b,F)}}
+    else if(but!=null)vers(o,but,F);
+    else if(o.dodge<=0){const vise=ici&&surM(V)&&(r>0?g<560&&g>-m:-r<1700),A=Math.min(2,o.aim),val=l=>{let s=Math.min(F[l],700)+(vise?-Math.abs(l-A)*300+(l===A?200:0):0);if(jo!=null&&jo>0&&jo<700&&G.lane===l)s-=600;return s};let b=o.lane,bs=val(b);for(const l of[o.lane-1,o.lane+1])if(l>=0&&l<3&&F[l]>50){const s=val(l);if(s>bs+45){bs=s;b=l}}if(b!==o.lane){o.lane=b;o.dodge=ici&&r<0?rnd(1,1.5)+(o.mo>2?.4:0):rnd(.45,.75)}} // devant lui, elle s'engage d'un côté : une feinte la trompe
+    want=suit(o,want,o.k)}
+  else if(surX(o))want=remonte(o,want,dt);
+  else{if(deux(o.e)&&!face){const vise=ici&&V.e===o.e&&(r>0?g<430&&g>-m:-r<1000);if(vise&&o.aim===0&&o.lane===1){if(!autos(o.e,o).some(c=>c.d<0&&c.u>o.u-120&&c.u<o.u+1500))o.lane=0}else if(!vise||o.aim!==0)want=doubler(o,want,o.k,.95);
+      if(jo!=null&&jo>0&&jo<650&&G.e===o.e&&G.v>70){want=Math.min(want,Math.max(58,G.v-24));o.lane=1;o.cd=G.t+.3}}
+    if(S&&zoneChoix(o)&&!(ici&&r<0)){const q=suis(o,S);if(q&&q!==3)braque(o,q)}
+    if(face&&q>1150&&q<2700&&deux(o.e)&&o.ose&&!o.dem&&!autos(o.e,o).some(c=>c.d<0&&c.u>o.u&&c.u<o.u+q+200))o.lane=o.vx2<0?0:1;else if(face&&deux(o.e)&&!o.ose)o.lane=1;const lb=deux(o.e)?voieLibre(o):null;if(lb!=null)o.lane=lb}
+  if(!o.dem&&!surA(o))want=demiPolice(o,dt,want);
+  want=evite(o,want,.06);o.ae=.93+.12*p.ag;want=leve(o,want,vitVirage(o,o.ae));want=espace(o,want,dt);
+  if(!o.out){const c=heurte(o,o.k);if(c){const F=force(o,c);tape(c,o,F);if(o.d<2600){const[x,y]=milieu(o,c);boom(x,y,F,o.v);snd.crash(F*clamp(1-o.d/2600,.1,.7));if(G.mp)ev('c',x,y,F)}choc(o,c,F*(o.mo>2?.45:1))}percute(o,o.k)}
+  o.braking=want<o.v-8;carPhys(o,want,lx(o)+(o.ec||0),dt,{ctl:pct(o,want),run,M:o.mk2});avance(o,dt);o.rot=lean(o);
+  if(G.mode==='run'&&touche(o,V)){if(V===G)pris(o);else if(!aide)win(o);else if(!(V.inv>0)&&!V.out){const F=clamp(Math.abs(o.v-(face?-V.v:V.v))/170,.25,.8),a=lieu(V.e,V.u,V.x);boom(a[0],a[1],F,V.v);if(o.d<2600)snd.crash(F*clamp(1-o.d/2600,.1,.8));choc(V,z?{e:o.e,u:o.u,x:o.x,v:o.v,k:o.k,d:1}:null,F);o.v*=.8;o.rest=4;o.burst=0;say('Un collègue l’a touché ! À toi !')}}}
+// le joueur, dans la police, accroche un collègue : un choc comme un autre
+function accroche(){if(G.role!=='cop'||G.inv>0||G.out)return;for(const o of G.ren){if(o.d>200)continue;const a=lieu(o.e,o.u,o.x),b=lieu(G.e,G.u,G.x);if(!croise(coins(a[0],a[1],a[2]+(o.yaw||0),o.k.w*.8,o.k.l*.92),coins(b[0],b[1],b[2]+(G.yaw||0),COP.w*.8,COP.l*.92)))continue;
+    const z=vue(G.e,o),F=clamp(Math.abs(G.v-(z&&(z.d||1)<0?-o.v:o.v))/170,.08,1);if(F<.14&&!(z&&(z.d||1)<0)){o.cd=G.t+.7;if(z)o.v=z.u<G.u?Math.min(o.v,Math.max(20,G.v-14)):Math.max(o.v,G.v+8);continue} // un simple frôlement : le collègue s'écarte
+    const x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;boom(x,y,F,G.v);snd.crash(F);if(G.mp)ev('c',x,y,F);choc(G,z?{...z,k:o.k}:null,F);return}}
 // le point du trajet du voleur situé D unités derrière lui : [route, distance]
 function derriere(v,D){let e=v.e,u=v.u-D,a=v.ent,i=v.H.length-1;while(u<a&&i>=0){const h=v.H[i--];if(inverse(h.e,e))break;u=h.b-(a-u);e=h.e;a=h.a}if(e[0]==='Q'){const h=v.H[i];if(!h)return null;e=h.e;u=h.b-60}return u>60&&(e==='M'||u<lien(e).L-20)?[e,u]:null}
 /* Une autre patrouille prend la suite. Pour le joueur de la police, c'est lui qui change de voiture : la vue saute, la réserve de sirène et le levier ne changent pas. */
@@ -948,16 +1107,16 @@ function relais(dt){if(G.mp==='cli'||G.mode!=='run')return;const cop=G.role==='c
   else{Object.assign(p,{pil:caractere(),no:0,rest:2,aimT:0,sir:1,pr:0,pa:0,pru:0,dmT:3,dmR:0,nk:null,faux:null,sait:repere(v)});say('Ils t’ont retrouvé !')}
   G.nrl++;G.rlT=0;G.rlN=G.t+monte(...RENF.pause);G.th.r=ecart(G,G.th);{const a=lieu(G.e,G.u,G.x),b=lieu(G.th.e,G.th.u,G.th.x);G.th.d=Math.hypot(a[0]-b[0],a[1]-b[1])}}
 // place et angle d'une voiture du barrage : en travers, puis rangée au bord quand le voleur est passé
-const barPos=(r,a,e=G.bar.e)=>{const q=r.o*r.o*(3-2*r.o),g=a.l<1,m=deux(e);return a.hit?[r.u+a.pu,clamp(a.x+a.px,m?-124:-158,m?124:200),a.r+a.pr]:[r.u+q*(a.j?120:0),lerp(a.x,g?m?-124:-150:m?124:178,q),lerp(a.r,0,q)]};
+const barPos=(r,a,e=G.bar.e)=>{const q=r.o*r.o*(3-2*r.o),g=a.l<1,m=deux(e);return G.bar.g>5?[r.u-q*(a.j?100:0),lerp(a.x,g?m?-140:-175:m?140:200,q),a.r+q*(g?-.5:.5)]:a.hit?[r.u+a.pu,clamp(a.x+a.px,m?-124:-158,m?124:200),a.r+a.pr]:[r.u+q*(a.j?120:0),lerp(a.x,g?m?-124:-150:m?124:178,q),lerp(a.r,0,q)]};
 function cible(A){let c=null,m=portee(A);for(const o of G.cars){if(o.hit||o.bord>0)continue;const z=vue(A.e,o),q=z?z.u-A.u:0;if(z&&z.d>0&&q>50&&q<m&&(surM(o)?occ(o,A.lane):Math.abs(z.x-lx(A))<60)){m=q;c=o}}return c}
 // la voiture, le vélo ou le piéton le plus proche sur le chemin de A
 function devantMoi(A){let c=A.lane>2?null:cible(A),m=c?vue(A.e,c).u-A.u:portee(A);for(const p of G.pi){if(p.st===9||p.st===2||p.st===5||p.st===3||p.bord>0||p.kx===A)continue;const z=rel(A,p);if(z&&z[0]>40&&z[0]<m&&Math.abs(z[1]-A.x)<(p.st===1?(A.x-z[1])*p.cx*z[2]>0?190:70:p.ty?56:0)){m=z[0];c=p}}return c}
 function appel(A,c){if(c.ty!=null){c.kx=A;return}c.kx={A,t:0,re:rnd(.06,.16),side:R()<.6?1:-1};c.brk=0;c.jam=0}
 // avant un barrage, la circulation se range file après file : qui occupe la place voulue sur la file l ? (rien : on peut y aller)
-const serreD=(c,l)=>{for(const o of[...G.cars,...acteurs()]){if(o===c||!surM(o)||o.hit)continue;const j=!o.k,lg=o.k?o.k.l:COP.l;if(j?Math.abs(o.x-VX.M[l])>=62:!occ(o,l))continue;const[a,b]=o.u<c.u?[o,c]:[c,o],A=vitS(a),B=vitS(b);if(Math.abs(o.u-c.u)<(lg+c.k.l)/2+24+(j?0:Math.max(0,(A*a.v-B*b.v)/250+(A-B)*.4)))return o}return null}; // a, derrière, doit pouvoir s'arrêter sans toucher b
-const place=(c,l)=>{if(l<0||l>2)return false;for(const A of acteurs())if(surM(A)&&Math.abs(A.x-VX.M[l])<62&&Math.abs(c.u-A.u)<(COP.l+c.k.l)/2+40)return false;return!G.cars.some(o=>o!==c&&surM(o)&&!o.hit&&occ(o,l)&&Math.abs(o.u-c.u)<(o.k.l+c.k.l)/2+16+Math.max(0,(o.u<c.u?o.v-c.v:c.v-o.v))*K*.3)};
+const serreD=(c,l)=>{for(const o of[...G.cars,...tous()]){if(o===c||!surM(o)||o.hit)continue;const j=!o.k,lg=o.k?o.k.l:COP.l;if(j?Math.abs(o.x-VX.M[l])>=62:!occ(o,l))continue;const[a,b]=o.u<c.u?[o,c]:[c,o],A=vitS(a),B=vitS(b);if(Math.abs(o.u-c.u)<(lg+c.k.l)/2+24+(j?0:Math.max(0,(A*a.v-B*b.v)/250+(A-B)*.4)))return o}return null}; // a, derrière, doit pouvoir s'arrêter sans toucher b
+const place=(c,l)=>{if(l<0||l>2)return false;for(const A of tous())if(surM(A)&&Math.abs(A.x-VX.M[l])<62&&Math.abs(c.u-A.u)<(COP.l+c.k.l)/2+40)return false;return!G.cars.some(o=>o!==c&&surM(o)&&!o.hit&&occ(o,l)&&Math.abs(o.u-c.u)<(o.k.l+c.k.l)/2+16+Math.max(0,(o.u<c.u?o.v-c.v:c.v-o.v))*K*.3)};
 // pas de trou : toute la rangée se décale d'une file vers la droite, la dernière voiture sur la bande d'arrêt d'urgence
-function decale(c,n=0){const l=c.lane+1;if(l>3||n>3)return false;for(const A of acteurs())if(surM(A)&&Math.abs(A.x-VX.M[l])<62&&Math.abs(c.u-A.u)<(COP.l+c.k.l)/2+40)return false;
+function decale(c,n=0){const l=c.lane+1;if(l>3||n>3)return false;for(const A of tous())if(surM(A)&&Math.abs(A.x-VX.M[l])<62&&Math.abs(c.u-A.u)<(COP.l+c.k.l)/2+40)return false;
   for(const o of G.cars)if(o!==c&&surM(o)&&!o.hit&&occ(o,l)&&Math.abs(o.u-c.u)<(o.k.l+c.k.l)/2+14){if(o.to>l)continue;if(o.to>=0&&o.to<=l){o.lane=l;o.to=-1}if(!decale(o,n+1))return false}
   c.to=l;c.blink=0;c.warnT=.03;c.q=320;c.jam=0;c.next=2;return true}
 function ecarte(c,dt,want){const k=c.kx,A=k.A;k.t+=dt;if(k.t<k.re)return want;c.next=Math.max(c.next,1.5);c.brk=0;
@@ -986,21 +1145,21 @@ function yieldTo(c,dt,A){const r=c.u-A.u;if(c.to===A.lane&&c.lane!==A.lane){ // 
 function roulM(c,dt,d){const L=G.L,cs=G.cars,t=G.th;
   const B=G.bar,arr=B&&B.e==='M'&&c.u<B.u0-160&&c.u>B.u0-3400&&!(B.R[B.R.length-1].o>.9);let att=null;if(arr){c.kx=null;c.jam=0;c.plan=null;if(c.lane!==3&&c.to<0){att=serreD(c,c.lane+1);if(!att||B.u0-c.u<620){c.to=att?3:c.lane+1;att=null;c.blink=0;c.warnT=.05;c.q=250}}}
   else{const A=alarme();if(A&&surM(A)&&A.lane<3&&c.lane<3)yieldTo(c,dt,A);else if(A&&surX(A)&&c.lane<3)yieldX(c,dt,A)} // arr : la police arrête la circulation sur le côté avant le barrage
-  if(solo()&&t&&t.sir&&surM(t)&&!c.kx&&!(c.ks>G.t)&&occ(c,t.lane)&&c.u>t.u+90&&c.u-t.u<520){c.ks=G.t+4;if(R()<.7)c.kx={A:t,t:0,re:rnd(.1,.6),side:R()<.5?1:-1}}
+  if(!c.kx&&!(c.ks>G.t))for(const t of tous())if((t.mo!=null||t===G.th&&solo())&&t.sir&&surM(t)&&occ(c,t.lane)&&c.u>t.u+90&&c.u-t.u<520){c.ks=G.t+4;if(R()<.7)c.kx={A:t,t:0,re:rnd(.1,.6),side:R()<.5?1:-1};break}
   let want=c.brk>0?c.vd-48:c.rush>0?c.vd+50:c.dvT>0?c.vd+c.dv:c.vd,front=1e9,fv=0;if(c.jam)want=jamCar(c,dt,want);if(c.kx)want=ecarte(c,dt,want);if(att){if(att.v>30)want=att.u>c.u?Math.max(40,att.v-26):Math.max(want,att.v+18);want=Math.min(want,allure(26,Math.max(0,B.u0-c.u-760),90))} // toujours pas de place près du barrage : il ralentit et laisse passer
   c.brk-=dt;if(c.rush>0)c.rush-=dt;if(c.dvT>0)c.dvT-=dt;
   if(c.lane===3&&c.to<0&&!arr){want=62*L.ts;if((c.next-=dt)<0){c.next=.4;if(place(c,2)){c.to=2;c.blink=0;c.warnT=.4;c.q=150}}}
   if(c.lane===2&&c.to<0&&G.mode==='run')for(const A of acteurs())if(surM(A)&&A.lane===3&&celA(A.u).um<=A.u&&Math.abs(c.u-A.u)<330){if(!c.ins&&place(c,1)){c.to=1;c.blink=0;c.warnT=.25;c.q=190;c.ins=1}else want=c.u>A.u?Math.max(want,A.v+14):Math.min(want,A.v-18)}
   const see=(u,l,v)=>{const g=u-c.u-l;if(u>c.u&&g<front){front=g;fv=v}};
   for(const o of cs)if(o!==c&&surM(o)&&!o.hit&&(occ(o,c.lane)||c.to>=0&&occ(o,c.to)))see(o.u,(o.k.l+c.k.l)/2,o.v);
-  if(G.mode!=='menu')for(const A of acteurs())if(surM(A)&&Math.abs(A.x-c.x)<56)see(A.u,(COP.l+c.k.l)/2,A.v);
+  if(G.mode!=='menu')for(const A of tous())if(surM(A)&&Math.abs(A.x-c.x)<56)see(A.u,((A.k||COP).l+c.k.l)/2,A.v);
   const safe=34+Math.max(0,c.v-fv)*K*.55;if(front<safe)want=Math.min(want,fv-(front<26?14:0));
   // un mur se forme : celui de gauche accélère pour rouvrir le passage
   if(!c.jam&&c.lane===0&&c.to<0&&c.kind!=='truck'){let m=0,rr=0;for(const o of cs)if(surM(o)){if(o.lane===1&&Math.abs(o.u-c.u)<150)m=1;else if(o.lane===2&&Math.abs(o.u-c.u)<170)rr=1}if(m&&rr&&front>70)want=c.vd+34}
   // quelqu'un remonte l'autoroute à contre-sens : on garde sa file, on lève le pied, et on klaxonne s'il vient droit sur nous
   let con=0;if(G.mode!=='menu')for(const A of acteurs())if(surX(A)){const z=vue('M',A),s=z.u-c.u;if(s>-200&&s<3000){con=1;want=Math.min(want,100*L.ts);if(s>0&&s<1000&&Math.abs(z.x-c.x)<62){want=Math.min(want,60*L.ts);if(!c.kl&&s<800){c.kl=1;snd.honk()}}}}
   // un joueur presque arrêté devant (ou la file qui attend derrière lui) : on le contourne si une file est libre, sinon on freine jusqu'à l'arrêt
-  let stop=0;if(G.mode==='run'){for(const A of acteurs())if(surM(A)&&A.v<50&&A.u>c.u&&A.u-c.u<2600&&Math.abs(A.x-c.x)<70&&c.to<0&&c.lane<3&&A.u-c.u>150)for(const l of[c.lane-1,c.lane+1])if(l>=0&&l<3&&Math.abs(VX.M[l]-A.x)>70&&place(c,l)){c.to=l;c.blink=0;c.warnT=.2;c.q=230;break}
+  let stop=0;if(G.mode==='run'){for(const A of tous())if(surM(A)&&A.v<50&&A.u>c.u&&A.u-c.u<2600&&Math.abs(A.x-c.x)<70&&c.to<0&&c.lane<3&&A.u-c.u>150)for(const l of[c.lane-1,c.lane+1])if(l>=0&&l<3&&Math.abs(VX.M[l]-A.x)>70&&place(c,l)){c.to=l;c.blink=0;c.warnT=.2;c.q=230;break}
    if(fv<50*L.ts&&front<70+vitS(c)*Math.max(0,c.v-fv)/125*.8){want=Math.min(want,Math.max(0,fv-(front<26?14:0)));stop=1}}
   want=arr&&c.x>150?Math.max(0,Math.min(front<safe?fv-(front<26?14:0):1e9,62*L.ts,allure(0,Math.max(0,B.u0-230-c.u),80))):stop&&want<1?0:Math.max(stop?0:56*L.ts,want); // rangés sur le côté, ils avancent jusqu'au barrage pour laisser la place aux suivants
   c.braking=want<c.v-6;c.v+=clamp(want-c.v,-125*dt,(c.dvT>0&&c.dv>0||c.rush>0||c.kx||c.jam&&c.op?80:42)*dt);c.u+=vitS(c)*dt;
@@ -1014,14 +1173,14 @@ function roulM(c,dt,d){const L=G.L,cs=G.cars,t=G.th;
 const COTE=112;
 const contre=e=>{const l=lien(e);return l.j===undefined?l.j=jum(e):l.j};
 // dans combien de temps le premier des deux joueurs arrive au croisement n (0 : il y est)
-function vient(n){let t=99;if(G.mode!=='menu')for(const A of acteurs()){if(A.e==='M')continue;if(A.e[0]==='Q'){if(lien(A.e).n===n)return 0;continue}const b=bout(A.e);if(b&&b[0]===n)t=Math.min(t,(lien(A.e).L-A.u)/Math.max(180,vitS(A)))}return t}
+function vient(n){let t=99;if(G.mode!=='menu')for(const A of tous()){if(A.e==='M')continue;if(A.e[0]==='Q'){if(lien(A.e).n===n)return 0;continue}const b=bout(A.e);if(b&&b[0]===n)t=Math.min(t,(lien(A.e).L-A.u)/Math.max(180,vitS(A)))}return t}
 // la traversée que fait, ou que va faire, le joueur A dans le croisement n : [lien, distance]
 function chemA(A,n){if(A.e[0]==='Q')return lien(A.e).n===n?[A.e,A.u]:null;const b=A.e==='M'?null:bout(A.e);return b&&b[0]===n?[`Q|${n}|${b[1]}|${A.sel||defaut(A.e)}`,0]:null}
 // le trajet [lien, distance] passe-t-il à moins de m de (x, y), sur D unités ?
 function frole(e,u,x,y,m,D=1e9){const l=lien(e),f=Math.min(l.L,u+D);for(let s=u;;s+=34){const q=lieu(e,Math.min(s,f));if(Math.hypot(q[0]-x,q[1]-y)<m)return true;if(s>=f)return false}}
 // une voiture arrivée au croisement peut-elle s'engager ? Renvoie sa traversée, ou null si elle doit attendre
 function engage(c){const b=bout(c.e),n=noeud(b[0]);if(!c.so||c.sn!==c.e){c.sn=c.e;const S=sorties(...b).filter(q=>deux(q.out)&&!(surB(q.out)&&!G.bar.fin));if(!S.length){c.sn=null;return null}c.so=(R()<.5?S.reduce((a,q)=>q.dev<a.dev?q:a):pick(S)).i}
-  const id=`Q|${b[0]}|${b[1]}|${c.so}`,q=lien(id),lg=c.k?c.k.l:52;if(vient(b[0])<q.L/230+1.4)return null;if(n.c&&FEUV(G.clk+(Math.abs(Math.cos(n.b[b[1]].b))>.7?0:7))!==2)return null;
+  const id=`Q|${b[0]}|${b[1]}|${c.so}`,q=lien(id),lg=c.k?c.k.l:52;if(vient(b[0])<q.L/230+1.4)return null;if(n.c&&FEUV(hFeu()+(Math.abs(Math.cos(n.b[b[1]].b))>.7?0:7))!==2)return null;
   const m=n.c?null:lieu(id,q.p[0].l);for(const o of G.cars){if(o===c)continue;const e=o.e[0]==='Q'?o.e:o.va;if(!e)continue;const l=lien(e);if(l.n!==b[0])continue;const u=o.va?0:o.u;
     if(l.i===b[1]&&(n.c||u<q.p[0].l)){if(o.va||u<(o.k.l+lg)/2+40)return null;if(l.o===c.so||!n.c)continue}
     if(m){const w=lieu(e,u);if(Math.hypot(w[0]-m[0],w[1]-m[1])<(o.k.l+lg)/2+50||frole(e,u,m[0],m[1],60,430))return null}
@@ -1030,22 +1189,22 @@ function engage(c){const b=bout(c.e),n=noeud(b[0]);if(!c.so||c.sn!==c.e){c.sn=c.
 // une place à d unités devant c, le long de son trajet dans le croisement
 const loin=(c,d)=>{const l=lien(c.e),u=c.u+d;return c.e[0]!=='Q'||u<=l.L?lieu(c.e,u,c.x):lieu(l.out,u-l.L,c.x+l.ao)};
 // une voiture au bout de la bretelle d'entrée : la place devant elle sur la voie d'insertion
-function devI(c){const r=lien(c.e).L-c.u,um=cel(+c.e.slice(1)).um;let g=1e9;if(r<700)for(const o of[...G.cars,...acteurs()])if(surM(o)&&!o.hit&&o.x>130&&o.u>um-90&&o.u<um+500)g=Math.min(g,r+o.u-um-((o.k?o.k.l:COP.l)+c.k.l)/2);return g}
+function devI(c){const r=lien(c.e).L-c.u,um=cel(+c.e.slice(1)).um;let g=1e9;if(r<700)for(const o of[...G.cars,...tous()])if(surM(o)&&!o.hit&&o.x>130&&o.u>um-90&&o.u<um+500)g=Math.min(g,r+o.u-um-((o.k?o.k.l:COP.l)+c.k.l)/2);return g}
 function roul2(c,dt){let l=lien(c.e),D=c.d;if(D<0&&c.u<1250){c.e=contre(c.e);c.u=l.L-c.u;c.x=-c.x;c.d=D=1;c.lane=1;l=lien(c.e)} // près d'un croisement, on raisonne dans son sens de marche
   const L=G.L,Q=c.e[0]==='Q',dl=c.k.l/2,rest=D>0?l.L-c.u:c.u,y=c.x*D;let want=c.vd,face=0,front=1e9,fv=0,bar=0,pres=0,colle=0,RA=!Q&&rampe(c.e),X=Q||RA?0:46;c.re??=rnd(.12,.62); // y : écart à l'axe, vers sa droite
-  if(!Q)for(const A of acteurs()){const r=vue(c.e,A);if(!r){if(A.e[0]==='Q'&&c.u*D<900&&lien(A.e).out===c.e)c.bord=Math.max(c.bord||0,1.2);continue}const s=(r.u-c.u)*D,ya=r.x*D;
+  if(!Q)for(const A of tous()){const r=vue(c.e,A);if(!r){if(A.e[0]==='Q'&&c.u*D<900&&lien(A.e).out===c.e)c.bord=Math.max(c.bord||0,1.2);continue}const s=(r.u-c.u)*D,ya=r.x*D;
     if(A.dem){if(s>0&&s<800&&Math.abs(ya-y)<120){front=Math.min(front,s-90);fv=0;bar=1}continue} // quelqu'un fait demi-tour en travers : on s'arrête
     if((r.d||1)*D<0){if(s>0&&s<(RA?1500:1000)&&(RA||ya>-14)){face=1;if(RA&&!c.kl&&s<900){c.kl=1;snd.honk()}}continue}
     if(s<90&&s>-2700)pres=1;if(Math.abs(s)<420)colle=1;
-    if(A.sir&&(A===G?G.role==='cop':G.role==='rob')&&s<-60&&s>-820&&!c.bord&&!(c.ks>G.t)){c.ks=G.t+(A===G?0:3);if(A===G||R()<.75)c.kx=c.kx||{A,t:0,re:rnd(.1,.45),side:1}}if(c.bord&&s<260&&s>-900)c.bord=Math.max(c.bord,.5);
-    if(s>0&&Math.abs(ya-y)<56){const g=s-(COP.l+c.k.l)/2;if(g<front){front=g;fv=A.v}}}
+    if(A.sir&&(A.mo!=null||(A===G?G.role==='cop':G.role==='rob'))&&s<-60&&s>-820&&!c.bord&&!(c.ks>G.t)){c.ks=G.t+(A===G?0:3);if(A===G||R()<.75)c.kx=c.kx||{A,t:0,re:rnd(.1,.45),side:1}}if(c.bord&&s<260&&s>-900)c.bord=Math.max(c.bord,.5);
+    if(s>0&&Math.abs(ya-y)<56){const g=s-((A.k||COP).l+c.k.l)/2;if(g<front){front=g;fv=A.v}}}
   if(!Q&&G.bar&&!G.bar.fin&&surB(c.e)){const q=((c.e===G.bar.e?G.bar.u:l.L-G.bar.u)-c.u)*D;if(q>-150&&q<1700)c.gar=.9}
   if(pres&&D>0&&rest<AP+1100&&!RA)c.gar=.9;else if(c.gar&&(c.gar-=dt)<=0)c.gar=0; // on se range, puis on repart quand tout le monde est passé
   c.esq=face?(c.esq||0)+dt:0;const es=c.esq>c.re;
   if(c.kx)want=ecarte(c,dt,want);if(c.bord>0){c.bord-=dt;want=c.vd*.55;if(c.bord<=0)c.bord=0}if(c.gar)want=y>COTE-18?0:c.vd*.5;if(es)want=Math.min(want,c.vd*.72);
   if(Q){ // dans le croisement : la poursuite arrive, on serre à l'extérieur et on s'arrête, sauf en plein sur son chemin
-    if(l.L-c.u>150||!deux(l.out)){let s=0;if(G.mode!=='menu')for(const A of acteurs()){const a=chemA(A,l.n);if(!a||A.e[0]!=='Q'&&(lien(A.e).L-A.u)/Math.max(180,vitS(A))>1.3)continue;s=1;const w=lieu(c.e,c.u,56);want=frole(a[0],Math.max(0,a[1]-60),w[0],w[1],50)?Math.max(want,70):Math.min(want,0)}if(s)X=56}
-    for(let k=1;k<9&&front>1e8;k++){const d=k*32,w=loin(c,d),q=lieu(c.e,c.u);for(const o of[...G.cars,...acteurs()]){if(o===c||surM(o))continue;const z=lieu(o.e,o.u,o.x);if(Math.hypot(z[0]-w[0],z[1]-w[1])<44&&(z[0]-q[0])*Math.sin(q[2])-(z[1]-q[1])*Math.cos(q[2])>0){front=Math.min(front,d-((o.k?o.k.l:COP.l)+c.k.l)/2);fv=o.v}}}}
+    if(l.L-c.u>150||!deux(l.out)){let s=0;if(G.mode!=='menu')for(const A of tous()){const a=chemA(A,l.n);if(!a||A.e[0]!=='Q'&&(lien(A.e).L-A.u)/Math.max(180,vitS(A))>1.3)continue;s=1;const w=lieu(c.e,c.u,56);want=frole(a[0],Math.max(0,a[1]-60),w[0],w[1],50)?Math.max(want,70):Math.min(want,0)}if(s)X=56}
+    for(let k=1;k<9&&front>1e8;k++){const d=k*32,w=loin(c,d),q=lieu(c.e,c.u);for(const o of[...G.cars,...tous()]){if(o===c||surM(o))continue;const z=lieu(o.e,o.u,o.x);if(Math.hypot(z[0]-w[0],z[1]-w[1])<44&&(z[0]-q[0])*Math.sin(q[2])-(z[1]-q[1])*Math.cos(q[2])>0){front=Math.min(front,d-((o.k?o.k.l:COP.l)+c.k.l)/2);fv=o.v}}}}
   else{if(c.gar||c.bord>0)X=COTE;else if(es)X=108;if(RA)X=Math.min(X,34);const arr=vitS(c)*c.v/215+50; // la place qu'il lui faut pour s'arrêter
     for(const o of G.cars)if(o!==c){const r=vue(c.e,o);if(!r||!o.hit&&r.d*D<0)continue;const s=(r.u-c.u)*D,w=(o.k.w+c.k.w)/2+4,ro=r.x*D,cd=(o.k.l+c.k.l)/2+12;if(X>=COTE&&y<62&&ro>90&&s>0&&s-cd<arr){X=y;continue}/* quelqu'un est déjà rangé juste devant : on le dépasse avant de se ranger */if(!colle&&!o.hit&&y<ro&&y>0&&Math.abs(s)<cd-14&&ro-y<w-8){X=Math.max(38,ro-w-2);continue}/* deux voitures serrées l'une contre l'autre au bord : celle du côté de la route se dégage */if(Math.abs(s)<cd&&Math.abs(ro-X)<w&&Math.abs(ro-X)<Math.abs(ro-y)&&Math.abs(X-y)>3){X=y;if(s<=0||Math.abs(ro-y)>=w-6)continue}if(s<=0){if(X<y-20&&s>-240&&Math.abs(ro-X)<w)X=y;continue}const g=s-(o.k.l+c.k.l)/2;if(g<front&&(Math.abs(ro-y)<w||g<480&&Math.abs(ro-X)<w&&Math.abs(X-y)>4)){front=g;fv=o.hit?0:o.v}}}
   if(c.e[0]==='I'){const g=devI(c);if(g<front){front=g;fv=60}}
@@ -1090,7 +1249,7 @@ const PRES=310,VOIE2=92,peutVoir=o=>o===G||(o.d||0)<1500,douce=q=>{q=clamp(q,0,1
    ideal() : la bonne position, autant de gaz que le sol en accepte sans patiner, et pas plus vite que le prochain virage. noteL() : de 1 (levier bien placé) à 0. REACR : le temps de réagir, qui ne compte pas. */
 const REACR=.4,NOTES=[[.72,'Excellent','#5be37a'],[.38,'Bon','#ffd21f'],[-1,'Mauvais','#ff6b57']],
  noteDe=m=>NOTES.find(q=>m>=q[0]),noteL=e=>clamp(1-(Math.abs(e)-.07)/(e<0?.22:.26),0,1),
- ideal=o=>{if(o.dem&&o.dem.gd)return levier(o.c,o.dem.vb+34);const c=o.co;if(!c)return 1;const g=clamp(.96/(c.fo||1),0,1),h=levier(o.c,o.v);return Math.min(h+(1-h)*g**(1/.75),levier(o.c,Math.max(64,vitVirage(o)*1.04)))};
+ ideal=o=>{if(o.dem&&(o.dem.bo||o.dem.ro))return .38;if(o.dem&&o.dem.gd)return levier(o.c,o.dem.vb+34);const c=o.co;if(!c)return 1;const g=clamp(.96/(c.fo||1),0,1),h=levier(o.c,o.v);return Math.min(h+(1-h)*g**(1/.75),levier(o.c,Math.max(64,vitVirage(o)*1.04)))};
 // le mot furtif à côté de la voiture du joueur
 function note(m){const q=noteDe(m);G.der_n=[q[1],m,G.t];G.fx=G.fx.filter(p=>p.k!=='note');G.fx.push({o:G,x:0,y:0,vx:0,vy:0,t:0,life:.95,k:'note',s:q[1],c:q[2]})}
 /* La note des virages qui ne passent pas à fond : la moyenne, sur tout le virage (ou tout le croisement), de l'allure comparée à celle qu'il tient.
@@ -1117,7 +1276,7 @@ function terre(o,n){const[x,y]=coin(o,(o.sg||1)*18,-30),nei=G.L.w>1;smoke(x,y,o.
 /* Ce que coûte une faute suit la vitesse en trop (ek : le plus grand dépassement, en km/h, de l'allure que tenait ce virage) : la voiture part plus loin, plus en travers, et salit davantage ses pneus (voir tests/v25/impact.mjs).
    violence : de 0,12 à 1,25 ; 1 = 110 km/h de trop. */
 const violence=o=>clamp((o.ek||0)/110,.12,1.25);
-function tape(c,o,F){const s=Math.sign(c.x-(vue(c.e,o)||o).x)||(R()<.5?-1:1);c.hit=.01;c.spin=s*rnd(2.5,4.5);c.push=s*rnd(60,120);if(!enFace(o,c))c.v=Math.max(c.v,o.v*.75);c.kx=null;c.jam=0}
+function tape(c,o,F){if(o===fuyard())delit('acc',F);const s=Math.sign(c.x-(vue(c.e,o)||o).x)||(R()<.5?-1:1);c.hit=.01;c.spin=s*rnd(2.5,4.5);c.push=s*rnd(60,120);if(!enFace(o,c))c.v=Math.max(c.v,o.v*.75);c.kx=null;c.jam=0}
 // en travers (demi-tour, dérapage), la voiture prend plus de place en largeur : on compare les deux vraies silhouettes
 const coins=(x,y,a,w,l)=>{const c=Math.cos(a),s=Math.sin(a);return[[1,1],[1,-1],[-1,-1],[-1,1]].map(([i,j])=>[x+c*w/2*i+s*l/2*j,y+s*w/2*i-c*l/2*j])};
 function croise(A,B){for(const Q of[A,B])for(let i=0;i<2;i++){const x=Q[i+1][0]-Q[i][0],y=Q[i+1][1]-Q[i][1],f=P=>P.map(p=>p[0]*x+p[1]*y),a=f(A),b=f(B);if(Math.max(...a)<Math.min(...b)||Math.max(...b)<Math.min(...a))return false}return true}
@@ -1128,7 +1287,8 @@ const enFace=(o,c)=>(vue(o.e,c)||c).d<0,force=(o,c)=>clamp(Math.max((o.v+(enFace
 // les deux voitures se touchent-elles ? Mesuré dans le monde : cela marche aussi entre deux routes différentes
 function contact(){const a=autour(G),b=autour(G.th),x=b[0]-a[0],y=b[1]-a[1],f=x*Math.sin(a[2])-y*Math.cos(a[2]),s=x*Math.cos(a[2])+y*Math.sin(a[2]);return Math.abs(s)<(ROB.w+COP.w)/2*.96&&Math.abs(f)<(ROB.l+COP.l)/2*.98}
 /* ───── Demi-tour ─────
-   Sur une route à double sens, une bretelle ou l'autoroute, à n'importe quelle vitesse : elle se jette en travers, glisse en tournant et repart dans l'autre file, donc sur le lien inverse (voir jum). La glissade elle-même est dans « La conduite » (demi, CO.pivote).
+   Sur une route à double sens, une bretelle ou l'autoroute, à n'importe quelle vitesse. À l'arrêt ou doucement (CO.BO.v), c'est une vraie manœuvre : roues braquées, elle décrit une boucle en roulant, à l'allure que donne le levier (CO.boucle) ; sans gaz, elle ne bouge pas.
+   Plus vite, c'est le frein à main : elle se jette en travers, glisse en tournant et repart dans l'autre file, donc sur le lien inverse (voir jum). La glissade elle-même est dans « La conduite » (demi, CO.pivote).
    DEMI.V : la meilleure allure (km/h) ; plus elle va vite, plus elle glisse loin et longtemps. R : place prise dans la longueur. Bien trop vite (TAQ km/h de trop), elle fait un tour de plus sur elle-même. elan() : la distance qu'il lui faut. */
 /* La sortie longe encore l'autoroute après ue, jusqu'à la pointe : pointe(c) = longueur de ce bout, où l'on peut encore la prendre. coteX : à quelle distance de l'axe de l'autoroute elle se trouve à la hauteur u.
    versX : la voiture passe de l'autoroute à la sortie, là où elle est. */
@@ -1145,7 +1305,9 @@ const elan=o=>numD(o)/decD(o),
  exX=o=>{const c=cel(+o.e.slice(1));return fond(o.e)-o.u-elan(o)>c.ue-2700||c.k<2?c:cel(c.k-1)},
  suitX=o=>{const S=o.sait;return!!S&&G.role==='rob'&&S.e[0]==='m'&&fond(S.e)-S.u<fond(o.e)-o.u},
  zoneX=o=>{if(!surX(o))return false;const c=cel(+o.e.slice(1)),f=fond(o.e)-o.u-elan(o);return f<c.ue+pointe(c)&&f>c.ue-2700},
- libreX=o=>!o.dem&&!o.out&&!o.spin&&(o===G||!(o.mou>0)&&!o.rp),peutDemi=o=>surM(o)?libreX(o)&&peutM(o):surX(o)?libreX(o):(deux(o.e)||rampe(o.e))&&!o.dem&&!o.out&&!o.spin&&(o===G||!(o.mou>0))&&lien(o.e).L-o.u>elan(o)*.6+240&&o.u+elan(o)>170&&CO.dist(Math.max(o.v,34),1)<Math.max(60,placeD(o)-40)*Math.max(o.v,34)/.45; // la dernière condition : le temps de pivoter, une demi-seconde au moins. Sinon le geste attend le croisement, tout proche
+ doux=o=>o.v<=CO.BO.v&&!o.dem&&!o.spin, // assez doucement pour tourner en roulant, même depuis le bas-côté
+ fileD=x=>x<-46?0:x<46?1:2, // la file d'autoroute la plus proche
+ libreX=o=>!o.dem&&(!o.out||doux(o))&&!o.spin&&(o===G||!(o.mou>0)&&!o.rp),peutDemi=o=>doux(o)&&!surA(o)&&(deux(o.e)||rampe(o.e))?(o===G||!(o.mou>0))&&lien(o.e).L-o.u>('Ix'.includes(o.e[0])?260:15)&&o.u>('Xi'.includes(o.e[0])?170:40):surM(o)?libreX(o)&&peutM(o):surX(o)?libreX(o):(deux(o.e)||rampe(o.e))&&!o.dem&&!o.out&&!o.spin&&(o===G||!(o.mou>0))&&lien(o.e).L-o.u>elan(o)*.6+240&&o.u+elan(o)>170&&CO.dist(Math.max(o.v,34),1)<Math.max(60,placeD(o)-40)*Math.max(o.v,34)/.45; // la dernière condition : le temps de pivoter, une demi-seconde au moins. Sinon le geste attend le croisement, tout proche
 // où la voiture se place en glissant (X) et où elle finit (Y), dans le sens où elle roulait
 const posD=o=>rampeX(o.e)?[44,0]:rampe(o.e)?[40,-VX.r[1]]:[46,-46];
 // la place qu'elle a pour glisser
@@ -1154,21 +1316,21 @@ function retourne(o){const L=fondA(o),e1=envers(o);o.H.push({e:o.e,a:o.ent,b:o.u
 /* Dans un croisement, à n'importe quelle vitesse : elle glisse, pivote sur place par la gauche et repart d'où elle vient (ou vers la route j, si on a choisi une rue déjà dépassée).
    Carrefour : elle se retrouve sur la traversée inverse. Rond-point : dans l'anneau, à contre-sens (lien « |r ») ; un deuxième demi-tour la remet dans le bon sens. PQ : place qu'il lui faut avant de quitter le croisement. */
 const PQ=80;
-function demiQ(o,j,vite){if(o.e[0]!=='Q'||o.dem||o.out||o.spin||!j&&!libreX(o))return false;const l=lien(o.e),B=noeud(l.n).b[l.i];let pl=1e9;const rond=!noeud(l.n).c,tard=j?clamp(l.R?1:o.u/l.L,0,1):0;
-  if(l.R&&j&&o.u>l.cut-10)pl=1e9;else if(l.R){if(o.u>l.cut-10||o.u<l.u0&&!B.out)return false;if(!l.tr)o.e+='|1';o.qi=l.i}else{if(l.tr!=='r'&&!j&&!B.out)return false;pl=l.L-o.u-(l.tr==='r'?l.rb+20:PQ);if(pl<numD(o)/900+5){if(!j)return false;pl=1e9}else if(l.tr!=='r'){pl=Math.min(pl,Math.max(30,l.L*(.5+.2*Math.min(1,exD(o)/150))-o.u))}}
-  const len=vite?0:lente(o,l,j);demi(o,0,len?1e9:pl); // tourner trop vite coûte plus que freiner avant, et d'autant plus qu'on allait vite
-  if((j||coupeQ(o.e))&&!len)grand(o,l,j||l.i,tard);
-  o.dem.X=o.dem.Y=0;o.lane=0;o.dem.q=1;o.dem.j=j;o.dem.len=len;o.dem.rd=!len&&rond&&(!!j||coupeQ(o.e));return true}
+function demiQ(o,j,vite){if(o.e[0]!=='Q'||o.dem||o.out&&!doux(o)||o.spin||!j&&!libreX(o))return false;const l=lien(o.e),B=noeud(l.n).b[l.i];let pl=1e9;const rond=!noeud(l.n).c,tard=j?clamp(l.R?1:o.u/l.L,0,1):0;
+  if(l.R&&j&&o.u>l.cut-10)pl=1e9;else if(l.R){if(o.u>l.cut-10||o.u<l.u0&&!B.out)return false;if(!l.tr)o.e+='|1';o.qi=l.i}else{if(l.tr!=='r'&&!j&&!B.out)return false;pl=l.L-o.u-(l.tr==='r'?l.rb+20:PQ);if(pl<numD(o)/900+5){if(!j&&!doux(o))return false;pl=1e9}else if(l.tr!=='r'){pl=Math.min(pl,Math.max(30,l.L*(.5+.2*Math.min(1,exD(o)/150))-o.u))}}
+  const ro=doux(o)&&!rond,len=vite||ro?0:lente(o,l,j);demi(o,0,len?1e9:pl,1); // tourner trop vite coûte plus que freiner avant, et d'autant plus qu'on allait vite
+  if((j||coupeQ(o.e)||ro)&&!len)grand(o,l,j||l.i,tard,ro);
+  o.dem.X=o.dem.Y=0;o.lane=0;o.dem.q=1;o.dem.j=j;o.dem.len=len;o.dem.rd=!len&&!ro&&rond&&(!!j||coupeQ(o.e));return true}
 /* Doucement, pas de grand dérapage : elle pivote presque sur place, puis suit la route comme tout le monde. Aussi vrai pour une rue ou une sortie déjà dépassée.
    Il faut une route où repartir : l'anneau, ou la voie d'entrée de la route par laquelle elle sortait. Sur le terre-plein même, non : elle le quitte au plus court. */
 const LENTE=[78,72,66];
 // le résultat dit par où elle repart. 1 : dans l'anneau, dans l'autre sens · 2 : la route d'où elle venait · 3 : comme si elle arrivait par la route o
 function lente(o,l,j){if(o.v>LENTE[G.L.w])return 0;const N=noeud(l.n),B=N.b[l.o],V=N.b[j||l.i],par=B&&B.in&&V&&V.out&&j!==l.o?3:0;if(N.c)return l.tr!=='c'&&l.tr!=='g'?par:0;if(l.R&&o.u>l.cut-10)return par;if(l.R||l.tr==='r')return o.u>l.u0&&V&&V.out?1:0;if(l.tr!=='t')return 0;const p=lieu(o.e,o.u,o.x);if(Math.hypot(p[0]-N.x,p[1]-N.y)<N.R-90)return 0;return o.u>l.L*.5?par:(!j||j===l.i)&&N.b[l.i].out?2:0}
 // Le grand dérapage commence, à la place et au cap exacts de la voiture. Plus elle va vite, plus elle file loin avant de tourner, et plus c'est long. q.vb : l'allure du virage bien dosé, pour la durée voulue
-function grand(o,l,j,tard){const q=o.dem,N=noeud(l.n),B=N.b[j],p=lieu(o.e,o.u,o.x),h=p[2],w=G.L.w,ex=exD(o),fx=Math.sin(h),fy=-Math.cos(h),rx=p[0]-N.x,ry=p[1]-N.y,av=rx*fx+ry*fy,cote=rx*rx+ry*ry-av*av,bord=N.c?(Object.values(N.b).some(b=>(b.out||b.a)&&Math.abs(tourne(b.b-h))<.4)?150:70):Math.sqrt(Math.max(0,(N.R+40)**2-cote)),
+function grand(o,l,j,tard,ro){const q=o.dem,N=noeud(l.n),B=N.b[j],p=lieu(o.e,o.u,o.x),h=p[2],w=G.L.w,ex=exD(o),fx=Math.sin(h),fy=-Math.cos(h),rx=p[0]-N.x,ry=p[1]-N.y,av=rx*fx+ry*fy,cote=rx*rx+ry*ry-av*av,bord=N.c?(Object.values(N.b).some(b=>(b.out||b.a)&&Math.abs(tourne(b.b-h))<.4)?150:70):Math.sqrt(Math.max(0,(N.R+40)**2-cote)),
   pl=Math.max(0,bord-GD-av),dcm=[330,300,270][w],bes=Math.max(0,(o.v**2-DEMI.V**2)*K/2),d=clamp(Math.max(Math.min(bes/150,pl),bes/dcm),0,Math.max(pl,0)+260);
-  const tb=tourne(Math.atan2(N.x+Math.sin(B.b)*N.R-p[0]-fx*d,-(N.y-Math.cos(B.b)*N.R-p[1]-fy*d))-h),s=j===l.i?-1:tb<0?-1:1,id=idG(N,l.i,j,p[0],p[1],d,h,s),m=lien(id),c=o===G?lieu(o.e,o.u,CAM.o):null;
-  o.H.push({e:o.e,a:o.ent,b:o.u});if(o.H.length>12)o.H.shift();o.e=id;o.u=o.ent=0;o.x=o.vx=0;o.td=null;o.sel=null;o.pw=null;o.vi=o.vp=0;o.rp=null;q.gd=1;q.ph=1;q.t=0;q.sg=s;q.v0=o.v;q.ex=ex;q.dcg=m.gd>8?bes/m.gd:dcm;
+  const tb=tourne(Math.atan2(N.x+Math.sin(B.b)*N.R-p[0]-fx*d,-(N.y-Math.cos(B.b)*N.R-p[1]-fy*d))-h),s=j===l.i?-1:tb<0?-1:1,id=idG(N,l.i,j,p[0],p[1],d,h,s,ro),m=lien(id),c=o===G?lieu(o.e,o.u,CAM.o):null;
+  o.H.push({e:o.e,a:o.ent,b:o.u});if(o.H.length>12)o.H.shift();o.e=id;o.u=o.ent=0;o.x=o.vx=0;o.td=null;o.sel=null;o.pw=null;o.vi=o.vp=0;o.rp=null;q.gd=1;q.ph=1;q.ro=ro;q.t=0;q.sg=s;q.v0=o.v;q.ex=ex;q.dcg=m.gd>8?bes/m.gd:dcm;
   const T=(1.25+ex*.0098+1.5*tard)*[1,1.15,1.3][w],t1=m.gd>8?2*m.gd/(vitS(o)+vsol(DEMI.V,.12)):0;q.vb=clamp((m.gf-m.gd)/Math.max(.5,T-t1)/K*.9,38,Math.min(92,64+ex*.4));
   if(c){const z=lieu(id,0);CAM.o=(c[0]-z[0])*Math.cos(z[2])+(c[1]-z[1])*Math.sin(z[2]);CAM.tour=null;o.veut=0;annonce()}}
 // elle s'arrête de glisser : la voiture passe sur sa nouvelle traversée, à la place exacte où elle est
@@ -1186,11 +1348,11 @@ function pivotQ(o,q){const p=lieu(o.e,o.u,o.x),c=o===G?lieu(o.e,o.u,CAM.o):null,
 const tenuT=o=>o===G&&o.tj===o.e&&!(G.L.w===2&&G.lever>ideal(o)+.2);
 function tientQ(o){let lim=999;for(const m of lien(o.e).p)if(virage(o.e,m)&&m.u+m.l>o.u)lim=Math.min(lim,tenable(o.e,m));o.tj=o.e;if(lim<999){o.vq=o.e;o.vl=lim*1.05}}
 function finDT(o,q){finDT2(o,q);if(o===G&&q.j){if(o.e[0]==='Q')tientQ(o);else o.vtd=jum(o.e)&&o.e}if(o.rp&&q.dn){o.rp.s+=q.ds;o.rp.n+=q.dn}}
-function finDT2(o,q){if(o===G&&q.ap)G.apG={d:q.ap,t:o.t+.05};if(q.rd)reprise(o,Math.max(45,q.ex)*.9);else if(q.ex>30)reprise(o,q.ex*(q.j?.9:.35));else if(o===G&&!q.j)note(q.v0<DEMI.V-17||q.ex>14?.5:1)}
+function finDT2(o,q){if(o===G&&q.ap)G.apG={d:q.ap,t:o.t+.05};if(q.rd)reprise(o,Math.max(45,q.ex)*.9);else if(q.ex>30)reprise(o,q.ex*(q.j?.9:.35));else if(q.ro){if(o===G&&q.dn>.25)note(q.ds/q.dn)}else if(o===G&&!q.j)note(q.ex>14?.5:1)}
 // geste du joueur. Trop près d'un croisement ou déjà en train d'en sortir : le geste est retenu (dq) et se fait dès que la place y est
 const demiX=o=>{const l=lien(o.e);return l.i==='X'&&!noeud(l.n).c?'X':0};
-function garde(d){if(G.mode!=='run'||paused||G.dem||!G.spin&&!G.out)return false;G.gar={d,t:G.t+5,n:G.e[0]==='Q'?lien(G.e).n:''};snd.tick();return true} // en plein tête-à-queue ou dans l'herbe, le geste est gardé et se fait dès qu'elle est reprise en main (gauche et droite : seulement si elle est encore dans le même croisement)
-function demiTour(){if(garde(0))return;if(G.mode!=='run'||paused||G.dem||G.out||G.spin)return;const Q=G.e[0]==='Q';G.dq=0;if(surX(G)&&G.arx){const c=exX(G);if(fond(G.e)-G.u-elan(G)<c.ue+pointe(c)+1500)return}if(Q){if(demiQ(G,demiX(G)))P.kd=1;else G.dq=G.t+4;return}if(!peutDemi(G)){G.dq=G.t+4;return}if(surA(G))P.kdm=1;else P.kd=1;demi(G)}
+function garde(d){if(G.mode!=='run'||paused||G.dem||!G.spin&&(!G.out||!d&&doux(G)))return false;G.gar={d,t:G.t+5,n:G.e[0]==='Q'?lien(G.e).n:''};snd.tick();return true} // en plein tête-à-queue ou dans l'herbe, le geste est gardé et se fait dès qu'elle est reprise en main (gauche et droite : seulement si elle est encore dans le même croisement)
+function demiTour(){if(garde(0))return;if(G.mode!=='run'||paused||G.dem||G.out&&!doux(G)||G.spin)return;const Q=G.e[0]==='Q';G.dq=0;if(surX(G)&&G.arx){const c=exX(G);if(fond(G.e)-G.u-elan(G)<c.ue+pointe(c)+1500)return}if(Q){if(demiQ(G,demiX(G)))P.kd=1;else G.dq=G.t+4;return}if(!peutDemi(G)){G.dq=G.t+4;return}if(surA(G))P.kdm=1;else P.kd=1;demi(G)}
 // freinage avant un virage : dès que l'allure permise est dépassée, on appuie franchement
 const leve=(o,want,v)=>o.v>v+1?Math.min(want,v-Math.min(70,(o.v-v)*4)):Math.min(want,v);
 const lean=o=>(o.co?0:clamp((o.vx||0)*.00034,-.17,.17))+(o.wob||0); // co : elle roule avec la vraie conduite, son angle est déjà le bon
@@ -1275,7 +1437,7 @@ const CO={
   // le sol n'est jamais parfait : bosses, gravillons. On ne les sent que lorsque les pneus sont à la peine
   const pe=(.45+.55*Math.min(1,v/110))*Math.max(c.pt*P.sec[w],P.bloc[w]*Math.max(0,q.V-.35)*1.5*clamp(v/110,0,1),her?.75:0,.35*clamp((c.lb-.95)*3,0,1));c.bn+=-c.bn*dt/.22+(o.fan?0:(R()+R()+R()-1.5)*1.6*Math.sqrt(dt/.22));if(!o.fan&&R()<dt*2.2*pe)c.wr+=(R()<.5?-1:1)*rnd(.4,1.7)*pe*P.br;
   c.wr+=lerp(P.J*prise*(ff-fr+c.bn*pe*.9*P.br)-P.am*(c.wr-dph),30*(c.sc-s)-8*(c.wr-dph)+2.5*c.bn,gd)*dt;c.rte+=dph*dt;c.dph=dph;c.cap+=c.wr*dt;
-  if(vs<160){const z=1-vs/160;c.wr+=(dph-c.wr)*Math.min(1,dt*16*z);c.rte+=tourne(c.cap-c.rte)*z*Math.min(1,dt*vs/14)}
+  if(vs<160){const z=1-vs/160;c.wr+=(dph-c.wr)*Math.min(1,dt*(16+30*z*z)*z);c.rte+=tourne(c.cap-c.rte)*z*Math.min(1,dt*vs/14)}
   s=tourne(c.cap-c.rte);c.s=s;c.roue=clamp(-s*(Math.abs(s)>.06?1:0)+c.fa*.16+34*c.wr/vg,-.75,.75);
   // ── l'allure
   const sm=Math.sin(Math.min(Math.abs(s),Math.abs(c.sc)+.1))**2,fr1=(P.fd[w]*sm+P.frot[w]*(Math.sin(s)**2-sm))*(her?o.td?P.lab*P.ils:P.lab:1)*clamp(v/90,.2,1)+(her?o.td?P.ilt[w]:8+P.terre*v*v/200:0)+clamp((c.lb-1)*P.racle,0,P.rmax);
@@ -1286,7 +1448,7 @@ const CO={
   // le rail de l'autoroute
   const rail=o.e==='M'?-155:surX(o)?155:0;if(rail&&(o.x-rail)*Math.sign(rail)>0){o.x=rail;if(Math.sin(ch)*rail>0){const n=Math.abs(Math.sin(ch));c.rte=a-ch*.35;c.wr-=Math.sign(rail)*(1+5*n);o.v*=1-.5*n;if(n>.06&&!o.fan&&!(c.rl>G.t)){c.rl=G.t+.4;CO.cogne(o,n*2.2,Math.sign(rail))}}}
   // une haie ou un mur arrête la voiture qui va trop loin
-  const fin=o.e[0]==='Q'?130:'NOnXIxi'.includes(o.e[0])?165:56;if(H>fin&&!ilot){o.x-=cote*Math.min(H-fin,(Math.max(0,vs*Math.sin(ch)*cote)+clamp(vs*.2,15,50))*dt);if(Math.sin(ch)*cote>0){const n=Math.abs(Math.sin(ch));c.rte=a-ch*.3;c.wr-=cote*(1+4*n);o.v*=1-.45*n;if(!o.fan&&!(c.rl>G.t)){c.rl=G.t+.4;CO.cogne(o,.25+n*1.4,cote)}}}
+  const fin=o.e[0]==='Q'?130:'NOnXIxi'.includes(o.e[0])?165:56;if(H>fin&&!ilot){o.x-=cote*Math.min(H-fin,(Math.max(0,vs*Math.sin(ch)*cote)+Math.min(vs*.2,50))*dt);if(Math.sin(ch)*cote>0){const n=Math.abs(Math.sin(ch));c.rte=a-ch*.3;c.wr-=cote*(1+4*n);o.v*=1-.45*n;if(!o.fan&&!(c.rl>G.t)){c.rl=G.t+.4;CO.cogne(o,.25+n*1.4,cote)}}}
   return{H,vrai,lb,s,ch,her,k}},
  cogne(o,F,c){F=clamp(F,.1,1);if(!peutVoir(o))return;const[x,y]=coin(o,c*20,10);boom(x,y,.25+.6*F,o.v*.3);snd.crash(.3+.5*F,o===G?.4+.4*F:.35);if(o===G){G.shake=Math.max(G.shake,.3+.6*F);navigator.vibrate&&navigator.vibrate(50+130*F|0)}},
  tourne1(o,dt,q){const c=o.co,T=c.tq,P=CO.P,w=G.L.w,moi=o===G,a=lieu(o.e,o.u,0),vs=vitS(o),k=a[3];T.t+=dt*(moi?clamp(1.25-.6*G.lever,.7,1.25):1);const D=2*T.fi/T.r0,t=Math.min(T.t,D),s=T.s0+T.r0*t-T.r0*t*t/(2*D);
@@ -1335,15 +1497,35 @@ const CO={
  dist:(v,d)=>(K*v*v/2+ELN*(Math.sqrt(v*v+ELA*ELA)-ELA)*.8)/d,
  // en face, une route où finir de glisser
  dela(o){if(o.e[0]!=='Q'||coupeQ(o.e))return false;const l=lien(o.e),s=l.out;return !!(noeud(l.n).c&&s&&!l.tr&&(deux(s)||rampe(s))&&lien(s).L>2600)},
- pivote(o,dt,e){const q=o.dem,c=o.co;if(c.cap==null)c.cap=c.rte=lieu(o.e,o.u,0)[2];
+ /* Demi-tour en roulant (à l'arrêt ou doucement) : la voiture ne tourne que si elle avance, sur un cercle que ses roues permettent.
+    R : rayon, roues à fond · a : ce que les pneus tiennent (l'allure au sol qui va avec : tientR) · v : au-delà (km/h), c'est le frein à main · bas, haut : le levier. En dessous de bas, elle va moins vite (tout en bas, elle s'arrête) ; au-dessus de haut, les roues patinent et la boucle s'élargit */
+ BO:{R:80,a:420,v:42,bas:.2,haut:[.6,.5,.42]},
+ tientR:(o,R,k=1)=>{const g=Math.sqrt(CO.BO.a*R)*ADH[G.L.w]*k,m=defil(o.e,o.u);let v=0;for(let i=0;i<5;i++)v=g/(K+ELN*m/Math.sqrt(v*v+ELA*ELA));return v},
+ // le levier pendant cette manœuvre : [part de l'allure, excès de gaz] ; la note se fait là
+ dose(o,q,dt){if(o!==G)return[1,0];const B=CO.BO,l=G.lever,h=B.haut[G.L.w],m=clamp(l/B.bas,0,1),x=clamp((l-h)/(1-h),0,1);if(l>.01){q.tp=(q.tp||0)+dt;if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+(x?1-1.05*x:m)*dt}}return[m,x]},
+ // où tourner le volant : d'abord un peu de l'autre côté s'il manque de la place, puis à fond. x : place sur la route, y : cap par rapport à elle
+ volant(q,x,y){const s=q.sg;if(!q.tour){if((x+s*CO.BO.R*(1+Math.cos(y))-q.lim)*s<=0||-s*x>=q.bord)q.tour=1;else return clamp((-.5*s-y)*4,-1,1)}return s},
+ trajet(o,q){const r=[],z={...q};let x=o.x,u=o.u,y=q.y,s=q.st;for(let i=0;i<110&&y*q.sg<PI-.1;i++){s+=clamp(CO.volant(z,x,y)-s,-.25,.25);y+=s*7/CO.BO.R;x+=Math.sin(y)*7;u+=Math.cos(y)*7;r.push([u,x])}return r},
+ commence(o,so){const c=o.co||(o.co=CO.neuf()),a=lieu(o.e,o.u,0)[2],A=surA(o),M=surM(o),x=o.x,sg=A&&!so&&x<10?1:-1;if(c.cap==null){c.cap=c.rte=a;c.wr=0}
+  o.dem={bo:1,ro:1,t:0,ph:0,v0:o.v,ex:0,so,sg,lim:so?-1e9:A?sg*(M===sg<0?132:150):rampe(o.e)?-96:-106,bord:A?M===sg>0?125:150:rampe(o.e)?52:74,st:clamp(c.fa||0,-1,1),y:tourne(c.rte-a),s:tourne(c.cap-c.rte)};
+  o.inv=0;o.td=null;o.lane=A?o.lane:1;o.arx=0;o.arm=0;o.spin=0;o.gx=o.dx=0;o.der=0;o.burst=o.slam=0;o.rp=null;o.out=0;if(o===G){CAM.tour={bo:1,k:sg*PI,z:0};navigator.vibrate&&navigator.vibrate(20)}},
+ boucle(o,dt,e){const q=o.dem,c=o.co,B=CO.BO,w=G.L.w,[m,x]=CO.dose(o,q,dt),vt=CO.tientR(o,B.R,1+.3*x)*m;q.t+=dt;q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*6);c.pt=q.k;
+  o.bk=clamp((o.v-vt)/20,0,1);o.pk=0;c.gaz=m;o.v=o.v>vt?Math.max(vt,o.v-150*dt):Math.min(vt,o.v+(28+30*x)*dt);
+  const vs=vitS(o),a=lieu(o.e,o.u,0),R1=Math.max(B.R*(1+.35*q.k),vs*vs/(B.a*ADH[w]**2)*.9);q.st+=clamp(CO.volant(q,o.x,q.y)-q.st,-5*dt,5*dt);
+  const wr=q.st*vs/R1;c.rte+=wr*dt;q.s+=(q.st*.55*q.k-q.s)*Math.min(1,dt*7)*Math.min(1,vs/90);const y0=q.y;q.y+=tourne(c.rte-a[2]-q.y);c.cap=c.rte+q.s;c.s=q.s;c.wr=wr;c.dph=wr;c.lb=1;
+  o.x+=vs*Math.sin(q.y)*dt;c.av=Math.cos(q.y)/clamp(1-a[3]*o.x,.7,1.5);const rail=o.e==='M'?-155:surX(o)?155:0;if(rail&&(o.x-rail)*Math.sign(rail)>0)o.x=rail;
+  const[H,cote]=CO.hors(o),fin='NOnXIxi'.includes(o.e[0])?165:56;c.H=H;c.h=H>14?1:0;if(H>fin&&!surA(o))o.x-=cote*(H-fin);c.sale=Math.max(c.sale,.5*q.k,c.h?.2:0);
+  o.yaw=o.wob=q.y+q.s;o.vx=0;o.dr=.5*q.k;c.roue=q.st*.62;CO.traceD(o,dt,e,q,q.k);if(c.h&&peutVoir(o)&&R()<dt*(4+o.v*.3))terre(o,1);
+  if(q.y*q.sg>=PI-.1){q.l1=q.so?3:fileD(-o.x);retourne(o);const b=lieu(o.e,o.u,0)[2];c.rte=b+tourne(c.rte-b);c.cap=c.rte+q.s;c.fa=q.st*.7;c.sf=q.s;c.df=0;c.kp=c.sc=0;c.sale=Math.max(c.sale,.5*q.k);o.dem=null;o.lv0=null;o.hv=0;o.yaw=o.wob=tourne(c.cap-b);if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q)}},
+ pivote(o,dt,e){const q=o.dem,c=o.co;if(q.bo)return CO.boucle(o,dt,e);if(c.cap==null)c.cap=c.rte=lieu(o.e,o.u,0)[2];
   if(q.gd){if(CO.derive(o,q,dt,e))return;return CO.traceD(o,dt,e,q,clamp((Math.abs(c.s)-.1)/.6,0,1))}
   if(q.q&&o.e[0]!=='Q'){q.q=0;if(!deux(o.e)&&!rampe(o.e)){o.dem=null;return}[q.X,q.Y]=posD(o);o.lane=deux(o.e)||rampeX(o.e)?1:0;q.x0=o.x} // elle est déjà sortie du croisement : demi-tour ordinaire
   if(q.so&&!q.Y1){const f=fondA(o)-o.u-CO.dist(o.v,q.dc),C=celA(f);q.Y1=1;if(f>C.ue)q.Y=-coteX(C,f)}
-  q.t+=dt;const v1=Math.max(0,o.v-q.dc*dt),tau=v1/q.dc,p=clamp(1-tau/q.Tt,0,1),S=p*p*(1.75-.75*p),a=lieu(o.e,o.u,0)[2],vs=vitS(o);o.v=v1;o.bk=.95;o.pk=0;
+  q.t+=dt;const v1=Math.max(0,o.v-q.dc*dt),tau=v1/q.dc,p=clamp(1-tau/q.Tt,0,1),S=p*p*(2.7-1.7*p),a=lieu(o.e,o.u,0)[2],vs=vitS(o);o.v=v1;o.bk=.95;o.pk=0;
   const Yv=q.q?0:q.Y,x=lerp(Yv,q.x0,douce(CO.dist(v1,q.dc)/q.D)),dx=x-o.x,ds=Math.max(1e-3,vs*dt),sn=clamp(dx/ds,-.95,.95);o.x+=sn*ds;c.av=Math.sqrt(1-sn*sn);c.rte=a+Math.asin(sn);
   const y=q.y0*(1-p)-PI*(1+2*q.n)*.93*S,y1=q.yp??q.y0;q.yp=y;c.wr=(y-y1)/dt;c.cap=a+y;c.s=tourne(c.cap-c.rte);o.yaw=o.wob=y;o.vx=0;o.dr=1;
   CO.traceD(o,dt,e,q);
-  if(v1<=3){let wr=c.wr;if(q.q)pivotQ(o,q);else retourne(o);const b=lieu(o.e,o.u,0)[2];c.rte=b;c.s=tourne(c.cap-b);c.cap=b+c.s;c.wr=clamp(wr,-5,5)*.6;c.fa=0;c.sf=c.df=0;c.kp=0;c.sale=Math.max(c.sale,clamp(.08+q.ex*.0038,q.len&&q.j?.45:0,.85));c.av=1;o.dem=null;o.yaw=o.wob=c.s;o.bk=0;o.lv0=null;o.v=6;o.slip=.6;if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q)}},
+  if(v1<=3){let wr=c.wr;if(q.q)pivotQ(o,q);else retourne(o);const b=lieu(o.e,o.u,0)[2];c.rte=b;c.s=tourne(c.cap-b);c.cap=b+c.s;c.wr=clamp(wr,-5,5)*.6;c.fa=0;c.sf=c.df=0;c.kp=0;c.sale=Math.max(c.sale,clamp(.08+q.ex*.0038,q.len&&q.j?.45:0,.85));c.av=1;o.dem=null;o.yaw=o.wob=c.s;o.bk=0;o.lv0=null;o.slip=.6;if(q.so&&o.e==='M'&&o.u>celA(o.u).ue)versX(o);finDT(o,q)}},
  // g : à quel point elle glisse (1 : en plein travers)
  traceD(o,dt,e,q,g=1){const c=o.co,w=G.L.w;g=Math.max(g,c.pt||0);o.slip=.8*g;if(o===G)G.shake=Math.max(G.shake,(.14+.2*clamp(o.v/150,0,1))*g);if(!peutVoir(o)||g<.12)return;
   if(o.s-(o.mkS||0)>7||o.s<(o.mkS||0)-50){const p=lieu(o.e,o.u,o.x);e.M.push({x:p[0]-Math.sin(c.cap)*34,y:p[1]+Math.cos(c.cap)*34,a:c.cap,f:.85,n:o.s-(o.mkS||-99)>30||q.t<.02});o.mkS=o.s;if(e.M.length>160)e.M.shift()}
@@ -1352,15 +1534,15 @@ const CO={
  // à la fin, plus elle est arrivée vite, plus les pneus ont souffert (c.sale)
  derive(o,q,dt,e){const c=o.co,m=lien(o.e),moi=o===G,P=CO.P;let f=.85;
   // chaque cran de levier compte : au-dessus de la bonne position elle patine de plus en plus, en dessous elle traîne de plus en plus
-  if(moi){const h=ideal(o),e=G.lever-h,x=clamp((e-.05)/Math.max(.2,.95-h),0,1),m=clamp((-e-.05)/Math.max(.1,h-.05),0,1);q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*5);q.tp=(q.tp||0)+dt;if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+clamp((e>0?1-1.05*x:1-1.25*m),0,1)*dt}G.shake=Math.max(G.shake,.3*q.k);f=(1-P.gf*q.k)*(1-.7*m)}c.pt+=((q.k||0)-c.pt)*Math.min(1,dt*6);
+  let ro=1;if(q.ro){const[m,x]=CO.dose(o,q,dt);q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*6);ro=m;f=1}else if(moi){const h=ideal(o),e=G.lever-h,x=clamp((e-.05)/Math.max(.2,.95-h),0,1),m=clamp((-e-.05)/Math.max(.1,h-.05),0,1);q.k=(q.k||0)+(x-(q.k||0))*Math.min(1,dt*5);q.tp=(q.tp||0)+dt;if(q.tp>REACR){q.dn=(q.dn||0)+dt;q.ds=(q.ds||0)+clamp((e>0?1-1.05*x:1-1.25*m),0,1)*dt}G.shake=Math.max(G.shake,.3*q.k);f=(1-P.gf*q.k)*(1-.7*m)}c.pt+=((q.k||0)-c.pt)*Math.min(1,dt*6);
   /* L'allure et l'angle vont ensemble : elle ralentit en travers dans le virage, se redresse à mesure qu'elle ralentit, et repart droite dès que la route file droit. Seules des roues qui patinent la gardent de travers. */
   if(q.va==null){let La=0;for(const z of m.p)if(z.k&&z.u<m.gf)La+=z.l;const L=Math.max(1,m.gf-m.gd),Ld=Math.max(0,L-La),e=(La/.8+Ld/1.25)/L;q.va=q.vb*.8*e;q.vl=q.vb*1.25*e;q.zc=1} // même durée qu'à allure constante
   const[mo]=morceau(o.e,o.u),arc=!!mo.k||o.u<m.gd;q.zc+=((arc?1:.15)-q.zc)*Math.min(1,dt*7);
-  let vt=(mo.k?q.va:q.vl)*f;const dr=o.u<m.gd;if(moi){const w=visee(o.c,G.lever);vt=Math.min(Math.max(vt,30*(1-Math.min(1,3*q.k))),w)} // le levier bas demande moins : elle roule à cette allure-là, et s'arrête s'il est tout en bas
-  const zv=clamp((o.v-40)/40,0,1)*q.zc;o.v=o.v>vt?Math.max(vt,o.v-(dr?Math.max(q.dcg,moi&&G.lever<BAS?200:0):130)*dt):Math.min(vt,o.v+60*dt);const du=vitS(o)*dt;o.u+=du;o.s+=du;q.t+=dt;
+  let vt=(mo.k?q.va:q.vl)*f;const dr=o.u<m.gd;if(q.ro)vt=ro*(mo.k?CO.tientR(o,1/Math.abs(mo.k),1+.3*q.k):Math.min(46,visee(o.c,moi?G.lever:.5)));else if(moi){const w=visee(o.c,G.lever);vt=Math.min(Math.max(vt,30*(1-Math.min(1,3*q.k))),w)} // le levier bas demande moins : elle roule à cette allure-là, et s'arrête s'il est tout en bas
+  const zv=clamp((o.v-40)/40,0,1)*q.zc;o.v=o.v>vt?Math.max(vt,o.v-(dr?Math.max(q.dcg,moi&&G.lever<BAS?200:0):130)*dt):Math.min(vt,o.v+(q.ro?32:Math.min(60,accel(o.v,o.c)))*dt);const du=vitS(o)*dt;o.u+=du;o.s+=du;q.t+=dt;
   const a=lieu(o.e,o.u,0),z=clamp((m.gf-o.u)/280,0,1),st=q.sg*((.5+.75*Math.min(1,q.ex/130))*douce(q.t/.4)*(.2+.8*douce(z))*lerp(zv,Math.max(zv,.75),c.pt)+.3*c.pt*z);c.bn+=-c.bn*dt/.22+(R()+R()+R()-1.5)*1.6*Math.sqrt(dt/.22);
-  if(q.t<=dt*1.5){c.ss=tourne(c.cap-a[2]);c.sv=c.wr}c.sv+=((st-c.ss)*70-11*c.sv+c.bn*(4+26*c.pt))*dt;c.ss+=c.sv*dt;c.rte=a[2];c.cap=a[2]+c.ss;c.s=c.ss;c.wr=c.sv+vitS(o)*a[3];o.x=0;o.vx=0;o.yaw=o.wob=c.ss;o.dr=Math.min(1,Math.abs(c.ss)*1.15);o.bk=0;
-  if(o.u>=m.gf){o.u-=du;o.s-=du;/* avance() fait ce pas */c.wr=c.sv+.35*vitS(o)*a[3];o.dem=null;o.lv0=null;o.hv=0;c.fa=0;c.sf=c.ss;c.df=c.sv;c.kp=0;c.sale=Math.max(c.sale,clamp(.08+q.ex*.0022,.15,.6));finDT(o,q);return 1}},
+  if(q.t<=dt*1.5){c.ss=tourne(c.cap-a[2]);c.sv=c.wr}{const n=dt*Math.min(1,o.v/24);c.sv+=((st-c.ss)*70-11*c.sv+c.bn*(4+26*c.pt))*n;c.ss+=c.sv*n}c.rte=a[2];c.cap=a[2]+c.ss;c.s=c.ss;c.wr=c.sv+vitS(o)*a[3];o.x=0;o.vx=0;o.yaw=o.wob=c.ss;o.dr=Math.min(1,Math.abs(c.ss)*1.15);o.bk=0;c.roue=clamp(a[3]*48-c.ss,-.7,.7);
+  if(o.u>=m.gf){o.u-=du;o.s-=du;/* avance() fait ce pas */c.wr=c.sv+.35*vitS(o)*a[3];o.dem=null;o.lv0=null;o.hv=0;c.fa=0;c.sf=c.ss;c.df=c.sv;c.kp=0;c.sale=Math.max(c.sale,q.ro?.5*q.k:clamp(.08+q.ex*.0022,.15,.6));finDT(o,q);return 1}},
  // rejoue la conduite en avance, sans rien toucher : la voiture va-t-elle quitter la route ?
  double:(o,x)=>({fan:1,e:o.e,u:o.u,ent:o.ent,lane:o.lane,x:o.x,sel:o.sel,H:o.H.slice(-3),c:o.c,v:o.v,s:0,d:1e9,vi:o.vi,vp:o.vp,hv:o.hv||0,tj:o.tj,co:{...(o.co||CO.neuf())},...x}),
  fan(o,but,dt){const g=o.v-but,q={goal:but,V:0,gaz:g<0?.8:0,xt:lx(o)+voieQ(o)+CO.serre(o,vitS(o)),run:0,dec:FREINV[G.L.w]*.8},z=CO.mene(o,dt,q);o.hv=z.vrai?0:o.hv+vitS(o)*dt;return z},
@@ -1387,14 +1569,14 @@ function horsRoute(o){use(o);o.ac=1;o.out=.001;o.vi=violence(o);o.burst=o.slam=0
 function toupie(o,d){const c=o.co,F=o.vi=violence(o),r0=clamp(Math.abs(c.wr-c.dph),4.5,9),n=r0>7.5&&F>.7?2:1,s=c.s*d;o.spin=.001;o.spN=n;c.tq={d,s0:s,fi:TOUR*n-s,r0,t:0};o.haz=3;o.rp=null;if(peutVoir(o)){pop('Tête-à-queue !',o);snd.squeal(o===G?.85:.4)}if(o===G){G.shake=.5+.4*F;navigator.vibrate&&navigator.vibrate([40,20,90,20,60])}}
 function reprise(o,ex){if(o.fan||G.mode!=='run'||ex<4)return;if(o.rp){o.rp.z=0;return}o.rp={t:0,a:0,s:0,n:0,k:0,z:0,id:1}}
 /* Un choc : la voiture perd de l'allure, et part en travers du côté où elle n'a pas tapé. Au conducteur, et au levier, de la rattraper. */
-function choc(o,c,F,s){const k=o.co,z=c&&(vue(o.e,c)||c),d=z&&Math.abs(o.x-z.x)>3?Math.sign(o.x-z.x):R()<.5?-1:1;use(o);o.ac=1;o.mou=.2+.4*F;o.inv=o.mou+1;o.haz=6;o.burst=0;o.slam=0;o.v=Math.max(24,Math.min(o.v,c&&!enFace(o,c)?c.v:o.v*.5)*lerp(.94,.75,F));if(c&&surX(o)){o.mou+=.35+.55*F;o.inv=o.mou+1;o.v=Math.max(24,o.v*.7)}
+function choc(o,c,F,s){const k=o.co,z=c&&(vue(o.e,c)||c),d=z&&Math.abs(o.x-z.x)>3?Math.sign(o.x-z.x):R()<.5?-1:1;use(o);o.ac=1;o.mou=.2+.4*F;o.inv=o.mou+1;o.haz=6;o.burst=0;o.slam=0;o.v=Math.max(Math.min(o.v,o.dem&&o.dem.ro?8:24),Math.min(o.v,c&&!enFace(o,c)?c.v:o.v*.5)*lerp(.94,.75,F));if(c&&surX(o)){o.mou+=.35+.55*F;o.inv=o.mou+1;o.v=Math.max(24,o.v*.7)}
   if(k){k.wr+=d*rnd(.8,1.2)*(1.6+4.2*F);k.rte+=d*(.03+.09*F);k.sale=Math.max(k.sale,.25*F)}if(o.dem)o.inv=.04;
   if(o===G){G.shake=.4+.8*F;navigator.vibrate&&navigator.vibrate(30+170*F|0);if(G.role==='cop')snd.radio('cho',.6);pop(s||'Choc !',G)}}
 // demi-tour. so : elle prend la sortie à contre-sens · pl : place pour glisser
-function demi(o,so,pl){const w=G.L.w,[X,Y]=surA(o)?(X=>[X,X-92])(so?-92:o.lane<2?0:92):posD(o),ex=exD(o),v0=Math.max(o.v,34),n=ex>TAQ&&!so?1:0,Tt=[.78,.95,1.2][w]*(1+.55*clamp(ex/TAQ,0,1)+(so?0:clamp((ex-TAQ)/100,0,1))),P=Math.max(60,(pl??placeD(o))-40),dm=[150,122,96][w];
+function demi(o,so,pl,croix){if(!croix&&o.v<=CO.BO.v)return CO.commence(o,so);const w=G.L.w,[X,Y]=surA(o)?(X=>[X,X-92])(so?-92:o.lane<2?0:92):posD(o),ex=exD(o),v0=Math.max(o.v,34),n=ex>TAQ&&!so?1:0,Tt=[.78,.95,1.2][w]*(1+.24*clamp(1-ex/50,0,1)+.55*clamp(ex/TAQ,0,1)+(so?0:clamp((ex-TAQ)/100,0,1))),P=Math.max(60,(pl??placeD(o))-40),dm=[150,122,96][w];
   let dc=Math.min(dm,v0/Tt);if(CO.dist(v0,dc)>P&&!(CO.dist(v0,dm)>P&&CO.dela(o)))dc=clamp(CO.dist(v0,1)/P,40,1e3);const c=o.co,a=lieu(o.e,o.u,0)[2];
-  o.dem={t:0,ph:0,v0:o.v,X,Y,l1:surA(o)?2-X/92:1,ex,dc,Tt:Math.min(Tt,v0/dc),n,so,x0:o.x,y0:c&&c.cap!=null?tourne(c.cap-a):0,D:clamp(CO.dist(v0,dc)*.55,120,460)};if(o.v<34)o.v=34;
-  o.inv=0;o.td=null;o.lane=surA(o)?X/92+1:1;o.arx=0;o.arm=0;o.spin=0;o.gx=o.dx=0;o.der=0;o.burst=0;o.slam=0;o.rp=null;if(peutVoir(o))snd.squeal(o===G?.75:.4);if(o===G){CAM.tour={t:0,T:v0/dc+.45,d:-PI,k:-PI};navigator.vibrate&&navigator.vibrate([25,30,90])}}
+  o.dem={t:0,ph:0,v0:o.v,X,Y,l1:surA(o)?2-X/92:1,ex,dc,Tt:Math.min(Tt,v0/dc),n,so,x0:o.x,y0:c&&c.cap!=null?tourne(c.cap-a):0,D:clamp(CO.dist(v0,dc)*.55,120,460)};
+  o.inv=0;o.td=null;o.lane=surA(o)?X/92+1:1;o.arx=0;o.arm=0;o.spin=0;o.gx=o.dx=0;o.der=0;o.burst=0;o.slam=0;o.rp=null;if(o.v<=CO.BO.v)return;if(peutVoir(o))snd.squeal(o===G?.75:.4);if(o===G){CAM.tour={t:0,T:v0/dc+.45,d:-PI,k:-PI};navigator.vibrate&&navigator.vibrate([25,30,90])}}
 // la même conduite, rejouée en avance : la voiture tiendra-t-elle dans le croisement e ? (true : non, elle ira tout droit)
 function deborde(A,e,lim){const o=CO.double(A,{e,u:0,ent:0,lane:0,x:0,sel:null,H:[],vi:0}),fin=lien(e).L,but=A===G?visee(G.c,G.lever):A.bk>.12?lim*.9:A.v;o.co.cap=o.co.rte=lieu(e,0,0)[2];o.co.wr=0;for(let i=0;i<220&&o.u<fin;i++){const z=CO.fan(o,but,1/60);if(z.H>16||Math.abs(z.s)>1.2)return true;o.u+=vitS(o)*o.co.av/60}return false}
 // la même voiture, qui continue seule avec le levier où il est, jusqu'après le virage b : à quelle distance quitte-t-elle la route ? (-1 : elle passe)
@@ -1411,25 +1593,26 @@ function step(dt){G.clk+=dt;if(G.mp&&paused)return;const L=G.L,run=G.mode==='run
   carPhys(G,goal,tx,dt,{ctl:G.lever,over:over&&!file,run,menu,self:1,M:G.marks});avance(G,dt);if(run){retenu();noteVirage(dt)}
   G.inv=Math.max(0,G.inv-dt);G.haz=Math.max(0,(G.haz||0)-dt);G.shake=Math.max(0,G.shake-dt*2.4);G.top=Math.max(G.top,run?G.v:0);reserve(dt);
   G.cs+=((surX(G)||G.mp&&G.th&&surX(G.th)?.35:1)-G.cs)*Math.min(1,dt*2);if(run&&G.arx){if(!surX(G))G.arx=0;else if(zoneX(G)&&libreX(G)&&G.lane===0){;demi(G,1)}}
-  if(G.mp==='cli'){renforts(dt);return cliStep(dt,run)}
+  if(G.mp==='cli'){renforts(dt);if(run)vagues(dt);return cliStep(dt,run)}
   const d=diff(),sv=solo(),t=G.th;if(t){t.r=ecart(G,t);const a=lieu(G.e,G.u,G.x),b=lieu(t.e,t.u,t.x);t.d=Math.hypot(a[0]-b[0],a[1]-b[1])}
     // enfermé trop longtemps derrière un bouchon : il se défait
   if(sv&&run&&surM(G)&&!G.mou&&!G.out){G.lent=G.v<.56*L.E?(G.lent||0)+dt:Math.max(0,(G.lent||0)-dt*2);if(G.lent>4){G.lent=1.5;let i=0;for(const c of G.cars)if(surM(c)&&!c.hit&&c.u-G.u>-140&&c.u-G.u<620){c.jam=0;c.vd=Math.min(c.vd+([34,14,24][c.lane]||14)*L.ts+i%2*5,190);c.brk=0;c.next=rnd(.2,1.5);i++}}}
   const sp=lerp(L.sp[0],L.sp[1],G.best||0);if(!over)flotM(dt,sp*(G.mp?AIR:1));
   if(run&&(G.jamT-=dt)<0)G.jamT=jam(d)?lerp(30,19,clamp(d,0,1))*rnd(.8,1.3)*(sv?1.3:1):.4;
   if((G.mp||sv)&&run&&(G.isT=(G.isT||0)-dt)<0){G.isT=.1;passage()}
-  renforts(dt);
+  renforts(dt);if(run)vagues(dt);
   trafic(dt,d,run);
   foule(dt,run);if(run){const c=heurte(G,ME());if(c){const F=force(G,c),[x,y]=milieu(G,c);if(G.mp)ev('c',x,y,F);boom(x,y,F,G.v);snd.crash(F);tape(c,G,F);choc(G,c,F)}percute(G,ME())}
-  oppStep(dt);if(t)sv?police(dt,d,run):thief(dt,d,run);
+  oppStep(dt);if(t)sv?police(dt,d,run):thief(dt,d,run);for(const o of G.ren)patrouille(o,dt,d,G.mode==='run');if(run&&G.ren.length){separe(dt);accroche()}
   if(run&&G.mode==='run'&&t){veille();relais(dt)}
   fumees(dt)}
 function fumees(dt){for(const p of G.fx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}G.fx=G.fx.filter(p=>p.t<p.life)}
 const gapM=()=>Math.max(0,((G.th.d||0)-97)/UM);
 /* La carte de la police : un rond de RAY mètres autour d'elle. Elle y voit le voleur en continu sur la même route ou de près, sinon toutes les 3 secondes.
-   La poursuite n'a que deux fins : le voleur est percuté, ou il a tenu le temps demandé (G.but ; 0 : première manche à deux, on compte seulement). */
+   En solo, la poursuite n'a qu'une fin : le voleur est percuté. À deux, la seconde manche s'arrête aussi quand le voleur a battu le temps du premier (G.but ; 0 : on compte seulement). */
 function veille(){const rob=G.role==='rob';G.near0=Math.min(G.near0,gapM());
   if(!rob){const t=G.th,nu=t.r!=null||t.d<1500;if(nu||!G.pos||G.t-G.pos.t>3){const p=lieu(t.e,t.u);G.pos={x:p[0],y:p[1],t:G.t,nu}}}
+  if(!G.mp){const g=gradeDe(G.t);if(rob&&g&&g!==G.gv){G.gv=g;say(`${ORD[g]} grade : ${GRADES.rob[g]} !`);navigator.vibrate&&navigator.vibrate([40,60,40])}else if(!rob&&!g&&!G.gv){G.gv=1;say('Trop tard pour le 3e grade !')}}
   if(G.but&&G.t>=G.but){G.t=G.but;rob?seme():lose()}}
 /* ───────── Pilotes ───────── */
 /* Caractère des pilotes du jeu, tiré au hasard à chaque poursuite, pour le voleur comme pour la police. De 0 à 1 :
@@ -1448,14 +1631,14 @@ const audace=(t,k)=>{const p=pil(t);const a=t.aud??.9;return(a>1.18?a:Math.min(1
 // comment il aborde le prochain virage ou croisement : d'habitude à son allure (a), parfois mal jugé. Bien trop vite : le décor. Un peu trop : une grosse glisse, rattrapée ou non. Trop prudent : il freine pour rien
 function juge(t,a){const p=pil(t),pr=t.pr||0;t.raf=0;if(R()>=Math.min(.42,ERREUR[P.dif]*(.8+1.3*pr+3.6*(t.pa||0))*(1.4-.8*p.ha)*(.7+.6*p.ag)))return a;const k=R();if(k<.22)return rnd(1.5,1.9);if(k>.8)return a*.7;t.raf=R()<.3+.5*(t.pa||0)?1:0;return rnd(1.2,1.34)} // raf : il contre-braque mal, et part en tête-à-queue
 const zigzag=t=>t.pa>.2?Math.sin(G.clk*3.3+t.v*.01)*20*(t.pa-.2):0;
-const libreDevant=(A,l,S)=>{let f=900;for(const c of G.cars)if(!c.hit&&surM(c)&&occ(c,l)){const q=c.u-A.u-(c.k.l+S.l)/2;if(q>-c.k.l-S.l-(l===A.lane?22:14)&&q<f)f=q}return f};
+const libreDevant=(A,l,S)=>{let f=900;for(const L of[G.cars,flotte(A)])for(const c of L)if(!c.hit&&surM(c)&&occ(c,l)){const q=c.u-A.u-(c.k.l+S.l)/2;if(q>-c.k.l-S.l-(l===A.lane?22:14)&&q<f)f=q}return f};
 // garde ses distances avec la voiture de devant, dans sa file
-function suit(A,want,S){let fv=300,fr=900;for(const c of autos(A.e))if(!c.hit&&c.d>0&&(surM(c)?occ(c,A.lane):Math.abs(c.x-voies(A.e)[A.lane])<48)&&c.u>A.u){const q=c.u-A.u-(c.k.l+S.l)/2;if(q<fr){fr=q;fv=c.v}}
+function suit(A,want,S){let fv=300,fr=900;for(const c of autos(A.e,A))if(!c.hit&&c.d>0&&(surM(c)?occ(c,A.lane):Math.abs(c.x-voies(A.e)[A.lane])<48)&&c.u>A.u){const q=c.u-A.u-(c.k.l+S.l)/2;if(q<fr){fr=q;fv=c.v}}
   const cl=Math.max(0,A.v-fv),ds=Math.max(0,vsol(A.v)-vsol(fv)),bf=[1,1.55,2.1][G.L.w]/A.c.brk;return fr<58+ds*.16+cl*ds/440*bf*(1-.45*(A.pa||0))?Math.min(want,fv+(fr>50?16:-8)):want}
 // se rapproche de la file l sur l'autoroute
 function vers(A,l,F){if(A.dodge>0||A.lane===l)return;const n=A.lane+Math.sign(l-A.lane);if(n===3?voie3(A.u):F[n]>70){A.lane=n;A.dodge=.32}}
 // route à deux voies : double quand la voie d'en face est libre assez longtemps, sinon attend derrière
-function doubler(A,want,S,aud=1){const l=lien(A.e),fin=l.L-AP-A.u;let f1=2000,v1=0,cot=0,q0=7000;for(const c of autos(A.e)){if(c.hit)continue;const q=c.u-A.u;if(c.d<0){if(q>-150&&q<q0)q0=q;continue}if(c.x>92)continue;const g=q-(c.k.l+S.l)/2;if(q>0&&g<f1){f1=g;v1=c.v}if(q>-190&&q<230)cot=1}
+function doubler(A,want,S,aud=1){const l=lien(A.e),fin=l.L-AP-A.u;let f1=2000,v1=0,cot=0,q0=7000;for(const c of autos(A.e,A)){if(c.hit)continue;const q=c.u-A.u;if(c.d<0){if(q>-150&&q<q0)q0=q;continue}if(c.x>92)continue;const g=q-(c.k.l+S.l)/2;if(q>0&&g<f1){f1=g;v1=c.v}if(q>-190&&q<230)cot=1}
   const V=Math.max(A.v,Math.min(want,A.v+25)),T=(Math.max(0,f1)+330)/Math.max(100,vsol(V)-vsol(v1))+.3,vf=vsol(98,.35),bes=((vsol(V)+vf)*T+260)/aud;
   if(A.lane===1){if(f1<520&&want>v1+14){if(q0>bes&&fin>vsol(V)*T+250&&!vir(A,vsol(V)*T))A.lane=0;else want=suit(A,want,S)}}
   else if(!cot||fin<260)A.lane=1;else if(q0<(vsol(A.v)+vf)*1.15+160){want=Math.min(want,v1-25)}
@@ -1463,7 +1646,7 @@ function doubler(A,want,S,aud=1){const l=lien(A.e),fin=l.L-AP-A.u;let f1=2000,v1
 const vir=(A,d)=>virages(A,Math.min(2000,d)).some(q=>q.d>0&&q.lim<A.v*.95);
 /* Voleur conduit par le jeu. Il choisit ses sorties, feinte, évite les routes où la police l'attend. */
 // Demi-tours du jeu. Le voleur en fait un si la police lui arrive en face, ou par surprise quand il a de l'avance. La police en fait un quand elle comprend que tu es parti derrière elle.
-const degage=(t,d)=>!autos(t.e).some(c=>!c.hit&&!c.gar&&!c.bord&&Math.abs(c.u-t.u)<d);
+const degage=(t,d)=>!autos(t.e,t).some(c=>!c.hit&&!c.gar&&!c.bord&&Math.abs(c.u-t.u)<d);
 // À contre-sens sur l'autoroute, un pilote du jeu cherche la file la plus libre, se rapproche du côté de la sortie, et la prend. Sous pression ou maladroit, il réagit tard.
 function remonte(t,want,dt){const c=cel(+t.e.slice(1)),f=fond(t.e)-t.u,V=VX.m,p=pil(t),L=[4,4,4],vol=t===fuyard();want=Math.min(want,[128,112,98][G.L.w]*(.94+.12*p.ag));if(t.dem)return want;
   for(const o of vol?[...autos(t.e),vue(t.e,G)]:autos(t.e)){if(!o)continue;const q=o.u-t.u;for(let l=0;l<3;l++)if(q>-110&&Math.abs(o.x-V[l])<64)L[l]=Math.min(L[l],Math.max(0,q-60)/(vsol(t.v)+((o.d||1)<0?vsol(o.v||0,.35):0)))}
@@ -1477,16 +1660,16 @@ function demiVoleur(t,dt,D){if(surM(t)){const c=celA(t.u),x=t.u-c.ue;if(t.mk!==c
   if(z&&(z.d||1)<0){if(q<1600||q>3800)return;if(t.crs!==G.H.length+G.e){t.crs=G.H.length+G.e;t.ose=R()<.3+.6*pil(t).ag}go=t.ose}else if(z)go=q<-1700&&q>-3500&&R()<dt*.055*(.6+D)*(.3+1.4*pil(t).ag);
   if(go&&degage(t,430)){demi(t);t.dmT=rnd(13,26);if(t.d<G.ahead)pop('Demi-tour !',t)}}
 const RUE={E:[1,2],O:[2,1],C:[2,3],D:[3,2],A:[3,4],B:[4,3]}; // rues d'ouest en est : colonne de départ, colonne d'arrivée
-function demiPolice(t,dt,want){t.dmT=(t.dmT||0)-dt;const S=t.sait;if(t.e[0]==='Q'){if(t.td)t.fil=lien(t.e).out}else if(t.e!==t.fil)t.fil=null;
+function demiPolice(t,dt,want){t.dmT=(t.dmT||0)-dt;const S=t.sait,V=fuyard();if(t.e[0]==='Q'){if(t.td)t.fil=lien(t.e).out}else if(t.e!==t.fil)t.fil=null;
   if(surA(t)&&S){const k=surM(t)?celA(t.u).k:+t.e.slice(1),x='X'+k,z=vue(t.e,{e:S.e,u:S.u,x:0,d:1}),q=z?z.u-t.u:0,sorti=S.e===x||S.e==='i'+k||colonne(S.e)>0&&Math.max(S.H.lastIndexOf(x),S.H.lastIndexOf('i'+k))>S.H.lastIndexOf('M');let go; // il est sorti là où elle a continué tout droit, ou il est reparti derrière elle
     const mx=S.e[0]==='m';if(surM(t)){go=t.u>celA(t.u).ue&&sorti||mx&&q<-60;if(mx&&q>0&&q<3700)want=Math.min(want,q<1300?95:125)}else go=S.e==='M'&&(q>200||q<-200&&S.u>cel(k).ue);
     t.dmR=go?(t.dmR||0)+dt:0;if(go&&surM(t))want=Math.min(want,110);if(t.dmR>[1.5,.7,.7][P.dif]*(1.4-.7*pil(t).ha)&&t.dmT<0&&peutDemi(t)&&degage(t,120)){demi(t);t.dmT=5;if(t.d<2600)say('La police fait demi-tour !')}return want}
 const RA=rampe(t.e);if(!deux(t.e)&&!RA||!S)return want;const z=vue(t.e,{e:S.e,u:S.u,x:0,d:1}),q=z?z.u-t.u:0;let go=false;
-  if(z&&z.d<0){go=q<-60;if(q>0&&q<3700){want=Math.min(want,q<1300?95:135);if(t.crs!==G.H.length+G.e){t.crs=G.H.length+G.e;t.ose=R()<.3+(P.dif?.24:0)+.5*(pil(t).ag-.5)}if(t.ose&&!RA&&q<1600&&degage(t,1200))t.lane=G.lane?0:1}} // elle lève le pied, et tente parfois de barrer la route
+  if(z&&z.d<0){go=q<-60;if(q>0&&q<3700){want=Math.min(want,q<1300?95:135);if(t.mo!=null);else{if(t.crs!==V.H.length+V.e){t.crs=V.H.length+V.e;t.ose=R()<.3+(P.dif?.24:0)+.5*(pil(t).ag-.5)}if(t.ose&&!RA&&q<1600&&degage(t,1200))t.lane=V.lane?0:1}}} // elle lève le pied, et tente parfois de barrer la route
   else if(!z&&RA)go=S.H.lastIndexOf(jum(t.e))>S.H.lastIndexOf(t.e);else if(!z&&S.e[0]!=='Q'){const n=sens(t.e),c=colonne(S.e),p=RUE[t.e[0]];go=n?(S.n+lieu(t.e,t.u)[1])*n<(c===colonne(t.e)?-2600:-4200):p&&Math.abs(c-p[1])>Math.abs(c-p[0])} // elle s'est trompée de route ou de sens
   if(!z&&t.fil===t.e&&t.u<2600&&S.e[0]!=='Q'&&!S.H.includes(t.e))go=true; // elle a filé tout droit au lieu de tourner : elle revient au croisement
   t.dmR=go?(t.dmR||0)+dt:0; // le temps de comprendre
-  if(t.dmR>[1.5,.7,.7][P.dif]*(1.4-.7*pil(t).ha)&&t.dmT<0&&peutDemi(t)&&degage(t,260)){demi(t);t.dmT=8;if(t.d<2600)say('La police fait demi-tour !')}return want}
+  if(t.dmR>[1.5,.7,.7][P.dif]*(1.4-.7*pil(t).ha)&&t.dmT<0&&peutDemi(t)&&degage(t,260)){demi(t);t.dmT=8;if(t.d<2600&&t===G.th)say('La police fait demi-tour !')}return want}
 // ERREUR : chance que le conducteur du jeu juge mal un virage et parte dans le décor
 const ERREUR=[.09,.055,.055],audPolice=t=>{t.aud=juge(t,(REG[P.dif].pa-.03*G.L.w)*rnd(.96,1.03))};
 function choixVoleur(t){const q=t.e[0]==='Q',b=bout(t.e);const p=pil(t),pr=t.pr||0;if(t.aud==null||!q){const D=clamp(G.best||0,0,1);t.aud=juge(t,((t.d||0)<2600?rnd(.93,1.05+.05*D):rnd(.88,.99))+REG[P.dif].fa)}
@@ -1563,7 +1746,7 @@ function erreur(t,g){if(g==='r')return g;{const a=anneau(t),v=a&&anneau(G);if(!a
 /* REG : équilibre des deux camps, par difficulté. Réglé avec un pilote qui imite un humain (temps de réaction, levier imprécis, virages mal jugés : voir humain() dans tests/v25/robot.js) :
    un même bon joueur gagne environ quatre poursuites sur cinq en Facile, trois sur cinq en Moyen et une sur trois en Difficile.
    Voleur du jeu : fv allure · fr part de ton allure qu'il tient sur les routes à deux voies · ft fatigue en ligne droite · fa audace en virage · fb ce qu'il en perd quand le duel dure
-   Police du jeu : pv allure · pl, pm fatigue (vitesse, maximum) · pa audace en virage · pb ce qu'elle en perd avec le temps · pe chance de se tromper de sortie */
+   Police du jeu : pv allure · pl, pm, pb ne servent plus (la police ne se lasse plus) · pa audace en virage · pe chance de se tromper de sortie */
 const REG=[{fv:.856,fr:.55,ft:.45,fa:-.45,fb:.1,pv:1.044,pl:.32,pm:.15,pa:.92,pb:.12,pe:.16},{fv:.842,fr:.73,ft:.33,fa:-.23,fb:.065,pv:1.001,pl:.35,pm:.14,pa:.91,pb:.06,pe:.14},{fv:.912,fr:.89,ft:.33,fa:-.05,fb:.065,pv:1.041,pl:.35,pm:.14,pa:1.01,pb:.06,pe:.042}];
 const SERRE=1.3; // bretelle, police tout près : l'allure que le voleur ose, comparée à celle qui tient
 const AGR=[{v:0.985,as:0.2,re:30,vue:1.0,las:0.75},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57}];
@@ -1572,10 +1755,10 @@ const AGR=[{v:0.985,as:0.2,re:30,vue:1.0,las:0.75},{v:1.0,as:0.22,re:25,vue:0.8,
 function barre(t,dt){const z=rampe(t.e)&&!t.dem?vue(t.e,G):null,q=z&&z.d<0?z.u-t.u:1e9;t.bx=(t.bx||0)+((q>-150&&q<1500?t.ose?clamp(z.x-lx(t),-50,50):rampeX(t.e)?0:26:0)-(t.bx||0))*Math.min(1,dt*(1.6+2.6*pil(t).ha));return t.bx}
 function police(dt,d,run){const t=G.th,L=G.L,E=L.E,m=(COP.l+ROB.l)/2,D=clamp(d,0,1.2),r=t.r,ici=r!=null,g=ici?-r-m:t.d;t.inv=Math.max(0,t.inv-dt);t.haz=Math.max(0,t.haz-dt);
   if(!run){t.dem=null;t.sir=G.mode==='lost'?1:0;t.v=Math.max(G.why==='ram'?0:60,t.v-75*dt);t.v=Math.min(t.v,vitVirage(t));avance(t,dt);return}
-  t.burst-=dt;t.rest-=dt;t.no+=dt; // no : plus la poursuite dure, plus la police se lasse
-  const N=AGR[P.dif],Q=REG[P.dif],p=pil(t);pression(t,dt,0);const nv=(N.v-.0085*PENTE*G.lv)*Q.pv*(1+.03*(p.ag-.5)-(t.pru>0?.03*(1-p.ag):0)),las=Math.min(Q.pm*E,Math.max(0,t.no-12)*N.las*Q.pl),al=clamp((L.al*1.3-Math.abs(ici?r:t.d))/1100,0,1);let want=lerp(L.th*nv+.04*E*Math.sin(G.t*.8),L.run*nv+.05*E*D-las,al);
+  t.burst-=dt;t.rest-=dt;t.no+=dt;const ka=alerte(),deb=clamp(.8-ka*.4,0,1); // deb : à une étoile elle est seule et reste prudente ; ensuite elle presse de plus en plus, sans jamais se lasser
+  const N=AGR[P.dif],Q=REG[P.dif],p=pil(t);pression(t,dt,0);const nv=(N.v-.0085*PENTE*G.lv)*Q.pv*(1+.013*ka-.03*deb+.03*(p.ag-.5)-(t.pru>0?.03*(1-p.ag):0)),las=0,al=clamp((L.al*1.3-Math.abs(ici?r:t.d))/1100,0,1);let want=lerp(L.th*nv+.04*E*Math.sin(G.t*.8),L.run*nv+.05*E*D-las,al);
   if((t.aimT-=dt)<0){t.aimT=(ici||t.d<1800?N.vue-.18*Math.min(1,D):2.6)*(1.35-.7*p.ha);t.aim=G.lane;t.sait=repere(G)}
-  if(ici){if(t.burst<=0&&t.rest<=0&&g<lerp(700,1000,D)*(.75+.5*p.ag)&&g>-30){t.burst=rnd(1.3,2)+.4*D;t.rest=t.burst+(rnd(2.2,3.4)-.7*D)*lerp(1.6,.6,p.ag);pop('Elle attaque !',t.d<G.behind?t:G);snd.radio('ass',.7);snd.roar()}
+  if(ici){if(t.burst<=0&&t.rest<=0&&g<lerp(700,1000,D)*(.75+.5*p.ag)&&g>-30){t.burst=rnd(1.3,2)+.4*D-.5*deb;t.rest=t.burst+(rnd(2.2,3.4)-.7*D)*lerp(1.6,.6,p.ag)*(1+1.6*deb-.05*ka);pop('Elle attaque !',t.d<G.behind?t:G);snd.radio('ass',.7);snd.roar()}
     if(t.burst>0)want=Math.max(want,Math.min(G.v+(N.as+.05*(p.ag-.5))*E,L.top*nv+.05*E*D-las));else if(g<560&&g>0)want=Math.min(want,G.v-N.re*(1.3-.6*p.ag));if(r>0)want=Math.min(want,Math.max(40,G.v-30))}
   else{want=Math.max(want,(t.d>4500?L.top:L.run)*nv-las);if(t.sait&&(-lieu(t.e,t.u)[1]-t.sait.n)*(sens(t.e)||1)>1500)want*=.6} // une autre route : elle se dépêche, ou elle l'attend si elle est devant
   t.sir=t.d<1500||t.burst>0||G.t%9<4?1:0;const S=t.sait;
@@ -1586,12 +1769,12 @@ function police(dt,d,run){const t=G.th,L=G.L,E=L.E,m=(COP.l+ROB.l)/2,D=clamp(d,0
   else if(surX(t))want=remonte(t,want,dt);
   else{if(deux(t.e)){const vise=ici&&G.e===t.e&&g<420&&g>-m;if(vise&&t.aim===0&&t.lane===1){if(!autos(t.e).some(c=>c.d<0&&c.u>t.u-100&&c.u<t.u+1500))t.lane=0}else if(!vise||t.aim!==0)want=doubler(t,want,COP,.95)}
     if(S&&zoneChoix(t)){const q=suis(t,S);if(q&&q!==3)braque(t,erreur(t,q))}}
-  if(!t.dem)want=demiPolice(t,dt,want);want=evite(t,want,.08+.2*t.pa);t.aud??=Q.pa;t.ae=audace(t,1-Q.pb*clamp((t.no-40)/90,0,1));want=leve(t,want,vitVirage(t,t.ae));
+  if(!t.dem)want=demiPolice(t,dt,want);want=evite(t,want,.08+.2*t.pa);t.aud??=Q.pa;t.ae=audace(t,1);want=leve(t,want,vitVirage(t,t.ae));if(G.ren.length)want=espace(t,want,dt);
   if(!t.out){const c=heurte(t,COP);if(c){const F=force(t,c);tape(c,t,F);t.rest=2;if(t.d<2600){const[x,y]=milieu(t,c);boom(x,y,F,t.v);snd.crash(F*clamp(1-t.d/2600,.1,.8))}choc(t,c,F)}percute(t,COP)}
-  t.braking=want<t.v-8;carPhys(t,want,lx(t)+zigzag(t)+(run?barre(t,dt):0),dt,{ctl:pct(t,want),run,M:G.marks2});avance(t,dt);t.rot=lean(t);
-  if(contact())pris()}
-function seme(){G.mode='won';G.endT=0;G.stars=1;G.why='temps';primes();say('Tu les as semés !');snd.radio('per',1,-1,.3)}
-function pris(){const t=G.th,a=autour(G),b=autour(t);G.mode='lost';G.endT=0;G.stars=0;G.why='ram';G.haz=9;G.shake=1;G.over=null;boom((a[0]+b[0])/2,(a[1]+b[1])/2,1,G.v);snd.crash(1);navigator.vibrate&&navigator.vibrate([70,40,140]);pay();say('Percuté !');snd.radio('fin',1,0,.7)}
+  t.braking=want<t.v-8;carPhys(t,want,lx(t)+zigzag(t)+(run?barre(t,dt):0)+(G.ren.length?t.ec||0:0),dt,{ctl:pct(t,want),run,M:G.marks2});avance(t,dt);t.rot=lean(t);
+  if(G.mode==='run'&&contact())pris()}
+function seme(){G.mode='won';G.endT=0;G.stars=1;G.why='temps';say('Tu les as semés !');snd.radio('per',1,-1,.3)}
+function pris(o){if(G.mode!=='run')return;G.par=o||null;const t=o||G.th,a=autour(G),b=autour(t);G.mode='lost';G.endT=0;G.stars=0;G.why='ram';G.haz=9;G.shake=1;G.over=null;boom((a[0]+b[0])/2,(a[1]+b[1])/2,1,G.v);snd.crash(1);navigator.vibrate&&navigator.vibrate([70,40,140]);bilan();say('Percuté !');snd.radio('fin',1,0,.7)}
 /* Radio : ton coéquipier annonce ce que fait le voleur, écrit et parlé. Côté voleur, on entend la radio de la police. */
 const DIT={sor:'Il sort ! Il prend la sortie !',res:'Non ! Il reste sur l’autoroute !',I:'Il reprend l’autoroute ! Fonce !',N:'Il file sur la nationale !',O:'Il revient vers la nationale !',E:'Il fonce vers le centre-ville !',V:'Il remonte le boulevard !',D:'Il revient vers le boulevard !',C:'Il part vers le quartier est !',W:'Il est sur la rocade !',Y:'Il est sur la route de l’est !',A:'Il quitte la ville par l’est !',B:'Il revient vers la rocade !',sud:'Il file vers le sud !',dem:'Demi-tour ! Il fait demi-tour !'};
 function annonces(){const t=fuyard(),a=G.ann;if(!t)return;const cop=G.role==='cop',/* le voleur sait bien qu'il sort : on ne le lui dit pas */an=(k,s)=>{if(cop)say(s);else if(k==='sor'||k==='res')return;snd.radio(k)};
@@ -1606,21 +1789,23 @@ function ondes(dt){if(G.mode!=='run'||paused||!G.th)return;const t=G.th,m=gapM()
 function boom(x,y,F=1,v=0){for(let i=0;i<6+24*F;i++){const a=R()*TOUR,q=rnd(40,330),f=(v||0)*K*.8;G.fx.push({x,y,vx:Math.cos(a)*q+Math.sin(CAM.a||0)*f,vy:Math.sin(a)*q-Math.cos(CAM.a||0)*f,t:0,life:rnd(.25,.7),k:'spark',c:pick(['#ffe27a','#ff9d2e','#fff'])})}for(let i=0;i<2+9*F;i++)smoke(x+rnd(-20,20),y+rnd(-20,20),(v||0)*.8,'225,228,232')}
 function smoke(x,y,v,c,o){const a=o?lieu(o.e,o.u)[2]:CAM.a||0;G.fx.push({x,y,vx:rnd(-22,22)+Math.sin(a)*v*K*.75,vy:rnd(-22,22)-Math.cos(a)*v*K*.75,t:0,life:rnd(.6,1.2),k:'smoke',c,z:rnd(9,17)})}
 function pop(s,o){lit(s,o);G.fx.push({o,x:0,y:0,vx:0,vy:0,t:0,life:1.05,k:'txt',s})}
-function win(){const t=G.th,a=autour(G),b=autour(t),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(G.mp)ev('w',x,y,1,n1(G.t));const F=clamp((G.v-t.v)/200+.5,.6,1);G.haz=9;G.mode='won';G.endT=0;t.spin=(t.x>=G.x?1:-1)*4.2;t.wob=0;t.v=Math.max(t.v,G.v)+14;G.shake=1;boom(x,y,F,G.v);snd.crash(G.mp?1:F);navigator.vibrate&&navigator.vibrate([70,40,140]);say('Percuté !');if(!G.mp||G.role==='cop')snd.radio('fin',1,-1,.7);
-  G.stars=1;if(G.mp){G.why='ram';return}primes()}
+function win(o){if(G.mode!=='run')return;G.par=o||null;const t=G.th,a=autour(o||G),b=autour(t),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;if(G.mp)ev('w',x,y,1,n1(G.t));const F=clamp((G.v-t.v)/200+.5,.6,1);G.haz=9;G.mode='won';G.endT=0;t.spin=(t.x>=G.x?1:-1)*4.2;t.wob=0;t.v=Math.max(t.v,G.v)+14;G.shake=1;boom(x,y,F,G.v);snd.crash(G.mp?1:F);navigator.vibrate&&navigator.vibrate([70,40,140]);say('Percuté !');if(!G.mp||G.role==='cop')snd.radio('fin',1,-1,.7);
+  G.stars=1;if(G.mp){G.why='ram';return}bilan()}
+// la fin d'une poursuite en solo : le grade décide. Au moins le 3e : niveau réussi. Raté : une vie de moins, et on rejoue le niveau
+function bilan(){G.gr=gradeDe(G.t);G.stars=G.gr?1:0;G.over=null;if(G.gr)primes();else pay()}
 function primes(){const r=P.run;if(!r)return;
   // ac : a touché quelque chose ou quitté la route. Une poursuite gagnée sans rapporte une vie (une glissade ou un tête-à-queue ne comptent pas)
-  delete r.ec;if(!G.ac)r.lives++;r.t+=G.t;r.pend={t:G.t,top:G.top,net:!G.ac};best(r,r.lv+1);save()}
-// le meilleur parcours : d'abord le nombre de niveaux réussis, puis le temps total
-function best(r,lv){const b=P.rec[r.dif];if(!b||lv>b.lv||lv===b.lv&&r.t<b.t)P.rec[r.dif]={lv,t:r.t}}
+  delete r.ec;if(!G.ac)r.lives++;r.t+=G.t;r.g1=(r.g1||0)+(G.gr===1?1:0);r.pend={t:G.t,top:G.top,net:!G.ac,gr:G.gr,et:G.etM};best(r,r.lv+1);save()}
+// le meilleur parcours : d'abord le nombre de niveaux réussis, puis le nombre de 1ers grades
+function best(r,lv){const b=P.rec[r.dif];if(!b||lv>b.lv||lv===b.lv&&(r.g1||0)>(b.g1||0))P.rec[r.dif]={lv,t:r.t,g1:r.g1||0}}
 // une poursuite perdue, recommencée ou abandonnée coûte une vie ; à zéro, la partie est finie
 function pay(){const r=P.run;if(!r)return;delete r.ec;if(--r.lives<=0){G.over={lv:r.lv,t:r.t};P.run=null}save()}
-function lose(){if(G.mp)ev('l',0,0,0);G.mode='lost';G.haz=0;G.stars=0;G.why='temps';G.endT=0;G.over=null;if(!G.mp)pay();say('Il s’est échappé !');if(G.role==='cop')snd.radio('per',1,-1,.3)}
+function lose(){if(G.mp)ev('l',0,0,0);G.mode='lost';G.haz=0;G.stars=0;G.why='temps';G.endT=0;G.over=null;say('Il s’est échappé !');if(G.role==='cop')snd.radio('per',1,-1,.3)}
 const nomR=e=>{const s=NOM[lien(e).out[0]].toLowerCase();return s[0].toUpperCase()+s.slice(1)},surQ=A=>A.e[0]==='Q'?A.e:A.sel||''; // la traversée en cours, ou celle choisie
 // le geste retenu dans un carrefour : à chaque instant, on regarde si la voiture a assez ralenti
 function retenu(){if(G.gar&&!G.spin&&!G.out&&!G.dem){const g=G.gar;G.gar=null;if(G.t<g.t&&(!g.d||!g.n||G.e[0]==='Q'&&lien(G.e).n===g.n))g.d?turn(g.d):demiTour()}
  if(G.apG&&!G.dem){const d=G.apG.d;G.apG=null;turn(d)}
- if(G.dq&&!G.out&&!G.spin){if(G.dem)G.dq=0;else if(G.t>G.dq){G.dq=0;pop('Pas la place pour le demi-tour',G)}else if(G.e[0]==='Q'?demiQ(G,demiX(G)):peutDemi(G)){G.dq=0;if(surA(G))P.kdm=1;else P.kd=1;if(!G.dem)demi(G)}}
+ if(G.dq&&(!G.out||doux(G))&&!G.spin){if(G.dem)G.dq=0;else if(G.t>G.dq){G.dq=0;pop('Pas la place pour le demi-tour',G)}else if(G.e[0]==='Q'?demiQ(G,demiX(G)):peutDemi(G)){G.dq=0;if(surA(G))P.kdm=1;else P.kd=1;if(!G.dem)demi(G)}}
  if(!G.veut)return;if(G.e[0]!=='Q'||!noeud(lien(G.e).n).c||coupeQ(G.e)||G.dem){G.veut=0;return}const d=G.veut;if(choisir(G,d))annonce()}
 const freineQ=v=>G.e[0]!=='Q'||G.tj===G.e&&!tenuT(G)?v:G.vq===G.e&&virage(G.e,morceau(G.e,Math.min(lien(G.e).L-1,G.u+60))[0])?Math.min(v,G.vl*(.86+.14*noteL(G.lever-ideal(G)))):v; // après un geste retenu, elle garde l'allure du virage
 function annonce(){if(coupeQ(G.e))return;if(/\|[rs]$/.test(G.e))return lit('Sortie : '+nomR(G.e));const q=G.e[0]==='Q',l=q?lien(G.e):null,b=q?[l.n,l.i]:bout(G.e),t=surQ(G).endsWith('|1'),s=branches(...b).find(s=>s.i===(q?l.o:sansR(G.sel)));if(s)lit((t?'Un tour, puis ':s.ret?'Retour : ':'Sortie : ')+NOM[s.out[0]].toLowerCase().replace(/^./,c=>t?c:c.toUpperCase()))}
@@ -1716,7 +1901,7 @@ const snd={ac:null,on(){if(this.ac){this.ac.state!=='running'&&this.ac.resume&&t
    const sl=go?clamp((G.slip-.1)/.9,0,1)**1.2:0,wt=G.L.w>0;S(this.cry.gain,sl*(G.L.w>1?.08:wt?.2:.62),sl>.05?.05:.09);if(this.crs)S(this.crs.playbackRate,.74+.22*clamp(G.v/300,0,1),.06);const vv=(G.v/290)**2;S(this.tyre.gain,go?.05+.2*vv+.45*sl+(el?.12*vv+.1*clamp(G.v/80,0,1):0):0,.08);S(this.wind.gain,go?(el?.31:.24)*vv:0,.12);S(this.cg.gain,this.duck>n?.45:1,this.duck>n?.01:.25);
    const lost=G.mode==='lost'||G.mode==='end'&&!G.stars,duel=run&&G.th&&G.th.d<G.ahead+260;S(this.mg.gain,P.nomus||lost?0:paused?.16:(run?(G.sir>0&&G.role!=='rob'?.38:.56):.36)*(this.rq&&n<this.rq.fin?.55:1)*(P.vm??1),lost?.5:.15);S(this.mlp.frequency,paused?600:run?15000:2200,.12);if(SY.at!=null)SY.tick();else if(this.src)S(this.src.playbackRate,lost?.35:duel?1.0595:1,lost?.5:.12);
    const sOn=G.role==='rob'?!!(G.th&&G.th.sir):G.sir>0;if(sOn&&!this.sOn&&!G.mp){G.sirS=R()*2e9|0;if(G.role==='rob')G.sirT=0}this.sOn=sOn; // une nouvelle suite à chaque allumage
-   if(sOn){const z=G.mp&&SY.sirAt?Math.max(0,(SY.now()+SY.trim()-SY.sirAt)/1000+n-SY.heard()):G.sirT||0,hz=sirHz(z,G.mp?SY.sirAt|0:G.sirS|0);for(const o of this.so)S(o.frequency,hz*o.k,.012)}S(this.sg.gain,go&&(G.role==='rob'?G.th&&G.th.sir:G.sir>0)?(G.role==='rob'?.24*clamp(1-(G.th.d||0)/3500,.12,1):.24):0,.03);if(G.role==='rob')G.sirT=(G.sirT||0)+(G.th&&G.th.sir?1/60:0);
+   if(sOn){const z=G.mp&&SY.sirAt?Math.max(0,(SY.now()+SY.trim()-SY.sirAt)/1000+n-SY.heard()):G.sirT||0,hz=sirHz(z,G.mp?SY.sirAt|0:G.sirS|0);for(const o of this.so)S(o.frequency,hz*o.k,.012)}S(this.sg.gain,go&&(G.role==='rob'?G.th&&G.th.sir:G.sir>0)?(G.role==='rob'?.24*clamp(1-G.ren.reduce((m,o)=>Math.min(m,o.d),G.th.d||0)/3500,.12,1):.24):0,.03);if(G.role==='rob')G.sirT=(G.sirT||0)+(G.th&&G.th.sir?1/60:0);
    const hz=hazard()&&!paused&&G.mode!=='end';if(hz!==this.hz){this.hz=hz;if(G.haz>0||hz)this.play('clic',.35,hz?1:.8)}},
  play(k,v,r=1,at=0){if(!this.ac||!this.fx)return false;const s=this.ac.createBufferSource(),g=this.ac.createGain();s.buffer=this.fx;s.playbackRate.value=r;g.gain.value=v;s.connect(g);g.connect(this.m);s.start(at,FX[k][0],FX[k][1]);return true},
  noise(d,f,v,ty='lowpass'){if(!this.ac)return;const a=this.ac,s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain(),n=a.currentTime;s.buffer=this.nb;b.type=ty;b.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(b);b.connect(g);g.connect(this.m);s.start(n,R()*.4,d)},
@@ -1779,7 +1964,7 @@ function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);cv.
    HT et HB : bandeaux du haut et du bas, hors de la route, où va le tableau de bord quand l'écran est en hauteur. IN : encoche de l'écran. */
 const VUE=800;let HT=0,HB=0,IN={t:0,r:0,b:0,l:0},KH='';
 function field(){const rob=G.role==='rob',run=G.mode!=='menu'&&G.mode!=='cine',pt=W<600||H<600,port=run&&W/H<=1.1,lw=!run?0:pt?108:132,w=W-IN.l-IN.r;
-  HT=port?IN.t+(pt?104:116):0;const k=run?Math.min((H-HT-(port&&pt?IN.b+104:0))/VUE,(w-lw)/392):Math.max(Math.min(H/VUE,W/392),H/1500/Z);HB=run?Math.max(0,H-HT-VUE*k):0;
+  HT=port?IN.t+(pt?104:138):0;const k=run?Math.min((H-HT-(port&&pt?IN.b+104:0))/VUE,(w-lw)/392):Math.max(Math.min(H/VUE,W/392),H/1500/Z);HB=run?Math.max(0,H-HT-VUE*k):0;
   const at=S=>IN.l+Math.max(178*S,pt?0:134+118*S,Math.min((w-lw)*.55,w-lw-212*S)),q=rob?.88:1;S=k*Z*q*CAM.z;cx=at(k*Z*q);py=HT+(H-HT-HB)*(rob?.68:.8)-(G.dive||0)*S;
   if(run){const key=[W,H,rob,IN.t,IN.l,IN.r,IN.b].join();if(key!==KH){KH=key;const e=$('hud'),s1=k*q,c=at(s1);BASE.s=s1;BASE.c=c;posK='';const rl=c-143*s1-IN.l,v=(n,x)=>e.style.setProperty(n,Math.floor(x)+'px');e.classList.toggle('port',port);e.classList.toggle('pt',pt);e.classList.toggle('bas',HB>IN.b+8);
     v('--rl',rl);v('--rr',W-IN.r-c-145*s1);v('--ht',HT-IN.t);v('--hb',HB-IN.b);v('--dw',pt?Math.min(124,HB-IN.b-14):Math.min(190,rl-18))}}}
@@ -1794,7 +1979,7 @@ const PHARE=spr(150,560,g=>{const k=g.createLinearGradient(0,280,0,-280);k.addCo
    Elle prend du recul sur les petites routes et aux ronds-points, du même facteur sur tous les écrans. */
 function camera(dt){const libreC=G.mode==='menu'||G.mode==='cine',M=surM(G),b=bout(G.e),sor=M&&!libreC&&(G.lane===3||procheSortie(G.u)),z=sor?ZS:libreC||M?1:surX(G)||G.e[0]==='x'?.72:G.e[0]==='Q'||b&&lien(G.e).L-G.u<1500?.68:.88,neuf=CAM.a==null;
   CAM.z=neuf?z:CAM.z+(z-CAM.z)*(1-Math.exp(-dt*2.6));CAM.o+=((sor?BASE.d/ZS:!libreC&&!M&&Math.abs(G.x)>105?(G.x-105*Math.sign(G.x))*.9:0)-CAM.o)*(neuf?1:1-Math.exp(-dt*4)); // elle suit la voiture quand elle s'éloigne de la route
-  const p=lieu(G.e,G.u,CAM.o),[e,u,dx]=surRoute(devant(G,620),540),q=CO.toutDroit(G,540)||lieu(e,u,CAM.o+dx),T=CAM.tour;let a=Math.atan2(q[0]-p[0],p[1]-q[1]);if(T){T.t+=dt;const f=clamp(T.t/T.T,0,1),z=f*f*(3-2*f);T.k+=(T.d-T.k)*(1-Math.exp(-dt*8));a+=T.inv?-T.k*(1-z):T.k*z;if(f>=1&&T.inv||T.t>T.T+1)CAM.tour=null}{const v=tourne(a-CAM.a)*(1-Math.exp(-dt*6.5)),m=!T&&G.e[0]==='Q'?3*dt:9;CAM.a=neuf?a:tourne(CAM.a+clamp(v,-m,m))} // changer de sortie au dernier moment ne fait pas sauter la vue
+  const p=lieu(G.e,G.u,CAM.o),[e,u,dx]=surRoute(devant(G,620),540),q=CO.toutDroit(G,540)||lieu(e,u,CAM.o+dx),T=CAM.tour;let a=Math.atan2(q[0]-p[0],p[1]-q[1]);if(T&&T.bo){const d=G.dem&&G.dem.bo?G.dem:null;if(d)T.z=clamp(d.y/T.k,0,1);else T.z+=(1-T.z)*(1-Math.exp(-dt*5));a+=T.inv?-T.k*(1-T.z):T.k*T.z;if(!d&&(!T.inv||T.z>.997))CAM.tour=null}else if(T){T.t+=dt;const f=clamp(T.t/T.T,0,1),z=f*f*(3-2*f);T.k+=(T.d-T.k)*(1-Math.exp(-dt*8));a+=T.inv?-T.k*(1-z):T.k*z;if(f>=1&&T.inv||T.t>T.T+1)CAM.tour=null}{const v=tourne(a-CAM.a)*(1-Math.exp(-dt*6.5)),m=!T&&G.e[0]==='Q'?3*dt:9;CAM.a=neuf?a:tourne(CAM.a+clamp(v,-m,m))} // changer de sortie au dernier moment ne fait pas sauter la vue
   CAM.x=p[0];CAM.y=p[1];const r=CAM.r;if(r){CAM.x+=r[0];CAM.y+=r[1];const k=Math.exp(-dt*4);r[0]*=k;r[1]*=k;if(Math.abs(r[0])+Math.abs(r[1])<.5)CAM.r=null}} // r : écart rattrapé en douceur en passant de l'autoroute à la sortie
 // à l'approche d'une sortie, la vue prend un peu de recul (ZS, pareil sur tous les écrans) et se décale : la voie de sortie reste entière à l'écran, à côté de la carte
 const ZS=.86,BASE={s:1,c:0,d:0},procheSortie=u=>{const c=prochS(u);return c.ue-u<BRET+1200};
@@ -2036,7 +2221,7 @@ function foule(dt,run){const V=acteurs(),BC=new Map,BP=G.piE=new Map,met=(m,o)=>
  if((G.piT=(G.piT||0)-dt)<0){G.piT=.15;if(G.mode!=='menu')for(const A of V)if(!surA(A)||A.lane===3)peuplePi(A);
   const P0=V.map(A=>[...lieu(A.e,A.u),A.f+2300]);if(G.pi.length)G.pi=G.pi.filter(p=>{const q=lieu(p.e,p.u);return P0.some(a=>Math.hypot(q[0]-a[0],q[1]-a[1])<a[4])})}
  for(const p of G.pi){p.t+=dt;const L=lien(p.e).L,W=voisines(p,BC);let peur=null,near=9;
-  if(p.st!==9)for(const A of V){if(A.out)continue;const r=rel(A,p);if(!r||r[0]<-40)continue;const q=r[0],tau=q/Math.max(60,vitS(A));if(q<2200)near=Math.min(near,tau);if(A.sir&&A!==fuyard()&&q<(A!==G&&!G.mp?330:880))peur=[A,r]}
+  if(p.st!==9)for(const A of tous()){if(A.out)continue;const r=rel(A,p);if(!r||r[0]<-40)continue;const q=r[0],tau=q/Math.max(60,vitS(A));if(q<2200)near=Math.min(near,tau);if(A.sir&&A!==fuyard()&&q<(A!==G&&!G.mp?330:880))peur=[A,r]}
   if(p.kx&&!peur){const r=rel(p.kx,p);if(r&&r[0]>-40)peur=[p.kx,r];else p.kx=null}
   if(p.st===9){const f=Math.exp(-p.t*2.2);p.u+=p.hu*f*K*dt;p.x+=p.hx*f*dt;p.a+=p.ha*f*dt;p.x=clamp(p.x,-190,190);bouscule(p,W,dt);if(p.t>2.4+(p.id%5)*.2){p.st=p.ty?5:3;p.t=0;p.a=0;p.cx=p.x<0?-1:1;p.ok=1}continue}
   if(p.ty===1){if(p.st===5){const x=p.x+clamp(p.cx*148-p.x,-60*dt,60*dt);if(!gene(p,W,p.u,x))p.x=x;bouscule(p,W,dt);if(p.t>5){p.st=4;p.t=0;p.ok=0;p.v=p.v||22;p.w=p.w||0}continue} // il pousse son vélo jusqu'au bord et souffle
@@ -2057,12 +2242,12 @@ function fauche(o,S){if(o.inv||o.out||!deux(o.e)&&o.e[0]!=='Q')return null;for(c
 const forcePi=(o,p)=>clamp(o.v/(p.ty?300:360),.12,.62);
 function renverse(o,p){const r=rel(o,p)||relQ(o,p)||[0,0,1],s=Math.sign(r[1]-o.x)||1;p.st=9;p.t=0;p.hu=r[2]*o.v*.62;p.hx=r[2]*s*rnd(70,170);p.ha=s*rnd(6,13);p.re=null}
 // une voiture renverse quelqu'un : même effet qu'une collision
-function percute(o,S){const p=fauche(o,S);if(!p)return;const F=forcePi(o,p),[x,y]=lieu(p.e,p.u,p.x),me=o===G,th=o===G.th,d=me?0:G.th&&G.th.d||0;renverse(o,p);
- if(G.mp)ev(me?'c':'t',x,y,F,p.ty?'v':'p');if(me||d<2600){boom(x,y,F*.5,o.v);snd.crash(F*.8,me?F:F*clamp(1-d/2600,.1,.6));snd.aie(me?1:.5)}
+function percute(o,S){const p=fauche(o,S);if(!p)return;const F=forcePi(o,p),[x,y]=lieu(p.e,p.u,p.x),me=o===G,th=o===G.th,d=me?0:G.th&&G.th.d||0;if(o===fuyard())delit(p.ty?'vel':'pie');renverse(o,p);
+ if(G.mp)ev(th?'t':'c',x,y,F,p.ty?'v':'p');if(me||d<2600){boom(x,y,F*.5,o.v);snd.crash(F*.8,me?F:F*clamp(1-d/2600,.1,.6));snd.aie(me?1:.5)}
  if(th&&G.mp){o.nb=(o.nb||0)+1;o.inv=2.4+.6*F;o.haz=6}else choc(o,null,F,p.ty?'Vélo renversé !':'Piéton renversé !');if(!me&&d<1500)pop(p.ty?'Vélo renversé !':'Piéton renversé !',o);if(!me&&G.role==='cop')snd.radio(p.ty?'vel':'ren')}
 /* Conducteurs de l'ordinateur : ils regardent qui sera sur leur file au moment de passer, changent de file si l'autre est libre, freinent sinon. Parfois ils ne le voient pas.
    Le voleur klaxonne et fait des appels de phares, comme un joueur. */
-function evite(A,want,rate=.14){if(!deux(A.e))return want;let b=[0,0],q0=1e9;const vit=vsol(Math.max(60,A.v),defil(A.e,A.u));for(const p of G.pi){if(p.st===9||p.st===2||p.st===5)continue;const r=rel(A,p);if(!r||r[0]<-60||r[0]>1600)continue;const k='n'+(A===G?0:1);if((p[k]??(p[k]=R()))<rate)continue;
+function evite(A,want,rate=.14){if(!deux(A.e))return want;let b=[0,0],q0=1e9;const vit=vsol(Math.max(60,A.v),defil(A.e,A.u));for(const p of G.pi){if(p.st===9||p.st===2||p.st===5)continue;const r=rel(A,p);if(!r||r[0]<-60||r[0]>1600)continue;const k='n'+(A===G?0:A.id||1);if((p[k]??(p[k]=R()))<rate)continue;
   const tau=r[0]/Math.max(60,vit-(p.ty?p.v*p.d*r[2]*K:0)),x=r[1]+(p.st===1||p.st===3?p.cx*r[2]*(p.st===3?215:p.sp)*tau:0),y=clamp(x,-135,135);for(const l of[0,1])if(Math.abs(y-VX.d[l])<(p.ty?44:52)||Math.abs(r[1]-VX.d[l])<38&&tau<.35){b[l]=1;if(l===A.lane){q0=Math.min(q0,r[0]);if(A!==G&&r[0]<1000&&!p.kl){p.kl=1;if(R()<.8){p.kx=A;if(A===fuyard()&&!(A.fk>G.t)){if(!(A.ap>0))p.kx=null;else{A.ap--;A.fk=G.t+.9;A.flT=ECLAT;if(A.d<2200)snd.klaxon(clamp(1-A.d/2400,.05,.6),1)}}}}}}}
  if(!b[A.lane])return want;const o=1-A.lane,T=(Math.min(q0,1300)+260)/vit;let ok=!b[o];if(ok)for(const c of autos(A.e)){if(c.hit)continue;const q=c.u-A.u;if(o===0&&c.d<0&&q>-150&&q<(vit+vsol(Math.max(60,c.v),.35))*T+220||c.d>0&&Math.abs(c.x-VX.d[o])<60&&q>-230&&q<q0+120)ok=false}
  if(ok&&lien(A.e).L-A.u>AP+(o?0:260)||ok&&o===1){A.lane=o;return want}return Math.min(want,A===fuyard()&&A!==G?(q0<190?40:66+Math.max(0,q0-360)*.115):q0<190?25:45+Math.max(0,q0-360)*.09)}
@@ -2160,14 +2345,18 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   // passages piétons et feux : le même feu partout, assez gros pour être vu de loin ; seule la lampe allumée brille. e : 0 rouge, 1 orange, 2 vert
   const lampes=[],feu=e=>{if(k.night||k.fog){const m=g.getTransform(),y=-19+e*19;lampes.push([m.c*y+m.e,m.d*y+m.f,e])}rc(g,'#0006',-10,-23,27,60,6);rc(g,'#1d222a',-14,-30,28,62,7);const C=['255,59,48','255,181,46','56,224,106'];C.forEach((c,i)=>{if(i===e){dq(g,`rgba(${c},.28)`,0,-19+i*19,21);dq(g,`rgb(${c})`,0,-19+i*19,9)}else dq(g,'#3a424c',0,-19+i*19,7)})};
   for(const o of DD)o.ps.forEach((q,n)=>{if(ici(q[0],q[1],170)){const e=rougeP(o.e,passages(o.e)[n])?0:2;pose(q,()=>{rc(g,k.road,-97,-32,194,64);g.fillStyle='#f4f5f2';for(let i=-4;i<4;i++)g.fillRect(i*24+4,-25,14,50);for(const s of[-1,1]){rc(g,'#0005',s*112-7,s*44-6,17,17);rc(g,'#1f5fd0',s*112-9,s*44-9,17,17,3);g.fillStyle='#fff';g.beginPath();g.moveTo(s*112-6,s*44+5);g.lineTo(s*112,s*44-6);g.lineTo(s*112+5,s*44+5);g.fill()}for(const s of[-1,1]){rc(g,'#f4f5f2',s>0?4:-90,s*48-4,86,8);g.save();g.translate(s*134,s*78);if(s<0)g.rotate(PI);feu(e);g.restore()}})}});
-  for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(G.clk+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>feu(e))}
+  for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(hFeu()+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>feu(e))}
   for(const q of pres('brd'))if(ici(q[0],q[1],40)){const s=objet(q[3],q[4]);if(q[3]==='touffe')g.drawImage(s.c,q[0]-s.w/2,q[1]-s.h/2,s.w,s.h);else pose(q,()=>g.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h))}
+  // radars : la boîte au bord de la route, l'éclair quand elle flashe, et le panneau qui l'annonce
+  for(const z of T3)for(const r of z.rad){if(ici(r.s[0],r.s[1],60))pose(r.s,()=>{rc(g,'#0005',-17,-16,42,42,6);rc(g,'#fff',-21,-21,42,42,6);rc(g,'#0b4fa8',-18,-18,36,36,4);g.fillStyle='#fff';rr(g,-12,-5,17,13,2.5);g.fill();g.beginPath();g.moveTo(5,1);g.lineTo(12,-4);g.lineTo(12,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;for(const k of[6,11]){g.beginPath();g.arc(-3,-5,k,PI*1.2,PI*1.8);g.stroke()}});
+    if(ici(r.q[0],r.q[1],200))pose(r.q,()=>{rc(g,'#0006',-11,-14,30,38,5);rc(g,'#59616b',-15,-19,30,38,5);rc(g,'#c9ced4',-13,-17,26,24,3);rc(g,'#ffc61a',-15,8,30,5);dq(g,'#10151d',-5,14,4.2);dq(g,'#7fb4e6',-6,13,1.5);rc(g,'#fff6cf',3,11,9,6,1.5);
+      const a=G.flash&&G.flash.e===r.e&&Math.abs(G.flash.u-r.u)<5?1-(G.clk-G.flash.t)/.4:0;if(a>0){g.globalCompositeOperation='lighter';const k=g.createRadialGradient(4,14,0,4,14,190);k.addColorStop(0,`rgba(255,255,255,${a})`);k.addColorStop(.25,`rgba(240,246,255,${a*.6})`);k.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=k;g.beginPath();g.arc(4,14,190,0,7);g.fill();g.globalCompositeOperation='source-over'}})}
   for(const z of T3){for(const q of z.bal)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0005';g.fillRect(-1,-4,9,17);g.fillStyle='#f4f6f8';g.fillRect(-4,-8,9,17);g.fillStyle='#e2382c';g.fillRect(-4,-5,9,5)});
    for(const o of z.D)if(vis(o.bb))for(const q of o.chev)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0006';g.fillRect(-17,-9,40,24);g.fillStyle='#10244c';g.fillRect(-20,-13,40,24);g.strokeStyle='#fff';g.lineWidth=5;const d=q[3]*7;g.beginPath();g.moveTo(-d,-8);g.lineTo(d,-1);g.lineTo(-d,6);g.stroke()});
    for(const q of z.fle)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#f3f4f2cc';g.beginPath();g.moveTo(-4,30);g.lineTo(4,30);g.lineTo(4,0);g.lineTo(4+16*q[3],-18);g.lineTo(4+22*q[3],-8);g.lineTo(4+26*q[3],-34);g.lineTo(4,-34);g.lineTo(4+8*q[3],-26);g.lineTo(-4,-6);g.fill()})}
   // Le chemin choisi, au sol : vers la sortie, puis dans le rond-point
   // ligne jaune de la sortie choisie : autoroute, carrefours et ronds-points. Elle va toujours jusqu'à la route choisie ; s'il reste plus d'un tour, l'anneau n'est tracé qu'une fois
-  if(G.mode==='run'&&(zoneChoix(G)||G.dem&&G.dem.j||surM(G)&&G.lane===3&&suiv(G))){const p=ligneJ(G);g.setLineDash([40,34]);g.lineDashOffset=-G.clk*260%74;tr(p,11,'rgba(255,210,31,.8)');g.setLineDash([]);g.lineDashOffset=0}
+  if(G.mode==='run'&&(zoneChoix(G)||G.dem&&(G.dem.j||G.dem.bo)||surM(G)&&G.lane===3&&suiv(G))){const p=ligneJ(G);g.setLineDash([40,34]);g.lineDashOffset=-G.clk*260%74;tr(p,11,'rgba(255,210,31,.8)');g.setLineDash([]);g.lineDashOffset=0}
   // Décor
   for(let i=Math.floor((vx-Rv)/F);i*F<vx+Rv;i++)for(let j=Math.floor((vy-Rv)/F);j*F<vy+Rv;j++){const o=gros(i,j);if(o&&ici(o.x,o.y,300)){put(o.s,o.x,-o.y);if(o.s.an&&!calm)an2(o.s,o.x,o.y,o.q);else if(o.s.an)an2({an:(g,t,q)=>o.s.an(g,1,q)},o.x,o.y,o.q)}}
   for(const z of DD)for(const o of z.fa)if(ici(o.x,o.y,130)){g.save();g.translate(o.x,o.y);if(o.a){g.save();g.translate(11,13);g.rotate(o.a);g.fillStyle='rgba(0,0,0,.26)';g.fillRect(-o.w/2+4,-o.p/2+4,o.w-8,o.p-12);g.restore();g.rotate(o.a)}g.drawImage(o.s.c,-o.s.w/2,-o.s.h/2,o.s.w,o.s.h);g.restore()}
@@ -2187,7 +2376,12 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
     if(c.braking){put(G_RED,-w*.35,b);put(G_RED,w*.35,b)}
     if((c.to>=0||c.bl||c.bord>0)&&on||c.hit&&on)for(const s of c.hit?[-1,1]:[c.bl||c.bord>0?1:Math.sign(c.to-c.lane)]){put(G_ORG,s*w*.44,b);put(G_ORG,s*w*.44,c.k.l/2-6)}g.restore()}
   if(G.bar&&G.bar.ty==='h')for(const r of G.bar.R)for(const a of r.A){const q=r.o*r.o*(3-2*r.o);sur(G.bar.e,r.u,lerp(a.x,(a.x<0?-1:1)*(deux(G.bar.e)?150:205),q),0,()=>put(HERSE,0,0))}
-  else if(G.bar)for(const r of G.bar.R)for(const a of r.A){const[u,x,c]=barPos(r,a);sur(G.bar.e,u,x,c,()=>{const f=(G.clk*7+a.l*.4)%1<.5;put(f?G_REDB:G_BLUE,f?-14:14,0,0,.95);put(COP.s,0,0);g.fillStyle=f?'#9cd0ff':'#1a56cf';g.fillRect(-14,-4,13,6);g.fillStyle=f?'#d3221b':'#ff8a80';g.fillRect(1,-4,13,6)})}
+  // un véhicule de renfort, à sa place : gyrophares, et la tourelle du char tournée vers le voleur (h : le cap du véhicule)
+  const veh=(mo,ph,e,u,x,h,ro)=>{const f=(G.clk*7+ph)%1<.5,s=mo<0?COP.s:RV[mo].S.s;if(mo<3){put(f?G_REDB:G_BLUE,f?-14:14,0,0,.95);put(s,0,0);g.fillStyle=f?'#9cd0ff':'#1a56cf';g.fillRect(-14,-4,13,6);g.fillStyle=f?'#d3221b':'#ff8a80';g.fillRect(1,-4,13,6);return}
+    const w=RV[mo].S.w*.36,y=mo===3?-24:mo===4?-10:-20;put(s,0,0);if(mo===6){const V=fuyard(),p=lieu(e,u,x),q=lieu(V.e,V.u,V.x);put(TOURELLE,0,6,tourne(Math.atan2(q[0]-p[0],p[1]-q[1])-h-ro))}
+    put(f?G_REDB:G_BLUE,f?-w:w,y,0,.95);g.fillStyle=f?'#ff8a80':'#9cd0ff';g.beginPath();g.arc(f?-w:w,y,3.4,0,7);g.fill()};
+  if(G.bar&&G.bar.ty!=='h')for(const r of G.bar.R)for(const a of r.A){const[u,x,c]=barPos(r,a);sur(G.bar.e,u,x,c,()=>veh(G.bar.g,a.l*.4,G.bar.e,u,x,lieu(G.bar.e,u)[2],c))}
+  for(const o of G.ren){const q=lieu(o.e,o.u,o.x);if(!ici(q[0],q[1],300))continue;sur(o.e,o.u,o.x,0,()=>{const pv=pivot(o);g.translate(0,-pv);g.rotate(o.rot||0);roues(g,o,o.k);g.translate(0,pv);veh(o.mo,o.id*.37,o.e,o.u,o.x,q[2],o.rot||0);if(o.braking){const b=5-o.k.l/2;put(G_RED,-o.k.w*.35,b);put(G_RED,o.k.w*.35,b)}})}
   const t=G.th;if(t)sur(t.e,t.u,t.x,0,()=>{const pv=pivot(t);g.translate(0,-pv);g.rotate(t.rot||0);roues(g,t,rob?COP:ROB);g.translate(0,pv);if(rob){const f=G.clk*(t.sir?11:7)%1<.5;put(t.sir&&f?G_REDB:G_BLUE,f?-14:14,0,0,.9);put(COP.s,0,0);g.fillStyle=f?'#9cd0ff':'#1a56cf';g.fillRect(-14,-4,13,6);g.fillStyle=f?'#d3221b':'#ff8a80';g.fillRect(1,-4,13,6)}
     else{put(ROB.s,0,0);if(t.haz&&G.clk*1.6%1<.5)for(const w of[-19,19])put(G_ORG,w,42),put(G_ORG,w,-42);if(t.braking){put(G_RED,-17,-46);put(G_RED,17,-46)}}});
   const bl2=G.clk*7%1<.5,lit=!rob&&G.mode!=='lost',blink=G.inv>0&&!G.mou&&!G.out&&G.mode==='run'&&G.clk*12%1<.4;
@@ -2203,7 +2397,7 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   if(k.night)night(t,k.night,T3,ici,monde);
   if(k.neon||k.fete)for(const z of T3)z.lamp.forEach((q,i)=>{if(ici(q[0],q[1],100))put(i%2?G_PINK:G_CYAN,q[0]+(i%3-1)*40,-q[1],0,.5+.12*Math.sin(G.clk*2+i))});
   if(k.fog){g.setTransform(D,0,0,D,0,0);const q=g.createLinearGradient(0,HT,0,py);for(const[p,a]of[[0,.94],[.3,.84],[.62,.42],[1,.1]])q.addColorStop(p,`rgba(${k.fog},${a})`);g.fillStyle=q;g.fillRect(0,0,W,H);monde(); // seuls les feux percent la brume
-    for(const c of G.cars)if(c.vis)sur(c.e,c.u,c.x,c.d<0?PI:0,()=>{for(const w of[-.35,.35])put(c.fa?G_ORG:G_RED,c.k.w*w,c.fa?c.k.l/2:-c.k.l/2+3,0,.8)});if(t&&!rob)sur(t.e,t.u,t.x,0,()=>{for(const w of[-17,17])put(G_RED,w,-47,0,.95)})}
+    for(const c of G.cars)if(c.vis)sur(c.e,c.u,c.x,c.d<0?PI:0,()=>{for(const w of[-.35,.35])put(c.fa?G_ORG:G_RED,c.k.w*w,c.fa?c.k.l/2:-c.k.l/2+3,0,.8)});if(t&&!rob)sur(t.e,t.u,t.x,0,()=>{for(const w of[-17,17])put(G_RED,w,-47,0,.95)});for(const o of G.ren)sur(o.e,o.u,o.x,o.rot||0,()=>{const f=(G.clk*7+o.id*.37)%1<.5;put(f?G_REDB:G_BLUE,f?-14:14,0,0,.95)})}
   // la lampe allumée des feux se voit aussi la nuit et dans la brume
   if(lampes.length){g.setTransform(1,0,0,1,0,0);for(const[x,y,e]of lampes){const c=['255,59,48','255,181,46','56,224,106'][e];dq(g,`rgba(${c},.3)`,x,y,24*D*S);dq(g,`rgb(${c})`,x,y,9*D*S)}}
   // Météo, dans l'axe de l'écran
@@ -2222,9 +2416,13 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   const tri=(x,y,c,s,b)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-s,y);g.lineTo(x+s,y);g.lineTo(x,y+(b?-s:s));g.fill()};
   if(G.mode==='run'){const hi=G.ahead,r=devant(G,hi+40),[e,u]=surRoute(r,hi-34/S),bord=x=>{const q=lieu(e,u,x),p=ecran(q[0],q[1]);return[clamp(p[0],14,W-14),clamp(p[1],HT+18,H-HB-18)]};
     for(const c of autos(G.e)){if(e!==G.e||c.hit||c.gar)continue;const q=c.u-c.k.l/2-G.u;if(c.d>0?q>hi&&q<hi+330&&c.v<G.v-20:q>hi-40&&q<hi+900){const a=1-(q-hi)/(c.d>0?330:900),p=bord(c.x);g.globalAlpha=clamp(.35+.6*a,0,1);tri(p[0],p[1]-8,c.d>0?'#ffd21f':'#ff6a3c',14*S+2);g.globalAlpha=1}}
+    // une voiture de police qui arrive en face, ou qui attend devant : en bleu, dans sa file
+    if(rob)for(const o of G.ren){o.tri=0;const z=e===G.e?vue(G.e,o):null,q=z?z.u-G.u:0;if(q>hi-40&&q<hi+((z.d||1)<0?1700:500)){const p=bord(z.x);o.tri=1;g.globalAlpha=.95;tri(p[0],p[1]-8,'#3d8bff',17*S+3);g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.globalAlpha=1}}
     if(t&&t.d<220*UM){const a=ecran(...lieu(G.e,G.u,G.x)),b=ecran(...lieu(t.e,t.u,t.x)),co=rob?'#3d8bff':'#ff3b30',d=20*S+2,f=cote(a,b,d);
       if(f){g.save();g.translate(f[0],f[1]);g.rotate(f[2]);tri(0,d/2,co,d,1);g.restore()}
-      else if(!rob&&t.r>0){g.strokeStyle='#fff';g.lineWidth=2.5;tri(b[0],b[1]-72*S-Math.abs(Math.sin(G.clk*5))*8,'#ff3b30',15*S+2);g.stroke()}}}
+      else if(!rob&&t.r>0){g.strokeStyle='#fff';g.lineWidth=2.5;tri(b[0],b[1]-72*S-Math.abs(Math.sin(G.clk*5))*8,'#ff3b30',15*S+2);g.stroke()}}
+    // le voleur voit aussi, en plus petit, d'où viennent les renforts tout proches
+    if(rob&&G.ren.length){const a=ecran(...lieu(G.e,G.u,G.x)),d=14*S+2,D0=[];for(const o of G.ren)if(!o.tri&&o.d<130*UM){const f=cote(a,ecran(...lieu(o.e,o.u,o.x)),d);if(f&&!D0.some(q=>Math.hypot(q[0]-f[0],q[1]-f[1])<d*2)){D0.push(f);g.save();g.translate(f[0],f[1]);g.rotate(f[2]);tri(0,d/2,'#8fbcff',d,1);g.restore()}}}}
   for(const p of G.fx)if(p.k==='note'){const q=lieu(G.e,G.u,G.x),z=ecran(q[0],q[1]),t=p.t/p.life,h=Math.max(19,27*Math.min(S,1.2)/Math.max(.8,CAM.z))|0;g.font=`italic 800 ${h}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;g.textAlign='right';const L=g.measureText(p.s).width+8,d=44*S;let x=z[0]-d;if(x-L<0){g.textAlign='left';x=z[0]+d}g.globalAlpha=Math.min(1,t*12)*(1-Math.max(0,t-.65)/.35);g.lineWidth=5;g.lineJoin='round';g.strokeStyle='#0b0e13';g.strokeText(p.s,x,z[1]+h*.35);g.fillStyle=p.c;g.fillText(p.s,x,z[1]+h*.35);g.globalAlpha=1}
   g.textAlign='center';g.font=`italic 800 ${Math.max(17,30*Math.min(S,1.2)/Math.max(.8,CAM.z))|0}px "Barlow Condensed","Arial Narrow",Arial,sans-serif`;g.lineWidth=5;for(const p of G.fx)if(p.k==='txt'){const q=lieu(p.o.e,p.o.u,p.o.x),z=ecran(q[0],q[1]);if(z[0]<-60||z[0]>W+60||z[1]<HT-20||z[1]>H+40)continue;const L=g.measureText(p.s).width/2+6,x=clamp(z[0],L,W-L),y=z[1]-62*S-p.t*36;g.globalAlpha=1-Math.max(0,p.t/p.life-.6)*2.5;g.strokeStyle='#0b0e13';g.strokeText(p.s,x,y);g.fillStyle='#ffd21f';g.fillText(p.s,x,y);g.globalAlpha=1}
 }
@@ -2235,11 +2433,11 @@ function panAuto(n){const P=placeAuto(n,versAuto(n.id,n.ar));if(!P.length)return
  g.translate(b-12,0);g.rotate(t);g.lineWidth=3;g.beginPath();g.moveTo(0,6);g.lineTo(0,-6);g.moveTo(-4,-2);g.lineTo(0,-6);g.lineTo(4,-2);g.stroke();g.restore()}
 function night(t,al,T3,ici,monde){const rob=G.role==='rob',q=S/4;dg.setTransform(1,0,0,1,0,0);dg.globalCompositeOperation='source-over';dg.clearRect(0,0,dk.width,dk.height);dg.fillStyle=`rgba(5,9,28,${al})`;dg.fillRect(0,0,dk.width,dk.height);dg.globalCompositeOperation='destination-out';dg.setTransform(q,0,0,q,cx/4,py/4);dg.rotate(-CAM.a-(G.tilt||0));dg.translate(-CAM.x,-CAM.y);
   const trou=(s,p,k=1,a=1)=>{dg.globalAlpha=a;dg.drawImage(s.c,p[0]-s.w*k/2,p[1]-s.h*k/2,s.w*k,s.h*k);dg.globalAlpha=1},cone=(o,k)=>{const p=lieu(o.e,o.u,o.x);dg.save();dg.translate(p[0],p[1]);dg.rotate(p[2]+(o.dem?o.yaw:0));dg.drawImage(CONE.c,-CONE.w*k/2,-340-CONE.h*k/2,CONE.w*k,CONE.h*k);dg.restore()};
-  cone(G,1.05);trou(G_HOLE,lieu(G.e,G.u,G.x),1.9);for(const c of G.cars)if(c.vis){trou(G_HOLE,lieu(c.e,c.u+c.d*(c.k.l/2+36),c.x),c.fa?2.6:1.1,.75);trou(G_HOLE,lieu(c.e,c.u-c.d*c.k.l/2,c.x),.95,.8)}for(const o of G.opp)if(o.u>0)trou(G_HOLE,lieu('M',o.u-o.k.l/2-30,o.x),1.3,.8);if(t)trou(G_HOLE,lieu(t.e,t.u,t.x),1.3,.85);
+  cone(G,1.05);trou(G_HOLE,lieu(G.e,G.u,G.x),1.9);for(const c of G.cars)if(c.vis){trou(G_HOLE,lieu(c.e,c.u+c.d*(c.k.l/2+36),c.x),c.fa?2.6:1.1,.75);trou(G_HOLE,lieu(c.e,c.u-c.d*c.k.l/2,c.x),.95,.8)}for(const o of G.opp)if(o.u>0)trou(G_HOLE,lieu('M',o.u-o.k.l/2-30,o.x),1.3,.8);if(t)trou(G_HOLE,lieu(t.e,t.u,t.x),1.3,.85);for(const o of G.ren){const p=lieu(o.e,o.u,o.x);if(ici(p[0],p[1],500)){cone(o,.8);trou(G_HOLE,p,1.5,.85)}}if(G.bar&&G.bar.ty!=='h')for(const r of G.bar.R)for(const a of r.A)trou(G_HOLE,lieu(G.bar.e,...barPos(r,a)),1.5,.8);
   for(const z of T3){for(const p of z.lamp)if(ici(p[0],p[1],150))trou(G_HOLE,p,3.1,.55);for(const o of z.D){for(const p of o.chev)if(ici(p[0],p[1]))trou(G_HOLE,p,.7,.7);for(const p of o.ps)if(ici(p[0],p[1],150))trou(G_HOLE,p,3.4,.85)}for(const o of z.R)if(ici(o.n.x,o.n.y,300))trou(G_HOLE,[o.n.x,o.n.y],o.n.R/42,.5)}
   for(const p of G.pi){const q=lieu(p.e,p.u,p.x);if(ici(q[0],q[1],60))trou(G_HOLE,q,p.ty?1.1:.8,.75)}
   g.setTransform(D,0,0,D,0,0);g.drawImage(dk,0,0,W,H);monde();
-  for(const c of G.cars)if(c.vis&&!c.fa)sur(c.e,c.u,c.x,(c.rot||0)+(c.d<0?PI:0),()=>{put(G_RED,-c.k.w*.35,-c.k.l/2+3);put(G_RED,c.k.w*.35,-c.k.l/2+3)});if(t)sur(t.e,t.u,t.x,t.rot||0,()=>{put(G_RED,-17,-47);put(G_RED,17,-47)});
+  for(const c of G.cars)if(c.vis&&!c.fa)sur(c.e,c.u,c.x,(c.rot||0)+(c.d<0?PI:0),()=>{put(G_RED,-c.k.w*.35,-c.k.l/2+3);put(G_RED,c.k.w*.35,-c.k.l/2+3)});if(t)sur(t.e,t.u,t.x,t.rot||0,()=>{put(G_RED,-17,-47);put(G_RED,17,-47)});for(const o of G.ren)sur(o.e,o.u,o.x,o.rot||0,()=>{const f=(G.clk*7+o.id*.37)%1<.5;put(f?G_REDB:G_BLUE,f?-14:14,0,0,.7)});
   if(G.mode!=='lost'&&!rob&&G.sir<=0)sur(G.e,G.u,G.x,0,()=>put(G_BLUE,G.clk*7%1<.5?-13:13,0,0,.6))}
 
 /* ───────── La carte de la police et le panneau de route ─────────
@@ -2255,6 +2453,8 @@ let capM=0;function mini(){const c=$('mini'),w=c.clientWidth;if(!w)return;capM=G
   g.restore();g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();g.arc(w/2,w/2,r,0,7);g.stroke();
   // toi, au centre
   g.save();g.translate(w/2,w/2);g.rotate(o[2]-capM+(G.dem?G.yaw:0));g.fillStyle='#3d8bff';g.strokeStyle='#fff';g.lineWidth=1.6;g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore();
+  // les collègues
+  for(const e of G.ren){const p=lieu(e.e,e.u,e.x),X=(p[0]-o[0])*q,Y=(p[1]-o[1])*q,C=Math.cos(capM),N=Math.sin(capM),x=X*C+Y*N,y=-X*N+Y*C;if(Math.hypot(x,y)>r-6)continue;g.fillStyle=e.mo>3?'#7fae4a':'#3d8bff';g.strokeStyle='#fff';g.lineWidth=1.2;g.beginPath();g.arc(w/2+x,w/2+y,3.8,0,7);g.fill();g.stroke()}
   // le voleur : point plein quand on le suit, cerclé quand c'est sa dernière position connue
   if(G.pos){const X=(G.pos.x-o[0])*q,Z2=(G.pos.y-o[1])*q,C2=Math.cos(capM),S2=Math.sin(capM);let x=X*C2+Z2*S2,y=-X*S2+Z2*C2;const d=Math.hypot(x,y),de=d>r-7;if(de){x*=(r-9)/d;y*=(r-9)/d}g.translate(w/2+x,w/2+y);if(de){g.rotate(Math.atan2(x,-y));g.fillStyle='#ff3b30';g.beginPath();g.moveTo(0,-8);g.lineTo(7,5);g.lineTo(-7,5);g.fill()}
     else{const p=G.clk*1.6%1;g.strokeStyle=`rgba(255,80,70,${1-p})`;g.lineWidth=2;g.beginPath();g.arc(0,0,5+p*9,0,7);g.stroke();g.fillStyle=G.pos.nu?'#ff3b30':'#ff3b3066';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(0,0,4.6,0,7);g.fill();g.stroke()}}}
@@ -2302,9 +2502,13 @@ let posK='';function poser(){const e=$('hud'),port=e.classList.contains('port'),
 let paused=false,msgT=0,shown='';
 // message : la taille du texte s'ajuste à la place libre, la durée à sa longueur
 function say(s){lit(s);const m=$('msg'),r=document.createRange();m.textContent=s.replace(/ ([!?:])/g,'\u00a0$1');m.className='on';m.style.fontSize='';msgT=G.clk+1.3+.035*s.length;if(!$('hud').classList.contains('port'))return;r.selectNodeContents(m);let f=parseFloat(getComputedStyle(m).fontSize);for(let b=r.getBoundingClientRect();f>13&&(b.height>m.clientHeight||b.width>m.clientWidth);b=r.getBoundingClientRect())m.style.fontSize=(f-=1.5)+'px'}
-function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),rest=G.but?Math.max(0,Math.ceil(G.but-G.t-1e-6)):Math.floor(G.t),far=run&&(rob?m<70:!!G.but&&rest<=10),port=$('hud').classList.contains('port');
-  $('gapN').textContent=m;$('gapL').textContent=rob?'Police à':'Voleur à';$('tpsL').textContent=G.but?rob?'Tiens encore':'Attrape-le':rob?'Tu tiens':'Il tient';$('tpsN').textContent=chrono(rest);$('gap').classList.toggle('far',far);$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
+// le compteur : en solo, le temps qui sépare du prochain grade (voleur), ou qu'il reste avant de perdre celui-ci (police) ; à deux, le temps à battre
+function compte(rob){if(G.mp)return G.but?[rob?'Tiens encore':'Attrape-le',Math.max(0,Math.ceil(G.but-G.t-1e-6))]:[rob?'Tu tiens':'Il tient',Math.floor(G.t)];
+  const q=paliers(G.lv,rob,P.dif),g=gradeDe(G.t),n=rob?g?g-1:3:g;return n?[`${ORD[n]} grade ${rob?'dans':'encore'}`,Math.max(0,Math.ceil(q[3-n]-G.t-1e-6))]:[rob?'1er grade':'Trop tard',Math.floor(G.t)]}
+function hud(){const rob=G.role==='rob',run=G.mode==='run',cp=!rob&&G.pos&&!G.pos.nu,m=Math.round(gapM()),[lab,rest]=compte(rob),far=run&&(rob?m<70:G.mp?!!G.but&&rest<=10:gradeDe(G.t)===3&&rest<=10),port=$('hud').classList.contains('port');
+  $('gapN').textContent=m;$('gapL').textContent=rob?'Police à':'Voleur à';$('tpsL').textContent=lab;$('tpsN').textContent=chrono(rest);$('gap').classList.toggle('far',far);$('rob').style.left=`calc(13px + (100% - 26px)*${clamp(m/RENF.loin,.13,1).toFixed(3)})`;
   {const r=P.run;$('lat').hidden=!G.mp&&!r;$('lat').textContent=G.mp?`Latence ${Math.round(SY.rtt/2)} ms`:r?(r.lives>1?`${r.lives} vies`:'Dernière vie'):'';$('lat').style.top=port?'':$('gap').offsetTop+$('gap').offsetHeight+6+'px'}
+  {const n=etoiles(),E=$('et').children;for(let i=0;i<6;i++){const v=Math.round(clamp(G.rec-i,0,1)*20)*5+'%',s=E[i].firstChild;if(s.style.width!==v)s.style.width=v;E[i].className=i===n-1&&G.smT>.6?'perd':i===n-1&&n>1&&G.t-G.recT<.35?'neuve':''}$('et').setAttribute('aria-label',`Recherche : ${n} étoile${n>1?'s':''} sur 6`)}
   $('knob').style.bottom=G.lever*100+'%';$('lever').setAttribute('aria-valuenow',Math.round(visee(G.c,G.lever)));if(msgT&&G.clk>msgT){$('msg').className='';msgT=0}
   const sb=$('siren'),live=G.sir>0;sb.className=rob?'horn'+(G.flT>0?' on':G.res?'':' wait'):live?'live'+(G.clk*5%1<.5?' alt':''):G.res>.4?'':'wait';sb.setAttribute('aria-pressed',!!live);sb.setAttribute('aria-label',rob?`Appel de phare, ${G.res} restants`:'Sirène');sb.style.setProperty('--p',plein()?1:(G.t/GAIN.t%1).toFixed(3)); // l'anneau se remplit jusqu'au prochain gain : un appel (voleur) ou 4 s de sirène (police) ; il reste plein quand la réserve est au maximum ; ce qui reste est écrit au milieu
   $('sirN').textContent=rob?G.res:Math.ceil(G.res)+' s';
@@ -2332,10 +2536,10 @@ const bar=(p,j,add)=>`<div class="st">${STAT[j]}<em>${add?'':mesure(p,j).join(' 
 function garage(){show('cars');const r=P.run;$('carP').textContent=r?`Ta partie en cours, au niveau ${r.lv+1}, sera effacée.`:P.side==='rob'?'Une amélioration t’attend chaque fois que tu sèmes la police.':'Une amélioration t’attend après chaque arrestation.';$('carGo').textContent=r?'Effacer et commencer':'Commencer';
  $('carL').innerHTML=CARS.map((c,i)=>`<button class="card" data-c="${i}" aria-pressed="${i===P.car}"><canvas width="264" height="136" aria-hidden="true"></canvas><b>${c.n}</b><small>${c.s}</small><div class="bars">${[0,1,2].map(j=>bar(c.p,j)).join('')}</div></button>`).join('');[...$('carL').querySelectorAll('canvas')].forEach((c,i)=>face(c,i));difs()}
 function difs(){$('dif').innerHTML=DIF.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===P.dif}">${d.n}</button>`).join('')}
-function play(i,re){SY.at=null;SY.st=null;G.stars=0;if(P.run)P.dif=P.run.dif;start(i);paused=false;TR.g=2;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();show('');if(re)return;say(`Niveau ${i+1} : ${G.role==='rob'?'tiens':'attrape-le en'} ${clock(G.but)}`);lit('Sème la police !')}
+function play(i,re){SY.at=null;SY.st=null;G.stars=0;if(P.run)P.dif=P.run.dif;start(i);paused=false;TR.g=2;TR.lim=TR.cut=0;const f=snd.ac;snd.on();if(f)snd.tune();show('');if(re)return;say(`Niveau ${i+1} : ${G.role==='rob'?'tiens':'attrape-le en moins de'} ${clock(paliers(i,G.role==='rob',P.dif)[0])}${G.role==='rob'?' pour le 3e grade':''}`);lit('Sème la police !')}
 /* Fermer l'application en pleine poursuite ne sauve plus une vie et n'en coûte pas : la poursuite en cours est gardée avec la partie (P.run.ec), et « Reprendre la poursuite » la relance au même endroit.
    Gardé : les deux voitures, la circulation, le barrage, les compteurs. Refait : piétons, autre chaussée, traces. Une autre version du jeu ne la reprend pas : le niveau repart du début, sans vie perdue. */
-const VER=$('ver').textContent,SANS=new Set(['L','c','k','th','cars','opp','fx','marks','marks2','pi','pas','piE','ia','mode','mp','role','lv','seed','ahead','behind','f','b','clk','kx','plan','jam']);
+const VER=$('ver').textContent,SANS=new Set(['ren','tt','par','L','c','k','th','cars','opp','fx','marks','marks2','pi','pas','piE','ia','mode','mp','role','lv','seed','ahead','behind','f','b','clk','kx','plan','jam']);
 // copie d'une valeur simple ; undefined si elle ne peut pas être gardée
 const copie=(v,n=0)=>{const t=typeof v;if(v===null||t==='string'||t==='boolean')return v;if(t==='number')return isFinite(v)?v:undefined;if(t!=='object'||n>5||v===G||v===G.th)return;if(Array.isArray(v))return v.map(x=>copie(x,n+1)??null);if(v.constructor!==Object)return;const o={};for(const k in v){const x=copie(v[k],n+1);if(x!==undefined)o[k]=x}return o};
 const fiche=A=>{const o={};for(const k in A)if(!SANS.has(k)){const v=copie(A[k]);if(v!==undefined)o[k]=v}return o};
@@ -2343,13 +2547,13 @@ function garde(){const r=P.run;if(!r||G.mp||G.mode!=='run'||!G.th)return;const c
 const enCours=r=>!!(r&&r.ec&&!r.pend&&r.ec.v===VER&&r.ec.lv===r.lv);
 function reprend(){const r=P.run,q=r.ec;if(!enCours(r))return play(r.lv);delete r.ec;save();play(r.lv,1);Object.assign(G,q.g);Object.assign(G.th,q.t);G.cars=q.c.filter(o=>T[o.kk]&&T[o.kk][o.ki]).map(({kk,ki,...o})=>({...o,k:T[kk][ki]}));G.opp=[];if(surA(G)||rampe(G.e))oppFill(surM(G)?G.u:0);CAM.a=null}
 let choix=-1;
-function finish(){if(G.mp)return mpEnd();const w=G.mode==='won';G.mode='end';w&&snd.fan();ending(w)}
+function finish(){if(G.mp)return mpEnd();const w=G.gr>0;G.mode='end';w&&snd.fan();ending(w)}
 // écran de fin de poursuite. Une arrestation dont l'amélioration n'est pas encore choisie se retrouve ici, même après avoir quitté le jeu.
-function ending(w){const r=P.run,o=!w&&!r,q=w?r&&r.pend||{t:G.t,top:G.top}:{t:G.t,top:G.top},fin=w&&G.lv===LAST;
- const V=P.side==='rob';$('endT').textContent=fin?(V?'Introuvable':'Autoroute dégagée'):w?(V?'Police semée':'Voleur arrêté'):o?'Plus de vie':V?'Arrêté':'Il s’est échappé';
- const cause=V?`La police t’a percuté. Il restait ${clock(Math.max(1,G.but-G.t))} à tenir.`:`Il a tenu ${clock(G.but)}. Tu étais revenu à ${Math.round(G.near0||0)} m de lui.`,L=r?r.lives:0;
- $('endP').textContent=fin?`${V?'Tu as semé la police seize fois':'Les seize voleurs sont arrêtés'} en ${clock(r?r.t:0)} de poursuite, au volant de ${CARS[cur().car].n}, avec ${vies(L)} en réserve.`:w?(q.net?`Aucun accident : une vie de plus. Tu en as ${L}.`:`Tu as ${vies(L)}. Une de plus sans aucun accident.`):o?`${cause} Tu es arrivé au niveau ${G.over?G.over.lv+1:1} sur ${LEVELS.length}. La prochaine partie repart du niveau 1, sans amélioration.`:`${cause} Il te reste ${vies(L)}.`;
- $('res').innerHTML=[[nf(q.t)+' s','Temps'],[Math.round(q.top)+' km/h','Pointe']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');
+function ending(w){const r=P.run,o=!w&&!r,q=w?r&&r.pend||{t:G.t,top:G.top,gr:G.gr,et:G.etM}:{t:G.t,top:G.top,gr:0,et:G.etM},fin=w&&G.lv===LAST;
+ const V=P.side==='rob',pal=paliers(G.lv,V,r?r.dif:P.dif),gr=q.gr||0,fait=V?`Tu as tenu ${clock(q.t)}.`:`Voleur arrêté en ${clock(q.t)}.`;$('endT').textContent=gr?`${ORD[gr]} grade : ${GRADES[P.side][gr]}`:w?'Niveau réussi':'Raté';
+ const cause=`${fait} Pour le 3e grade, il fallait ${V?'tenir':'moins de'} ${clock(pal[0])}.`,L=r?r.lives:0;
+ $('endP').textContent=fin?`${fait} Les seize niveaux sont réussis, dont ${r&&r.g1||0} au 1er grade, au volant de ${CARS[cur().car].n}, avec ${vies(L)} en réserve.`:w?`${fait} ${q.net?`Aucun accident : une vie de plus. Tu en as ${L}.`:`Tu as ${vies(L)}. Une de plus sans aucun accident.`}`:o?`${cause} Tu es arrivé au niveau ${G.over?G.over.lv+1:1} sur ${LEVELS.length}. La prochaine partie repart du niveau 1, sans amélioration.`:`${cause} Il te reste ${vies(L)}.`;
+ $('res').innerHTML=[[nf(q.t)+' s','Temps'],[Math.round(q.top)+' km/h','Pointe'],[`<u>${'★'.repeat(q.et||1)}</u>`,'Recherche']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')+`<ul>${pal.map((s,i)=>`<li${gr&&gr<=3-i?' class="ok"':''}><b>${ORD[3-i]}</b> ${V?'':'< '}${chrono(s)}</li>`).join('')}</ul>`;
  choix=-1;const up=w&&r&&!fin;$('ups').hidden=!up;$('next').hidden=!up;if(up){upUi();$('next').disabled=true;$('next').textContent=`Niveau ${r.lv+2} : ${LEVELS[r.lv+1].n}`}
  if(fin){P.run=null;save()}
  $('swap').hidden=true;$('again2').hidden=!!up;$('again2').textContent=P.run?'Rejouer le niveau':'Nouvelle partie';$('again2').classList.add('go');$('home2').textContent='Menu';show('end')}
@@ -2442,7 +2646,7 @@ function mpQuit(){SY.close();NET.send({t:'bye'});if(window.GB)GB.close();home()}
 /* Chaque appareil calcule sa propre voiture et envoie sa route, sa position et ses intentions ; l'autre la fait avancer entre deux messages.
    L'appareil de la police calcule aussi le trafic autour des DEUX voitures, les chocs, la capture et la carte. */
 let nEnv=0;const n1=v=>Math.round(v*10)/10,etat=()=>[G.e,n1(G.u),n1(G.x),n1(G.v),+(lean(G)).toFixed(3),+Math.max(G.bk||0,G.spin?.9:(G.dr||0)*.9).toFixed(2),G.lane,G.sel||'',G.sir?1:0,G.out?1:0,n1(G.s),G.apN||0,G.apC||''];
-const okLien=e=>e==='M'||typeof e==='string'&&(/^[XINEOmxi]\d{1,3}$/.test(e)||/^n\d{1,3}$/.test(e)||/^[VWCDYABvwy]\d{1,3}\.[01]$/.test(e)||/^Q\|(R\d{1,3}|[VWZ]\d{1,3}\.[01])\|[SNEWXI]\|[SNEWIX](\|([rs1t]|c-?\d{1,3}_-?\d{1,3}|g-?\d{1,3}_-?\d{1,3}_\d{1,3}_-?\d{1,3}_[01]))?$/.test(e));
+const okLien=e=>e==='M'||typeof e==='string'&&(/^[XINEOmxi]\d{1,3}$/.test(e)||/^n\d{1,3}$/.test(e)||/^[VWCDYABvwy]\d{1,3}\.[01]$/.test(e)||/^Q\|(R\d{1,3}|[VWZ]\d{1,3}\.[01])\|[SNEWXI]\|[SNEWIX](\|([rs1t]|c-?\d{1,3}_-?\d{1,3}|g-?\d{1,3}_-?\d{1,3}_\d{1,3}_-?\d{1,3}_[0-3]))?$/.test(e));
 // recale l'autre voiture sur ce qu'elle annonce, en gardant la trace de son trajet
 function recale(t,q){if(!okLien(q[0])||!isFinite(q[1]))return;const late=clamp(SY.rtt/2,0,250)/1000,e=q[0],u0=clamp(+q[1],0,1e7),u=u0+vsol(clamp(+q[3],0,400),defil(e,u0))*late;
  if(e!==t.e&&inverse(t.e,e)){retourne(t);t.u=t.ent=u;t.rot=tourne(t.rot+PI)}
@@ -2459,21 +2663,25 @@ function human(dt){const t=G.th;suisLe(t,dt);
 // piétons et vélos reçus de la police : glissent jusqu'à leur place annoncée
 function recoitPi(L){const M=new Map(G.pi.map(p=>[p.id,p]));G.pi=[];for(const[id,ty,e,u,x,st,c,d,a,cx]of L){if(!okLien(e)||!isFinite(u)||!isFinite(x))continue;let p=M.get(id);if(!p||p.e!==e)p=usager(ty?1:0,e,u,x,{id,tu:u,tx:x});if(p.st!==st)p.t=0;const w=.1;p.vu2=clamp((u-p.tu)/w,-900,900);p.vx2=clamp((x-p.tx)/w,-400,400);Object.assign(p,{tu:u,tx:x,st,c:clamp(c|0,0,7),d:d<0?-1:1,ta:+a||0,cx});G.pi.push(p)}}
 function glissePi(dt){for(const p of G.pi){const q=Math.min(1,dt*12),u=p.u,x=p.x;p.t+=dt;p.tu+=(p.vu2||0)*dt*.5;p.tx+=(p.vx2||0)*dt*.5;p.u+=(p.tu-p.u)*q;p.x+=(p.tx-p.x)*q;p.a+=((p.ta||0)-p.a)*q;p.s+=(Math.abs(p.u-u)*(p.ty?.22:1)+Math.abs(p.x-x))*.05}}
-function cliStep(dt,run){const t=G.th;suisLe(t,dt);glissePi(dt);t.r=ecart(G,t);const a=lieu(G.e,G.u,G.x),b=lieu(t.e,t.u,t.x);t.d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+function cliStep(dt,run){const t=G.th;suisLe(t,dt);glissePi(dt);glisseRen(dt);t.r=ecart(G,t);const a=lieu(G.e,G.u,G.x),b=lieu(t.e,t.u,t.x);t.d=Math.hypot(a[0]-b[0],a[1]-b[1]);
  for(const c of G.net.values()){const q=c.du*Math.min(1,dt*8);c.u+=vitS(c)*c.d*dt+q;c.du-=q;c.x+=(c.tx-c.x)*Math.min(1,dt*14);c.rot+=(c.trot-c.rot)*Math.min(1,dt*14)}G.cars=[...G.net.values()];
  if(run)G.near0=Math.min(G.near0,gapM());oppStep(dt);if(G.e!=='M'&&devant(G,2800).some(z=>z.e==='M')&&G.pm!==G.e){G.pm=G.e;oppFill(cel(+G.e.slice(1)||0).um)}fumees(dt)}
 function netTick(dt){if(paused||G.mode==='end')return;sendT+=dt;if(sendT<.05)return;sendT=0;
  if(G.mp==='cli')return NET.send({t:'i',q:etat(),f:Math.round(G.ahead),h:Math.round(G.behind||400)});
  const t=G.th,pr=c=>c.e===t.e?c.u-t.u>-1300&&c.u-t.u<2300:(c.pq=lieu(c.e,c.u),Math.hypot(c.pq[0]-t.px,c.pq[1]-t.py)<2400);{const p=lieu(t.e,t.u);t.px=p[0];t.py=p[1]}
- NET.send({t:'s',T:n1(G.t),n:n1(G.near0),z:n1(SY.sirAt),m:G.mode,q:etat(),r:G.nrl,b:G.bar?(({id,ty,e,u,l,n,nd,i,o})=>[id,ty,e,Math.round(u),l,n,nd,i,o])(G.bar):0,e:evs,
+ NET.send({t:'s',T:n1(G.t),n:n1(G.near0),z:n1(SY.sirAt),m:G.mode,w:Math.round(G.rec*100),q:etat(),r:G.nrl,b:G.bar?(({id,ty,e,u,l,n,nd,i,o,g})=>[id,ty,e,Math.round(u),l,n,nd||0,i||0,o||0,g])(G.bar):0,p:G.ren.map(o=>[o.id,o.mo,o.e,Math.round(o.u),n1(o.x),n1(o.v),+(o.rot||0).toFixed(2),o.braking?1:0]),e:evs,
   c:G.cars.filter(pr).map(c=>[c.id||(c.id=nid++),c.ki??(c.ki=KINDS.indexOf(c.k)),c.e,Math.round(c.u),n1(c.x),n1(c.v),+(c.rot||0).toFixed(2),(c.braking?1:0)+(c.hit?2:0)+(c.to>=0?(c.to>c.lane?4:8):0)+(c.jam?16:0)+(c.d<0?32:0)+(c.bl||c.bord>0?64:0)]),
   ...(nEnv++&1?{g:G.pi.filter(p=>{const q=lieu(p.e,p.u);return Math.hypot(q[0]-t.px,q[1]-t.py)<1900}).map(p=>[p.id,p.ty,p.e,Math.round(p.u),n1(p.x),p.st,p.c,p.d,+(p.a||0).toFixed(2),p.cx||1])}:{})});evs=[]}
+// les voitures de renfort, calculées par l'appareil de la police : le voleur les fait avancer entre deux messages
+function recoitRen(L){const M=new Map(G.ren.map(o=>[o.id,o])),late=clamp(SY.rtt/2,0,250)/1000,N=[];for(const[id,mo,e,u,x,v,ro,b]of L.slice(0,9)){if(!RV[mo]||!okLien(e)||![u,x,v,ro].every(isFinite))continue;const w=u+vsol(clamp(v,0,400),defil(e,u))*late;let o=M.get(id);if(!o||o.e!==e)o={id,mo,k:RV[mo].S,e,u:w,x,rot:ro,du:0,d:9999,sir:1};o.du=w-o.u;if(Math.abs(o.du)>400){o.u=w;o.du=0}o.tx=x;o.trot=ro;o.v=v;o.braking=b?1:0;if(!o.dit&&o.d<2400&&v>40){const z=vue(G.e,o);if(z&&(z.d||1)<0&&z.u>G.u){o.dit=1;say(mo>3?'L’armée en face !':'Police en face !')}}N.push(o)}G.ren=N}
+function glisseRen(dt){const b=lieu(G.e,G.u,G.x);for(const o of G.ren){const q=o.du*Math.min(1,dt*8);o.u+=vitS(o)*dt+q;o.du-=q;o.x+=(o.tx-o.x)*Math.min(1,dt*14);o.rot+=tourne(o.trot-o.rot)*Math.min(1,dt*14);const a=lieu(o.e,o.u,o.x);o.d=Math.hypot(a[0]-b[0],a[1]-b[1])}}
 function mpRecv(o){if(o.t==='q')return NET.send({t:'r',a:o.a,b:Math.round(performance.now()*100)/100});if(o.t==='r')return SY.pong(o);if(o.t==='v'){const n=!peerV;peerV=String(o.v||'?');if(n)NET.send({t:'v',v:VER});return}if(o.t==='go')return o.v!==VER?mpLost(AUTREV):mpStart(o.cop,o.lv,o.d,o.at,o.mt,o.m,o.but);if(o.t==='bye')return mpLost('L’autre joueur a quitté la partie.');if(o.t==='pz')return pause(o.p,1);
  if(o.t==='i'&&G.mp==='host'&&G.th&&o.q){const t=G.th;t.f=clamp(+o.f||1150,300,2200);t.b=clamp(+o.h||700,150,1500);recale(t,o.q);return}
  if(o.t!=='s'||G.mp!=='cli'||G.mode==='end'||!o.q)return;
  const t=G.th,z=t.sir;if(Math.abs(G.t-o.T)>.3)G.t=o.T;SY.sirAt=o.z||0;recale(t,o.q);if(t.sir&&!z)G.sirT=0;
  if(G.mode==='run'){if(o.r>G.nrl){G.nrl=o.r;say('Ils t’ont retrouvé !')}
-  if(Array.isArray(o.b)&&o.b[0]>(G.nob||0)){const[id,ty,e,u,l,n,nd,i,s]=o.b;if('hbr'.includes(ty)&&okLien(e)&&(e==='M'||deux(e))&&isFinite(u)&&n>=1&&n<=4&&(ty!=='r'||nd&&i&&s))arme({id,ty,e,u,l,n,nd,i,o:s})}}
+  if(Array.isArray(o.b)&&o.b[0]>(G.nob||0)){const[id,ty,e,u,l,n,nd,i,s,g]=o.b;if('hbr'.includes(ty)&&okLien(e)&&(e==='M'||deux(e))&&isFinite(u)&&n>=1&&n<=4&&(ty!=='r'||nd&&i&&s))arme({id,ty,e,u,l,n,nd,i,o:s,g})}
+  if(isFinite(o.w)){const r=clamp(o.w/100,1,ETOILES);if(r<=G.rec-.9)say('Semés : une étoile de moins !');G.rec=r}if(Array.isArray(o.p))recoitRen(o.p)}
  const seen=new Set,late=clamp(SY.rtt/2,0,250)/1000;for(const[id,k,e,u,x,v,ro,fl]of o.c){if(!okLien(e)||!KINDS[k])continue;seen.add(id);let c=G.net.get(id);const d=fl&32?-1:1,w=u+vsol(v,defil(e,u)*(d<0?.35:1))*d*late;if(!c||c.e!==e){c={k:KINDS[k],e,d,u:w,x,rot:ro,du:0,lane:0,to:-1};G.net.set(id,c)}c.du=w-c.u;if(Math.abs(c.du)>400){c.u=w;c.du=0}c.tx=x;c.trot=ro;c.lane=e==='M'?clamp(Math.round(x/92)+1,0,3):x<0?0:1;c.v=v;c.braking=fl&1;c.hit=fl&2?1:0;c.bl=fl&64?1:0;
   c.to=fl&4?c.lane+1:fl&8?c.lane-1:-1;if(fl&16&&c.e===G.e&&c.u-G.u<G.ahead+240){if(G.role!=='rob'&&c.u>G.u&&G.t>(G.sj||0))say('Bouchon !');G.sj=G.t+2.5}}
  for(const id of G.net.keys())if(!seen.has(id))G.net.delete(id);
@@ -2487,7 +2695,7 @@ function mpRecv(o){if(o.t==='q')return NET.send({t:'r',a:o.a,b:Math.round(perfor
 function mpEnd(){const w=G.mode==='won',cop=G.role==='cop',T=n1(G.t),dec=t=>t<60?nf(t)+' s':clock(t),m1=DU.m===1;G.mode='end';$('ups').hidden=true;$('next').hidden=true;$('swap').hidden=true;$('again2').hidden=false;$('again2').classList.add('go');$('home2').textContent='Quitter';
  if(m1){DU.tenu=T;$('endT').textContent=cop?`Il a tenu ${dec(T)}`:`Tu as tenu ${dec(T)}`;$('endP').textContent=cop?`Manche 2 : c’est toi le voleur. Tiens plus longtemps que ${dec(T)} pour gagner.`:`Manche 2 : c’est toi la police. Attrape l’autre voleur avant ${dec(T)} pour gagner.`;$('again2').textContent='Manche 2';if(w)snd.fan()}
  else{const g=w;/* le second voleur a tenu : il gagne ; percuté avant : c'est le premier, maintenant dans la police */$('endT').textContent=g?'Tu as gagné !':'Tu as perdu';const moi=cop?DU.but:T,lui=cop?T:DU.but;$('endP').textContent=(cop?!w:w)?(cop?`En voleur, tu avais tenu ${dec(DU.but)}. L’autre joueur a tenu plus longtemps.`:`L’autre joueur avait tenu ${dec(DU.but)}. Tu as tenu plus longtemps.`):`En voleur, tu as tenu ${dec(moi)}, l’autre joueur ${dec(lui)}.`;$('again2').textContent='Revanche';if(g)snd.fan()}
- $('res').innerHTML=[[dec(T),m1?'Temps à battre':'Durée'],[Math.round(G.top)+' km/h','Pointe']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');show('end')}
+ $('res').innerHTML=[[dec(T),m1?'Temps à battre':'Durée'],[Math.round(G.top)+' km/h','Pointe'],[`<u>${'★'.repeat(G.etM||1)}</u>`,'Recherche']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('');show('end')}
 function mpLost(m){SY.close();if(window.GB)GB.close();home();duo(m)}
 // salon : créer, rejoindre, choisir son rôle
 function duo(m){show('duo');const L=$('duoL'),W=!!GB.wifiJoin,t=x=>{const e=document.createElement('span');e.textContent=x;L.append(e)},b=(t,f,go,c)=>{const x=document.createElement('button');x.className='btn'+(go?' go':'')+(c?' '+c:'');x.textContent=t;x.onclick=f;L.append(x);return x};L.textContent='';L.classList.add('grp');$('duoT').textContent='À deux';
@@ -2499,7 +2707,7 @@ function duo(m){show('duo');const L=$('duoL'),W=!!GB.wifiJoin,t=x=>{const e=docu
 function pickDev(j){let l;try{l=JSON.parse(j)}catch(e){}if(!Array.isArray(l))return;const L=$('duoL'),b=(t,f)=>{const x=document.createElement('button');x.className='btn';x.textContent=t;x.onclick=f;L.append(x)};L.textContent='';L.classList.remove('grp');$('duoP').textContent=l.length?'Choisis l’appareil qui a créé la partie :':'Aucun appareil associé. Associe les deux appareils dans les réglages Bluetooth, puis reviens ici.';for(const d of l)b(d.n,()=>{wait('Connexion à '+d.n+'…');GB.join(d.a)});b('Réglages Bluetooth',()=>GB.settings());b('Actualiser',()=>pickDev(GB.devices()))}
 function wait(m){$('duoL').textContent='';$('duoL').classList.remove('grp');$('duoP').textContent=m}
 function lobby(boss){show('duo');$('duoT').textContent='Connecté';$('duoL').textContent='';$('duoL').classList.remove('grp');if(!boss)return wait('Connecté'+(peer?' à '+peer:'')+'. L’autre joueur choisit le niveau, la météo et les rôles.');
- const L=$('duoL');$('duoP').textContent='Choisis le niveau, la météo, puis ton rôle. Deux manches : le voleur tient le plus longtemps possible sans être percuté, puis vous inversez les rôles. Celui qui a tenu le plus longtemps a gagné. Les renforts de la police arrivent tout seuls, de plus en plus vite.';
+ const L=$('duoL');$('duoP').textContent='Choisis le niveau, la météo, puis ton rôle. Deux manches : le voleur tient le plus longtemps possible sans être percuté, puis vous inversez les rôles. Celui qui a tenu le plus longtemps a gagné. Plus le voleur fait de dégâts, plus la police envoie du monde, jusqu’à l’armée.';
  const m=document.createElement('select'),s=document.createElement('select'),mets=()=>{const v=m.value;m.innerHTML=`<option value="-1">Météo du niveau : ${TEMPS[LEVELS[s.value].w].toLowerCase()}</option>`+TEMPS.map((n,i)=>`<option value="${i}">${n}</option>`).join('');m.value=v||-1};m.id='duoMt';s.id='duoLv';m.className=s.className='btn';s.setAttribute('aria-label','Niveau');m.setAttribute('aria-label','Météo');s.onchange=mets;s.innerHTML=LEVELS.map((l,i)=>`<option value="${i}">${i+1}. ${l.n}</option>`).join('');mets();L.append(s,m);for(const[t,c]of[['Je suis la police',true],['Je suis le voleur',false]]){const x=document.createElement('button');x.className='btn go';x.textContent=t;x.onclick=()=>{if(peerV!==VER)return mpLost(AUTREV);G.lv=+s.value;G.mt=+m.value;mpGo(c)};L.append(x)}}
 $('two').onclick=()=>duo();$('duoX').onclick=()=>{SY.close();if(window.GB)GB.close();home()};
 $('maj').onclick=()=>{if(neuve>0)return;neuve=0;majF='';majUi()};
@@ -2537,7 +2745,7 @@ function cine(dt){const p=PLANS[CI.i];CI.q+=dt;G.clk+=dt;const q=CI.q;
 function home(){$('intro').hidden=true;paused=false;const r=P.run;G.lv=r?r.lv:0;attract();if(snd.ac&&snd.cur!==G.L.look)snd.tune();const e=(c,x)=>{const q=P.side===c?P.run:P.alt.run;$(x).textContent=q?`Niveau ${q.lv+1}, ${vies(q.lives)}`:`Seize niveaux, ${vies(LIVES)}`};e('cop','etC');e('rob','etR');if(r)P.dif=r.dif;
   const V=$('camps').querySelectorAll('canvas');face(V[0],(P.side==='cop'?cur():P.alt.run||{car:1}).car,POL);face(V[1],(P.side==='rob'?cur():P.alt.run||{car:1}).car,VOL);for(const x of $('camps').children)x.setAttribute('aria-pressed',x.dataset.c===P.side);
   const at=r?r.lv+(r.pend?1:0):-1,b=P.rec[P.dif],d=DIF[P.dif].n;$('lv').innerHTML=LEVELS.map((l,i)=>`<li class="${i<at?'done':i===at?'now':''}"${i===at?' aria-current="step"':''}><b>${i+1}</b><span>${l.n}</span></li>`).join('');
-  $('saveP').textContent=(r?`${CARS[r.car].n} · ${d} · ${clock(r.t)} de poursuite. `:'')+(b?`Record en ${d.toLowerCase()} : ${b.lv>LAST?`les seize niveaux en ${clock(b.t)}`:`${b.lv} niveau${b.lv>1?'x':''} réussi${b.lv>1?'s':''}`}.`:'');
+  $('saveP').textContent=(r?`${CARS[r.car].n} · ${d} · ${clock(r.t)} de poursuite. `:'')+(b?`Record en ${d.toLowerCase()} : ${b.lv>LAST?'les seize niveaux':`${b.lv} niveau${b.lv>1?'x':''} réussi${b.lv>1?'s':''}`}${b.g1?`, dont ${b.g1} au 1er grade`:''}.`:'');
   $('cont').hidden=!r;$('newG').classList.toggle('go',!r);if(r)$('cont').textContent=r.pend?(r.lv<LAST?'Choisir l’amélioration':'Voir le résultat'):enCours(r)?'Reprendre la poursuite':`Continuer : niveau ${r.lv+1}`;show('home')}
 $('camps').onclick=e=>{const b=e.target.closest('button');if(b){snd.on();camp(b.dataset.c);home()}};
 $('inX').onclick=e=>{e.stopPropagation();home()};$('intro').onclick=()=>home();$('intB').onclick=()=>intro();$('spB').onclick=()=>intro();
