@@ -188,7 +188,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 85</small></h1>
+  <h1>Gyrophare <small id="ver">version 86</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -588,8 +588,8 @@ function ligne(P){const h=[],n=[];for(let i=1;i<P.length;i++){const dx=P[i][0]-P
  const c=chemin(P[0][0],-P[0][1],h[0]);let v=0;for(let i=0;i<n.length;i++){if(i===n.length-1){c.dr(n[i]-v);break}const t=tourne(h[i+1]-h[i]),q=Math.tan(Math.abs(t)/2);let T=(P[i+1][2]||1000)*q;T=Math.min(T,n[i]*.49,n[i+1]*.49);c.dr(n[i]-v-T);if(q>1e-4)c.tr(t,T/q);v=T}return c}
 const RS={seed:null,lien:new Map,nd:new Map,cel:[],gen:new Map,dec:new Map,gros:new Map,th:new Map,ob:new Map};
 function carte(){if(RS.seed===G.seed)return;RS.seed=G.seed;for(const k of['lien','nd','gen','dec','gros','th','ob'])RS[k].clear();RS.cel=[]}
-const deux=e=>'NEOVWCDYABnvwy'.includes(e[0]),VX={M:[-92,0,92,VOIE],d:[-46,46],s:[0],m:[-92,0,92],r:[-45,45]},rampe=e=>'XIxi'.includes(e[0]),rampeX=e=>e[0]==='x'||e[0]==='i',voies=e=>e==='M'?VX.M:e[0]==='m'?VX.m:deux(e)?VX.d:rampeX(e)?VX.r:VX.s,lx=A=>voies(A.e)[A.lane]??0;
-const NOM={M:'Autoroute',m:'Autoroute',I:'Autoroute',X:'Bretelle',x:'Autoroute',i:'Bretelle',N:'Nationale',O:'Nationale',E:'Centre-ville',V:'Boulevard',D:'Boulevard',C:'Rocade',W:'Rocade',A:'Route de l’est',B:'Rocade',Y:'Route de l’est',n:'Nationale sud',v:'Boulevard sud',w:'Rocade sud',y:'Route sud'};
+const deux=e=>'NEOVWCDYABnvwy'.includes(e[0]),VX={M:[-92,0,92,VOIE],d:[-46,46],s:[0],m:[-92,0,92],r:[-45,45]},rampe=e=>'XIxi'.includes(e[0]),rampeX=e=>e[0]==='x'||e[0]==='i',voies=e=>e==='M'?VX.M:e[0]==='m'?VX.m:deux(e)?VX.d:rampeX(e)?VX.r:VX.s,lx=A=>A.e[0]==='m'&&A.lane===3?-VOIE:voies(A.e)[A.lane]??0; // sur « m », la file 3 est la voie d'accélération, prise à l'envers
+const NOM={M:'Autoroute',m:'Autoroute',I:'Autoroute',X:'Bretelle',x:'Bretelle',i:'Bretelle',N:'Nationale',O:'Nationale',E:'Centre-ville',V:'Boulevard',D:'Boulevard',C:'Rocade',W:'Rocade',A:'Route de l’est',B:'Rocade',Y:'Route de l’est',n:'Nationale sud',v:'Boulevard sud',w:'Rocade sud',y:'Route sud'};
 // VAUT : vitesse que tiennent les virages d'autoroute, par temps sec (km/h) ; leur rayon en est déduit
 const VAUT=195;
 // une tranche d'autoroute : o = distance au début, ue = la sortie, um = l'entrée
@@ -618,15 +618,16 @@ function noeud(id){let n=RS.nd.get(id);if(n)return n;const t=id[0],[k,j=0]=id.sl
   :[...ns('Y'),['W',270,46,'A'+jk,'B'+jk]];
  const c=true,R=t==='R'?300:250,F=0,hc=t==='R'?450:390,d={R:800,V:640,W:640,Z:900}[t];
  n={id,c,R,F,x:{R:XN,V:XV,W:XW,Z:XZ}[t]+(h(3)-.5)*d,n:k*CEL+RN0+(h(4)-.5)*(t==='R'?500:200),b:{}};n.y=-n.n;
- for(const[i,g,a,e,s]of b)n.b[i]={i,b:g*PI/180,a,in:e,out:s,h:c?hc:Math.sqrt((n.R+n.F)**2-(a+n.F)**2),f:c?0:Math.asin((a+n.F)/(n.R+n.F))};
+ for(const[i,g,a,e,s]of b)n.b[i]={i,b:g*PI/180,a,in:e,out:s,outx:i==='X'?'x'+k:'',h:c?hc:Math.sqrt((n.R+n.F)**2-(a+n.F)**2),f:c?0:Math.asin((a+n.F)/(n.R+n.F))};
  RS.nd.set(id,n);return n}
 // où mène un lien : [croisement, branche par laquelle on arrive]
 function bout(e){const t=e[0];if('MIQmx'.includes(t))return null;if(t==='i')return['R'+e.slice(1),'I'];const s=e.slice(1),[k,j]=s.split('.').map(Number);
  return sens(e)<0?[(t==='n'?'R':t==='y'?'Z':t.toUpperCase())+s,'N']:t==='X'?['R'+k,'X']:t==='N'?['R'+(k+1),'S']:t==='E'?[`V${k}.0`,'W']:t==='O'?['R'+k,'E']:'VWY'.includes(t)?[(t==='Y'?'Z':t)+`${k+1}.0`,'S']:t==='C'?['W'+s,'W']:t==='A'?['Z'+s,'W']:t==='B'?['W'+s,'E']:['V'+s,'E']}
 // les sorties d'un croisement, de la plus à droite à la plus à gauche (l'ordre où on les rencontre dans un rond-point)
 function sorties(nid,i){const n=noeud(nid);n.s=n.s||{};if(n.s[i])return n.s[i];const A=n.b[i],l=[];for(const B of Object.values(n.b))if(B.out&&B.i!==i){let q=(A.b-A.f-B.b-B.f)%TOUR;if(q<0)q+=TOUR;l.push({i:B.i,q,out:B.out,dev:Math.abs(tourne(B.b-A.b-PI))})}l.sort((a,b)=>a.q-b.q);return n.s[i]=l}
-// les mêmes, plus la route d'où l'on vient : un rond-point permet de repartir en sens inverse
-function branches(nid,i){const n=noeud(nid),A=n.b[i];if(n.c||!A.out||!A.in&&i!=='I')return sorties(nid,i);n.t=n.t||{};return n.t[i]||(n.t[i]=[...sorties(nid,i),{i,q:TOUR-2*A.f,out:A.out,dev:PI,ret:1}])}
+/* branches : toutes les routes qu'on peut choisir. Au carrefour, les sorties, plus la sortie d'autoroute remontée à contre-sens (outx) : toutes les routes se prennent dans les deux sens (l'utilisateur, 28 décembre 2026).
+   Seul un geste la choisit : jamais par défaut, et ni le trafic ni le voleur du jeu n'y vont d'eux-mêmes (sorties). Au rond-point, plus la route d'où l'on vient. */
+function branches(nid,i){const n=noeud(nid),A=n.b[i];if(n.c){n.t=n.t||{};if(!n.t[i]){const X=Object.values(n.b).filter(B=>B.outx&&B.i!==i).map(B=>({i:B.i,q:tourR(A.b-B.b),out:B.outx,dev:Math.abs(tourne(B.b-A.b-PI))}));n.t[i]=[...sorties(nid,i),...X].sort((a,b)=>a.q-b.q)}return n.t[i]}if(!A.out||!A.in&&i!=='I')return sorties(nid,i);n.t=n.t||{};return n.t[i]||(n.t[i]=[...sorties(nid,i),{i,q:TOUR-2*A.f,out:A.out,dev:PI,ret:1}])}
 const defaut=e=>{const b=bout(e);if(!b)return null;return sorties(...b).reduce((a,c)=>c.dev<a.dev?c:a).i};
 /* Le panneau bleu « Autoroute » des ronds-points et des carrefours (choix de l'utilisateur). versAuto : la route à prendre pour rejoindre l'autoroute au plus court.
    Rond-point : la même d'où qu'on arrive. Carrefour : selon la route i d'où l'on vient, car on ne peut pas y repartir en arrière ; sans i, la meilleure de toutes. */
@@ -647,7 +648,7 @@ function traverse(n,A,B,s=1,large){const th=A.b+PI,x=n.x+Math.sin(A.b)*A.h+Math.
 const porte=(n,i)=>{const B=n.b[i];return[n.x+Math.sin(B.b)*B.h,n.n+Math.cos(B.b)*B.h]};
 function lien(id){let l=RS.lien.get(id);if(l)return l;const t=id[0];let c,x={};
  if(t==='Q'){const[,n,i,o,tr='']=id.split('|'),N=noeud(n),A=N.b[i],B=N.b[o],th=A.b+PI;if(tr[0]==='c')return lienC(id,N,i,o,tr);if(tr[0]==='g')return lienG(id,N,i,o,tr);if(tr==='t')c=traverse(N,A,B,1,1);else if(N.c)c=traverse(N,A,B);else if(tr==='r'||tr==='s')return lienR(id,N,A,tr);else c=chemin(N.x+Math.sin(A.b)*A.h+Math.cos(th)*A.a,N.y-Math.cos(A.b)*A.h+Math.sin(th)*A.a,th).tr(PI/2-A.f,N.F).tr(-branches(n,i).find(s=>s.i===o).q-(tr?TOUR:0),N.R).tr(PI/2-B.f,N.F);
-  l={id,p:c.p,L:c.L,out:B.out,ao:B.a,cut:N.c||tr==='t'?0:c.p[c.p.length-1].u,n,i,o,tr,R:N.c||tr==='t'?0:N.R,u0:N.c||tr==='t'?0:c.p[1].u}}
+  l={id,p:c.p,L:c.L,out:B.out||B.outx,ao:B.a,cut:N.c||tr==='t'?0:c.p[c.p.length-1].u,n,i,o,tr,R:N.c||tr==='t'?0:N.R,u0:N.c||tr==='t'?0:c.p[1].u}}
  else if(t==='m'||rampeX(id)||sens(id)<0){const o=t==='m'?cel(+id.slice(1)):lien(jum(id));l={id,L:o.L,p:envers2(o.p)}}
  else{const s=id.slice(1),[k,j=0]=s.split('.').map(Number),y=k*CEL,h=q=>hash(k*11+j*5+q,310+(INV[t]||t).charCodeAt(0)),r=(a,b,q)=>a+(b-a)*h(q),sg=h(0)<.5?1:-1;
   if(t==='X'){const N=noeud('R'+k),q=N.b.X.h,s=Math.sin(PI/3);c=ligne([[VOIE,y+3600],[VOIE,y+4250,r(1300,1700,1)],[N.x-2600*s,N.n-1300,r(560,760,2)],[N.x-q*s,N.n-q/2]])}
@@ -713,7 +714,7 @@ function lieu(e,u,x=0){const[p,s]=morceau(e,u),a=p.a+p.k*s,X=p.k?p.x+(Math.cos(p
 const autour=(A,dx=0,dr=0)=>{const q=lieu(A.e,A.u,A.x+dx),a=q[2]+(A.d<0?PI:0);return[q[0]+Math.sin(a)*dr,q[1]-Math.cos(a)*dr,a]};
 // le prochain changement de route, selon la file ou la sortie choisie
 function suiv(A){const e=A.e,t=e[0];if(t==='M'){if(A.lane!==3)return null;const c=celA(A.u);return A.u>=c.ue-BRET&&A.u<=c.ue?{at:c.ue,to:'X'+c.k,v0:0,dx:-VOIE,lane:0}:null}
- const l=lien(e);if(t==='m'){const k=+e.slice(1);return k>1?{at:l.L,to:'m'+(k-1),v0:0,dx:0,lane:A.lane}:null}if(t==='x'){const k=e.slice(1);return{at:l.L,to:'m'+k,v0:fond('m'+k)-cel(+k).ue,dx:-VOIE,lane:0}}if(t==='I')return{at:l.L,to:'M',v0:cel(+e.slice(1)).um,dx:VOIE,lane:3};if(t==='Q')return{at:l.L,to:l.out,v0:0,dx:l.ao,lane:deux(l.out)||rampeX(l.out)?1:0};
+ const l=lien(e);if(t==='m'){const k=+e.slice(1);if(A.lane===3){const at=l.L+cel(k).o-cel(k).um;return A.u<=at+400?{at,to:'i'+k,v0:0,dx:VOIE,lane:1}:null}return k>1?{at:l.L,to:'m'+(k-1),v0:0,dx:0,lane:A.lane}:null}if(t==='x'){const k=e.slice(1);return{at:l.L,to:'m'+k,v0:fond('m'+k)-cel(+k).ue,dx:-VOIE,lane:0}}if(t==='I')return{at:l.L,to:'M',v0:cel(+e.slice(1)).um,dx:VOIE,lane:3};if(t==='Q')return{at:l.L,to:l.out,v0:0,dx:l.ao,lane:deux(l.out)||rampeX(l.out)?1:0};
  const b=bout(e);return{at:l.L,to:`Q|${b[0]}|${b[1]}|${A.sel||defaut(e)}`,v0:0,dx:deux(e)?-46:0,lane:0}}
 // la route devant une voiture, sur D unités : [{e, a → b, s = distance de la voiture au point a, dx = décalage de l'axe d'une route à l'autre}]
 function devant(A,D){const r=[];let a={e:A.e,u:A.u,lane:A.lane,sel:A.sel},s=0,dx=0,d0=0;for(let i=0;i<7&&s<D;i++){const n=suiv(a),b=n?n.at:a.u+D-s+1;r.push({e:a.e,a:a.u,b,s,dx,d0});d0=dx;s+=b-a.u;if(!n)break;dx+=n.dx;a={e:n.to,u:n.v0,lane:n.lane,sel:defaut(n.to)}}return r}
@@ -741,7 +742,7 @@ function fonce(A,n){if(n.to[0]!=='Q'||A.fan||G.mp&&A===G.th||G.mode==='menu')ret
 /* La ligne jaune change de voie par une courbe, en passant d'une route à l'autre (sortie d'un rond-point pris à contre-sens, carrefour abordé par la voie de gauche…). La voiture, elle, y va en tournant ses roues.
    d : écart au départ, L : longueur de la courbe (celle que la voiture suit vraiment, d'après sa vitesse au sol vs : voir tests/v25/trait.mjs), u : son début, m : sa pente au départ. */
 const rangeL=(d,e,vs)=>Math.min(Math.max(vs*(.45+.0014*Math.abs(d)),3.7*Math.abs(d)),e==='M'?1e9:Math.max(150,lien(e).L*.8)),rangeX=(r,u)=>{const t=(u-r.u)/r.L;return r.d*(1-douce(t))+(r.m||0)*r.L*t*(1-t)**2},
- cibleX=(A,e,u)=>deux(e)?46:rampeX(e)?VX.r[1]:e==='M'?VX.M[3]:e[0]==='m'?VX.m[A.lane]??0:e[0]==='Q'&&A.vi?voieQ({e,u,vi:1,vp:A.vp}):0;
+ cibleX=(A,e,u)=>deux(e)?46:rampeX(e)?VX.r[1]:e==='M'?VX.M[3]:e[0]==='m'?lx({e,lane:A.lane}):e[0]==='Q'&&A.vi?voieQ({e,u,vi:1,vp:A.vp}):0;
 // le chemin que la voiture va suivre, en partant d'elle, jusqu'à la route choisie : toujours d'un seul trait
 function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&!A.dem.gd&&A.e[0]==='Q'?A.dem:null;let B=A,d=0,deb=0;const pt=(e,u,x)=>{const w=lieu(e,u,x);p.lineTo(w[0],w[1])};{const w=lieu(A.e,A.u,A.x);p.moveTo(w[0],w[1])}
   if(A.dem&&A.dem.bo){let u=A.u,x=A.x;for([u,x]of CO.trajet(A,A.dem))pt(A.e,u,x);const e=envers(A),v=fondA(A)-u,c=A.dem.so?VX.M[3]:surA(A)?VX.m[fileD(-x)]:cibleX(A,e,v),r={u:v,d:-x-c,L:rangeL(-x-c,e,200)};for(let s=25;s<620;s+=25)pt(e,v+s,c+(s<r.L?rangeX(r,v+s):0));return p} // demi-tour en roulant : la boucle, puis sa voie
@@ -782,10 +783,10 @@ function choisir(A,d){const q=A.e[0]==='Q',l=lien(A.e),b=q?[l.n,l.i]:bout(A.e);i
 /* Au rond-point, un geste n'est jamais perdu. Trop vite (la voiture traverse tout droit) ou trop tard (la route est dépassée), elle part en glissade, pivote et coupe directement vers la route voulue (couperR()).
    voisin() : la route d'à côté, à droite (d = 1) ou à gauche. passee() : déjà sur la voie du dehors et vers la prochaine sortie, un glissé à droite de plus ne peut vouloir dire que la route qu'on vient de dépasser. */
 // au carrefour, après une glissade : la même route que donnerait le geste en roulant ; si elle repartait d'où elle vient, la route d'à côté
-function autreQ(l,d){const S=sorties(l.n,l.i),i=S.findIndex(s=>s.i===l.o),s=S[i-d];return i<0?voisin(l.n,l.o,d):s&&s.i}
-function voisin(n,o,d){const N=noeud(n),b=N.b[o].b;let m=null;for(const B of Object.values(N.b))if(B.out&&B.i!==o){const q=tourR((B.b-b)*d);if(!m||q<m.q)m={q,i:B.i}}return m&&m.i}
+function autreQ(l,d){const S=branches(l.n,l.i),i=S.findIndex(s=>s.i===l.o),s=S[i-d];return i<0?voisin(l.n,l.o,d):s&&s.i}
+function voisin(n,o,d){const N=noeud(n),b=N.b[o].b;let m=null;for(const B of Object.values(N.b))if((B.out||B.outx)&&B.i!==o){const q=tourR((B.b-b)*d);if(!m||q<m.q)m={q,i:B.i}}return m&&m.i}
 function passee(A){const l=lien(A.e),t=A.u-l.u0,S=branches(l.n,l.i),C=suites(A).filter(c=>c.at>A.u+30);if(!C.length||Math.abs(C[0].at-l.cut)>1)return null;let m=null;for(const s of S)if(s.i!==l.i&&s.i!==l.o){const q=(t-s.q*l.R)%(TOUR*l.R);if(q>0&&q<l.R*1.7&&(!m||q<m.q))m={q,i:s.i}}return m&&m.i}
-function couperR(A,j){if(j&&demiQ(A,j)){A.veut=0;A.chx=A.t;snd.tick();lit('Sortie : '+NOM[noeud(lien(A.e).n).b[j].out[0]].toLowerCase().replace(/^./,c=>c.toUpperCase()))}return false}
+function couperR(A,j){if(j&&demiQ(A,j)){A.veut=0;A.chx=A.t;snd.tick();lit('Sortie : '+NOM[(b=>b.out||b.outx)(noeud(lien(A.e).n).b[j])[0]].toLowerCase().replace(/^./,c=>c.toUpperCase()))}return false}
 const VIRE=190;
 function vire(A,S,j,d){const l=lien(A.e),s=S[j],ret=A.veut;if(!s||A.out||A.spin||A.dem)return false;
  const id=`Q|${l.n}|${l.i}|${s.i}`,m=lien(id),p=lieu(A.e,A.u,A.x);let b=null;for(let u=Math.max(0,Math.min(A.u,m.L)-320);u<Math.min(m.L-20,A.u+320);u+=8){const q=lieu(id,u),D=(p[0]-q[0])**2+(p[1]-q[1])**2;if(!b||D<b.D)b={D,u}}
@@ -814,7 +815,7 @@ function passages(e){const l=lien(e);if(l.ps)return l.ps;const t=e[0];if(INV[t])
  const r=[],v='VWC'.includes(t),[a,b]=v?[3000,2400]:[4200,3000];let s=v?620:1900,i=0;while(s<l.L-560&&i++<40){const[m,q]=morceau(e,s);if(!m.k&&q>110&&m.l-q>110&&'EVWCNYA'.includes(t)){r.push(Math.round(s));s+=a+b*hash(Math.round(s),911+t.charCodeAt(0))}else s+=90}return l.ps=r}
 /* Tout ce qu'une tranche contient, avec les tracés prêts à dessiner */
 function genere(k){if(k<0)return null;let z=RS.gen.get(k);if(z)return z;const c=cel(k),T=(p,m)=>{const t={};return{p,bb:boite(p,m),t:o=>t[o]||(t[o]=trace2(p,o))}},at=pointP,h=q=>hash(k,820+q),y=k*CEL;
- z={k,M:T(c.p,620),V3:[T(coupe(c.p,3600-BRET,3600),300),T(coupe(c.p,c.L-3000,c.L-400),300)],gl:T(coupe(c.p,4500,c.L-3900),400),D:[],S:[],R:[],lamp:[],bal:[],det:[],brd:[],fle:[],feu:[],rad:[],rt:[],pont:[],por:[300,5600,9900].map(s=>at(c.p,s,0))};RS.gen.set(k,z);
+ z={k,M:T(c.p,620),V3:[T(coupe(c.p,3600-BRET,3600),300),T(coupe(c.p,c.L-3000,c.L-400),300)],gl:T(coupe(c.p,4500,c.L-3900),400),D:[],S:[],R:[],lamp:[],bal:[],det:[],brd:[],fle:[],feu:[],rt:[],pont:[],por:[300,5600,9900].map(s=>at(c.p,s,0))};RS.gen.set(k,z);
  for(let s=1000;s<3400;s+=460)z.fle.push([...at(c.p,s,VOIE),1]);for(let s=c.L-2850;s<c.L-600;s+=460)z.fle.push([...at(c.p,s,VOIE),-1]);
  const route=(p,w,e,x)=>z.rt.push({p,w,e,bb:boite(p,w),...x});route(c.p,250,'M',{M:1,bb:boite(c.p,560)});
 // usure de la chaussée (det) et vie des bas-côtés (brd) : pour l'œil seulement, rien ne s'y heurte
@@ -823,10 +824,10 @@ function genere(k){if(k<0)return null;let z=RS.gen.get(k);if(z)return z;const c=
  use(c.p,c.L,[-92,0,92,-352,-260,-440],1);bord(c.p,4550,c.L-3950,[236],2,1);bord(c.p,40,c.L-40,[-522],3);for(let s=30;s<c.L;s+=110+110*bru(s+k))z.brd.push([...at(c.p,s,-189+bru(s*2)*6),'touffe',bru(s*5+k)*.55]);
  // biseaux : la voie de sortie s'ouvre et la voie d'insertion se referme en douceur
  z.coin=[[280,601],[c.L-80,c.L-401]].map(([a,b])=>({p:[[224,264],[153,236],[148,231]].map(([x0,x1])=>{const q=new Path2D;for(let i=0;i<=8;i++){const t=i/8,s=t*t*(3-2*t),w=at(c.p,a+(b-a)*t,x0+(x1-x0)*s);i?q.lineTo(w[0],w[1]):q.moveTo(w[0],w[1])}for(let i=8;i>=0;i--){const w=at(c.p,a+(b-a)*i/8,120);q.lineTo(w[0],w[1])}return q}),bb:boite(coupe(c.p,Math.min(a,b),Math.max(a,b)),300)}));
- for(let s=100;s<c.L;s+=760)z.lamp.push(at(c.p,s,-178));for(let s=100;s<c.L;s+=300)z.bal.push(at(c.p,s,-172));{const s=radarA('M',c.o)-c.o;z.rad.push({q:at(c.p,s,RADX.M),s:at(c.p,s-RADP,RADX.M),e:'M',u:s+c.o})}for(let s=4600;s<c.L-3900;s+=300)z.bal.push(at(c.p,s,212));
+ for(let s=100;s<c.L;s+=760)z.lamp.push(at(c.p,s,-178));for(let s=100;s<c.L;s+=300)z.bal.push(at(c.p,s,-172));for(let s=4600;s<c.L-3900;s+=300)z.bal.push(at(c.p,s,212));
  for(const e of['X'+k,'I'+k]){const p=lien(e).p;z.S.push(T(p,200));route(p,95,e)}
  for(const e of['N'+k,'E'+k,...['V','W','C','Y','A'].map(t=>`${t}${k}.0`)]){const l=lien(e),o=T(l.p,300);o.e=e;o.L=l.L;o.v='VWC'.includes(e[0]);o.fin=trace2(coupe(l.p,l.L-AP,l.L),0);o.deb=trace2(coupe(l.p,0,500),0);z.D.push(o);route(l.p,155,e);if(l.lac){const[x,n,r]=l.lac;z.lac=T([{u:0,x:x-r,y:-n,a:0,l:TOUR*r,k:1/r}],60);Object.assign(z.lac,{x,y:-n,r});z.rt.push({x,y:-n,r:r+30,bb:[x-r,-n-r,x+r,-n+r]})}
-  for(let s=250;s<l.L;s+=520)z.lamp.push(at(l.p,s,s%1040<520?-122:122));if('NY'.includes(e[0]))for(const r of[e,jum(e)]){const u=r&&radarA(r,0);if(u==null)continue;const v=r!==e,X=RADX[e[0]]*(v?-1:1),f=u=>{const q=at(l.p,v?l.L-u:u,X);if(v)q[2]+=PI;return q};z.rad.push({q:f(u),s:f(u-RADP),e:r,u})}
+  for(let s=250;s<l.L;s+=520)z.lamp.push(at(l.p,s,s%1040<520?-122:122));
   if('NY'.includes(e[0]))for(let s=500;s<l.L-300;s+=260)for(const x of[-116,116])z.bal.push(at(l.p,s,x));
   o.ps=passages(e).map(s=>at(l.p,s,0));
   // chevrons à l'extérieur des virages serrés
@@ -997,7 +998,7 @@ const VAGUES=[{n:0,q:[0],b:-1},{n:1,q:[0,0,1],b:-1,s:'Une patrouille arrive en r
     DELIT : ce que coûte chaque délit, en étoiles. G.rec : le total ; la partie après la virgule remplit l'étoile suivante.
     Elles ne font que monter, à chaque infraction (l'utilisateur, 28 décembre 2026) : on ne sème pas la police, on lui résiste. Rien ne les fait redescendre, ni la distance, ni une conduite propre.
     À deux, l'appareil de la police compte, l'autre reçoit le total. */
- ETOILES=6,DELIT={acc:.7,feu:.4,dec:.6,rad:.4,pie:1,vel:1,con:1,bar:1},
+ ETOILES=6,DELIT={acc:.7,feu:.4,dec:.6,pie:1,vel:1,con:1,bar:1},
  etoiles=()=>clamp(Math.floor(G.rec+1e-6),1,ETOILES),alerte=()=>etoiles()-1,
  tous=()=>G.tt||acteurs(), // toutes les voitures de la poursuite
  seul1=()=>G.role==='cop'&&!G.mp, // le joueur est la police, contre le jeu : ses collègues l'aident sans lui voler l'arrestation
@@ -1019,10 +1020,6 @@ function renfort(V,mo){const M=RV[mo],lourd=M.v<205,vs=Math.max(200,vitS(V)),L=[
      return u>80?[B.in,u,1,88]:null}])}
   for(let i=0;i<4&&L.length;i++){let k=R()*L.reduce((a,q)=>a+q[0],0),q=L[0];for(const z of L){q=z;if((k-=z[0])<0)break}const w=q[1]();if(w&&okLien(w[0])&&cachee(w[0],w[1],200)&&vide(w[0],w[1],voies(w[0])[w[2]]))return w}
   return null}
-// Les radars : un par tranche d'autoroute, un sur chaque nationale et chaque route de campagne, annoncé par un panneau RADP unités avant. Passer devant plus vite que RADV se paie en étoiles ; lever le pied l'évite.
-const RADV={M:140,N:115,Y:115},RADX={M:240,N:142,Y:142},RADP=2300;
-// la place du premier radar après u, sur la route e ; null : il n'y en a pas
-function radarA(e,u){if(e==='M'){for(let k=celA(Math.max(0,u)).k,i=0;i<2;i++,k++){const p=cel(k).o+6100+3600*hash(k,310);if(p>=u)return p}return null}const t=e[0].toUpperCase();if(t!=='N'&&t!=='Y')return null;const p=lien(e).L*(.36+.3*hash(+e.slice(1).split('.')[0]+(e[0]===t?0:50),311));return p>=u?p:null}
 // un délit du voleur. F : sa gravité, pour un accident · dit : ce qui s'affiche à côté de la voiture, si le jeu ne l'a pas déjà dit
 function delit(k,F,dit){const t=fuyard();if(G.mode!=='run'||!t)return;if(dit&&(t===G||t.d<2600))pop(dit,t);if(G.mp==='cli')return;G.rec=Math.min(ETOILES,G.rec+DELIT[k]*(F==null?1:.6+.9*F)*(G.mp?1:[.8,1,1.25][P.dif]));G.recT=G.t}
 // l'heure des feux : la même sur les deux appareils
@@ -1031,8 +1028,6 @@ function delits(dt){const t=fuyard(),e=t.e,p=G.dE;
   if(p&&p!==e){if(e[0]==='Q'&&p[0]!=='Q'){const l=lien(e),N=noeud(l.n),A=N.b[l.i];if(N.c&&A&&A.in===p&&[0,1].every(s=>FEUV(hFeu()+14-s+(Math.abs(Math.cos(A.b))>.7?0:7))===0))delit('feu',null,'Feu rouge grillé !')}else if(surX(t)&&p[0]!=='m')delit('con',null,'À contresens !')}
   // le feu d'un passage piéton : compté s'il était rouge depuis assez longtemps pour être vu
   if(deux(e)&&t.v>25){const u0=p===e?G.dU:t.u;let q=null;for(const y of passages(e))if(y>u0&&(q==null||y<q))q=y;if(q!=null&&q-t.u<1400){if(G.pgQ!==e+q){G.pgQ=e+q;G.pgT=0}G.pgT=rougeP(e,q)?G.pgT+dt:0;if(t.u>=q&&G.pgT>.9)delit('feu',null,'Feu rouge grillé !')}}
-  // un radar
-  if(p===e){const q=radarA(e,G.dU+.01);if(q!=null&&t.u>=q&&t.v>RADV[e[0].toUpperCase()]){delit('rad',null,'Flashé !');G.flash={e,u:q,t:G.clk}}}
   // une sortie de route : des dégâts dans le décor
   {const o=!!(t.out||t.out2);if(o&&!G.dO&&t.v>60)delit('dec');G.dO=o}
   G.dE=e;G.dU=t.u;if(G.mp==='cli')return;}
@@ -1306,6 +1301,8 @@ const elan=o=>numD(o)/decD(o),
  peutM=o=>{const f=o.u+elan(o)+DEMI.R+190,B=G.bar;return!(B&&B.e==='M'&&B.R.some(r=>!r.o&&r.u>o.u-130&&r.u<f))},
  exX=o=>{const c=cel(+o.e.slice(1));return fond(o.e)-o.u-elan(o)>c.ue-2700||c.k<2?c:cel(c.k-1)},
  suitX=o=>{const S=o.sait;return!!S&&G.role==='rob'&&S.e[0]==='m'&&fond(S.e)-S.u<fond(o.e)-o.u},
+ // la voie d'accélération, à gauche quand on roule à contre-sens : on s'y met tant qu'il reste la place, puis on redescend la bretelle jusqu'au carrefour
+ zoneI=o=>{if(!surX(o))return false;const c=cel(+o.e.slice(1)),f=fond(o.e)-o.u;return f<c.um+INS-250&&f>c.um+Math.max(260,vitS(o)*.6)},
  zoneX=o=>{if(!surX(o))return false;const c=cel(+o.e.slice(1)),f=fond(o.e)-o.u-elan(o);return f<c.ue+pointe(c)&&f>c.ue-2700},
  doux=o=>o.v<=CO.BO.v&&!o.dem&&!o.spin, // assez doucement pour tourner en roulant, même depuis le bas-côté
  fileD=x=>x<-46?0:x<46?1:2, // la file d'autoroute la plus proche
@@ -1612,7 +1609,7 @@ function step(dt){G.clk+=dt;if(G.mp&&paused)return;const L=G.L,run=G.mode==='run
   const file=over&&G.role==='rob'&&G.mode==='won';if(file){goal=Math.min(G.v,vitVirage(G));G.endT+=dt}else if(over){goal=0;tx+=surM(G)?186-tx:70;G.endT+=dt}
   carPhys(G,goal,tx,dt,{ctl:G.lever,over:over&&!file,run,menu,self:1,M:G.marks});avance(G,dt);if(run){retenu();noteVirage(dt)}G.lever=lev0;
   G.inv=Math.max(0,G.inv-dt);G.haz=Math.max(0,(G.haz||0)-dt);G.shake=Math.max(0,G.shake-dt*2.4);G.top=Math.max(G.top,run?G.v:0);reserve(dt);
-  G.cs+=((surX(G)||G.mp&&G.th&&surX(G.th)?.35:1)-G.cs)*Math.min(1,dt*2);if(run&&G.arx){if(!surX(G))G.arx=0;else if(zoneX(G)&&libreX(G)&&G.lane===0){;demi(G,1)}}
+  G.cs+=((surX(G)||G.mp&&G.th&&surX(G.th)?.35:1)-G.cs)*Math.min(1,dt*2);if(run&&G.arx){if(!surX(G))G.arx=0;else if(zoneI(G)&&G.lane===0&&!G.dem&&!G.spin&&(!G.out||doux(G))){G.lane=3;G.arx=0}else if(zoneX(G)&&libreX(G)&&G.lane===0){;demi(G,1)}}
   if(G.mp==='cli'){renforts(dt);if(run)vagues(dt);return cliStep(dt,run)}
   const d=diff(),sv=solo(),t=G.th;if(t){t.r=ecart(G,t);const a=lieu(G.e,G.u,G.x),b=lieu(t.e,t.u,t.x);t.d=Math.hypot(a[0]-b[0],a[1]-b[1])}
     // enfermé trop longtemps derrière un bouchon : il se défait
@@ -1833,7 +1830,7 @@ function annonce(){if(coupeQ(G.e))return;if(/\|[rs]$/.test(G.e))return lit('Sort
 function avis(d){const q=G.dem;if(!d||!q||G.out||!q.q||G.e[0]!=='Q'||noeud(lien(G.e).n).c)return false;q.ap=d;return true}
 function turn(d){if(G.mode==='run'&&!paused&&avis(d)||enGlisse(d)||garde(d))return;if(G.mode!=='run'||G.spin||G.out||G.dem||paused)return;G.veut=G.dq=0;
   if(zoneChoix(G)&&!(d>0&&G.lane===0&&deux(G.e)&&lien(G.e).L-G.u>AP)){if(choisir(G,d)){G.chx=G.t;P.kr=1;snd.tick();annonce()}return}
-  if(surX(G)){if(d<0&&G.lane===0){G.arx=1;snd.tick();return}if(d>0&&G.arx){G.arx=0;snd.tick();return}} // la sortie est à gauche : le geste est retenu jusqu'à elle
+  if(surX(G)){if(G.lane===3){if(d>0){G.lane=0;snd.tick()}return}if(d<0&&G.lane===0){G.arx=1;snd.tick();return}if(d>0&&G.arx){G.arx=0;snd.tick();return}} // la sortie est à gauche : le geste est retenu jusqu'à elle
   if(surM(G)){if(d>0&&G.lane===2){const c=celA(G.u);if(G.u>c.ue&&G.u<c.ue+pointe(c)*.7){versX(G);snd.tick();return}}if(d<0)G.arm=G.ins=0;else if(G.u>celA(G.u).um)G.ins=1;if(d>0&&G.lane===2&&!libre3(G)){const c=prochS(G.u);if(c.ue-BRET-G.u<ARME){G.arm=c.ue;snd.tick();return}}} // la voie de sortie n'est pas encore là : le geste est retenu, la voiture s'y mettra dès qu'elle s'ouvre
   const n=voies(G.e).length-1,l=clamp(G.lane+d,0,surM(G)&&!libre3(G)?2:n);if(l!==G.lane){G.lane=l;snd.tick()}}
 // Pilote automatique : anime le fond du menu
@@ -2381,16 +2378,12 @@ function draw(){const k=LOOK[G.L.look],zs=G.mode==='run'?zoomV(G.v):calm?.95:1-.
   for(const o of DD)o.ps.forEach((q,n)=>{if(ici(q[0],q[1],170)){const e=rougeP(o.e,passages(o.e)[n])?0:2;pose(q,()=>{rc(g,k.road,-97,-32,194,64);g.fillStyle='#f4f5f2';for(let i=-4;i<4;i++)g.fillRect(i*24+4,-25,14,50);for(const s of[-1,1]){rc(g,'#0005',s*112-7,s*44-6,17,17);rc(g,'#1f5fd0',s*112-9,s*44-9,17,17,3);g.fillStyle='#fff';g.beginPath();g.moveTo(s*112-6,s*44+5);g.lineTo(s*112,s*44-6);g.lineTo(s*112+5,s*44+5);g.fill()}for(const s of[-1,1]){rc(g,'#f4f5f2',s>0?4:-90,s*48-4,86,8);g.save();g.translate(s*134,s*78);if(s<0)g.rotate(PI);feu(e);g.restore()}})}});
   for(const z of T3)for(const f of z.feu)if(ici(f.q[0],f.q[1],60)){const e=FEUV(hFeu()+(f.v?0:7));pose(f.l,()=>rc(g,'#f4f5f2',-44,-5,88,9));pose(f.q,()=>feu(e))}
   for(const q of pres('brd'))if(ici(q[0],q[1],40)){const s=objet(q[3],q[4]);if(q[3]==='touffe')g.drawImage(s.c,q[0]-s.w/2,q[1]-s.h/2,s.w,s.h);else pose(q,()=>g.drawImage(s.c,-s.w/2,-s.h/2,s.w,s.h))}
-  // radars : la boîte au bord de la route, l'éclair quand elle flashe, et le panneau qui l'annonce
-  for(const z of T3)for(const r of z.rad){if(ici(r.s[0],r.s[1],60))pose(r.s,()=>{rc(g,'#0005',-17,-16,42,42,6);rc(g,'#fff',-21,-21,42,42,6);rc(g,'#0b4fa8',-18,-18,36,36,4);g.fillStyle='#fff';rr(g,-12,-5,17,13,2.5);g.fill();g.beginPath();g.moveTo(5,1);g.lineTo(12,-4);g.lineTo(12,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;for(const k of[6,11]){g.beginPath();g.arc(-3,-5,k,PI*1.2,PI*1.8);g.stroke()}});
-    if(ici(r.q[0],r.q[1],200))pose(r.q,()=>{rc(g,'#0006',-11,-14,30,38,5);rc(g,'#59616b',-15,-19,30,38,5);rc(g,'#c9ced4',-13,-17,26,24,3);rc(g,'#ffc61a',-15,8,30,5);dq(g,'#10151d',-5,14,4.2);dq(g,'#7fb4e6',-6,13,1.5);rc(g,'#fff6cf',3,11,9,6,1.5);
-      const a=G.flash&&G.flash.e===r.e&&Math.abs(G.flash.u-r.u)<5?1-(G.clk-G.flash.t)/.4:0;if(a>0){g.globalCompositeOperation='lighter';const k=g.createRadialGradient(4,14,0,4,14,190);k.addColorStop(0,`rgba(255,255,255,${a})`);k.addColorStop(.25,`rgba(240,246,255,${a*.6})`);k.addColorStop(1,'rgba(220,235,255,0)');g.fillStyle=k;g.beginPath();g.arc(4,14,190,0,7);g.fill();g.globalCompositeOperation='source-over'}})}
   for(const z of T3){for(const q of z.bal)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0005';g.fillRect(-1,-4,9,17);g.fillStyle='#f4f6f8';g.fillRect(-4,-8,9,17);g.fillStyle='#e2382c';g.fillRect(-4,-5,9,5)});
    for(const o of z.D)if(vis(o.bb))for(const q of o.chev)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#0006';g.fillRect(-17,-9,40,24);g.fillStyle='#10244c';g.fillRect(-20,-13,40,24);g.strokeStyle='#fff';g.lineWidth=5;const d=q[3]*7;g.beginPath();g.moveTo(-d,-8);g.lineTo(d,-1);g.lineTo(-d,6);g.stroke()});
    for(const q of z.fle)if(ici(q[0],q[1]))pose(q,()=>{g.fillStyle='#f3f4f2cc';g.beginPath();g.moveTo(-4,30);g.lineTo(4,30);g.lineTo(4,0);g.lineTo(4+16*q[3],-18);g.lineTo(4+22*q[3],-8);g.lineTo(4+26*q[3],-34);g.lineTo(4,-34);g.lineTo(4+8*q[3],-26);g.lineTo(-4,-6);g.fill()})}
   // Le chemin choisi, au sol : vers la sortie, puis dans le rond-point
   // ligne jaune de la sortie choisie : autoroute, carrefours et ronds-points. Elle va toujours jusqu'à la route choisie ; s'il reste plus d'un tour, l'anneau n'est tracé qu'une fois
-  if(G.mode==='run'&&(zoneChoix(G)||G.dem&&(G.dem.j||G.dem.bo)||surM(G)&&G.lane===3&&suiv(G))){const p=ligneJ(G);g.setLineDash([40,34]);g.lineDashOffset=-G.clk*260%74;tr(p,11,'rgba(255,210,31,.8)');g.setLineDash([]);g.lineDashOffset=0}
+  if(G.mode==='run'&&(zoneChoix(G)||G.dem&&(G.dem.j||G.dem.bo)||surA(G)&&G.lane===3&&suiv(G))){const p=ligneJ(G);g.setLineDash([40,34]);g.lineDashOffset=-G.clk*260%74;tr(p,11,'rgba(255,210,31,.8)');g.setLineDash([]);g.lineDashOffset=0}
   // Décor
   for(let i=Math.floor((vx-Rv)/F);i*F<vx+Rv;i++)for(let j=Math.floor((vy-Rv)/F);j*F<vy+Rv;j++){const o=gros(i,j);if(o&&ici(o.x,o.y,300)){put(o.s,o.x,-o.y);if(o.s.an&&!calm)an2(o.s,o.x,o.y,o.q);else if(o.s.an)an2({an:(g,t,q)=>o.s.an(g,1,q)},o.x,o.y,o.q)}}
   for(const z of DD)for(const o of z.fa)if(ici(o.x,o.y,130)){g.save();g.translate(o.x,o.y);if(o.a){g.save();g.translate(11,13);g.rotate(o.a);g.fillStyle='rgba(0,0,0,.26)';g.fillRect(-o.w/2+4,-o.p/2+4,o.w-8,o.p-12);g.restore();g.rotate(o.a)}g.drawImage(o.s.c,-o.s.w/2,-o.s.h/2,o.s.w,o.s.h);g.restore()}
@@ -2516,9 +2509,9 @@ function freine(){const e=$('frein'),ok=G.mode==='run'&&!G.out&&!G.dem&&!(G.spin
   e.style.left=Math.round(x)+'px';e.style.top=y+'px';e.style.transform=z<1?`scale(${z})`:''}
 function panneau(){const c=$('pan'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;const g=toile(c,w,h),rob=G.role==='rob',J=[0,0,w,h],vol=fuyard();let j=null;
   // le panneau informe, il ne donne pas d'ordre : le voleur va où il veut. À la police, il dit par quelle sortie le voleur est parti
-  if(vol&&vol.e[0]==='X')G.vs=+vol.e.slice(1);
+  if(vol&&'Xi'.includes(vol.e[0]))G.vs=+vol.e.slice(1);
   const db=rob?distB(G):null;if(db!=null){const B=G.bar,l=B.R[0].l;j={k:'b',B,d:db};if(!B.dit&&G.mode==='run'&&(db<500||snd.chef({h:'her',b:'bar',r:'blo'}[B.ty],B.ty==='r'?-1:deux(B.e)?l*2:l)))B.dit=1}else if(surM(G)){const q=prochS(G.u),x=q.ue-G.u;if(x<(rob?12500:9000))j={k:'s',n:q.k,d:x,on:!!G.arm||G.lane===3&&!!suiv(G),z:!rob&&!surM(vol)&&G.vs===q.k}}
-  else if(surX(G)){const c=exX(G);j={k:'s',n:c.k,d:Math.max(0,fond(G.e)-G.u-c.ue-pointe(c)),on:!!G.arx,z:!rob&&!surA(vol)&&G.vs===c.k,x:1}}else if(G.e[0]==='I')j={k:'i'};
+  else if(surX(G)){const c=exX(G),f=fond(G.e)-G.u;j={k:'s',n:c.k,d:Math.max(0,f-(f>c.um?c.um:c.ue+pointe(c))),on:!!G.arx||G.lane===3,z:!rob&&!surA(vol)&&G.vs===c.k,x:1}}else if(G.e[0]==='I')j={k:'i'};
   const cadre=([x,y,w,h],f,b,l=2)=>{rr(g,x+2,y+2,w-4,h-4,9);g.fillStyle=f;g.fill();g.lineWidth=l;g.strokeStyle=b;g.stroke()},ecrit=(s,x,y,t,c,m)=>{let f=t;g.font=PF(f);while(g.measureText(s).width>m&&f>8)g.font=PF(--f);g.fillStyle=c;g.fillText(s,x,y)};g.textAlign='center';g.textBaseline='middle';
   if(j){const[x,y,a,b]=J,X=x+a/2,z=Math.min(a*.24,b*.27);cadre(J,'#0b4fa8',j.z?'#ffd21f':'#fff',j.z?3.5:2);
     if(j.k==='s'){ecrit(`Sortie ${j.n}`,X,y+b*.23,z*1.15,'#fff',a-12);ecrit(j.z?'Il est sorti ici':'Nationale · Ville',X,y+b*.52,z,j.z?'#ffd21f':'#cfe2ff',a-12);ecrit(`${Math.max(0,Math.round(j.d/UM/10)*10)} m`,X-z*.5,y+b*.8,z*1.1,'#fff',a-34);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();const q=X+Math.min(a*.32,z*1.8),v=y+b*.8,w=j.x?-1:1;g.moveTo(q-6*w,v+8);g.lineTo(q+6*w,v-6);g.moveTo(q-2*w,v-7);g.lineTo(q+7*w,v-7);g.lineTo(q+7*w,v+2);g.stroke()}
