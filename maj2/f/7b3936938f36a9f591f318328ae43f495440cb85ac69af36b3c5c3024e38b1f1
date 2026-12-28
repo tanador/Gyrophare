@@ -32,7 +32,7 @@ button:focus-visible,[role=slider]:focus-visible{outline:3px solid var(--hot);ou
 #cop{left:13px;background:linear-gradient(90deg,#fff 0 34%,#2f7bff 34% 62%,#fff 62%)}
 #rob{background:#0b0c0f;box-shadow:0 0 0 2px var(--red)}
 #gap.far{background:#b3201a;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #b3201a,0 6px 0 3px #0005}
-/* étoiles de recherche : pleines, ou en train de se remplir ; perd : la police est semée, la dernière étoile s'efface */
+/* étoiles de recherche : pleines, ou en train de se remplir ; neuve : celle qui vient d'être gagnée grossit un instant */
 #et{display:flex;justify-content:space-between;margin-top:6px;grid-column:1/-1}#et i{width:14.5%;aspect-ratio:1;max-width:30px;background:#ffffff3d;clip-path:polygon(50% 2%,63% 36%,99% 38%,71% 60%,81% 96%,50% 75%,19% 96%,29% 60%,1% 38%,37% 36%);transition:transform .3s}#et s{display:block;height:100%;width:0;background:#ffd21f}#et i.neuve{transform:scale(1.35)}
 #mini,#pan{position:absolute;pointer-events:none}
 #msg{position:absolute;left:0;right:0;bottom:2.5%;text-align:center;font:italic 800 clamp(30px,7vmin,64px)/1.05 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-shadow:0 3px 0 #000a,0 0 18px #000a;opacity:0;transition:opacity .25s;padding:0 130px 0 16px}
@@ -189,7 +189,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 79</small></h1>
+  <h1>Gyrophare <small id="ver">version 80</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur le plus vite possible. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -734,8 +734,8 @@ function vitVirage(A,aud=1){const b=FREINV[G.L.w]*clamp(A.c.brk/.76,.7,1.3);let 
 function place0(A,e,u,lane){A.e=e;A.u=A.ent=u;A.lane=lane;A.x=voies(e)[lane];A.H=[];A.sel=defaut(e);A.vi=A.vp=0;A.vx=A.gx=A.ld=A.dx=A.ex=A.dr=A.arm=A.ins=A.out=A.nb=A.mou=0;A.esq=A.esK=A.ecK=A.anK='';A.esD=0;A.co=A.dem=A.td=A.rp=null;if(A===G){CAM.tour=CAM.r=null;A.apG=null;A.tj='';A.vtd=0}A.s=A.s||0;return A}
 /* Trop vite pour tourner (la même physique, rejouée en avance par deborde(), la fait sortir de la route) : la voiture ne prend pas le virage, elle file tout droit, par-dessus le terre-plein du rond-point ou à travers le carrefour, et ressort en face.
    Lien « |t » : cette traversée, sur son élan. Les bordures la secouent, la mettent un peu en travers et salissent ses pneus (CO.traverse) ; elle y laisse surtout la route choisie. */
-const FONCE=1.42;
-function fonce(A,n){if(n.to[0]!=='Q'||A.fan||G.mp&&A===G.th||G.mode==='menu')return n;const l=lien(n.to);A.vj=0;let lim=999;for(const m of l.p)if(virage(n.to,m))lim=Math.min(lim,tenable(n.to,m));if(A.v<=lim*1.15||!deborde(A,n.to,lim))return n;
+const FONCE=1.42,DOUTE=.7; // DOUTE : dès cette part de la bonne allure, le levier à fond peut suffire à la faire sortir
+function fonce(A,n){if(n.to[0]!=='Q'||A.fan||G.mp&&A===G.th||G.mode==='menu')return n;const l=lien(n.to);A.vj=0;let lim=999;for(const m of l.p)if(virage(n.to,m))lim=Math.min(lim,tenable(n.to,m));if(A.v<=lim*(A===G?DOUTE:1.15)||!deborde(A,n.to,lim))return n;
  const B=sorties(l.n,l.i).reduce((a,c)=>c.dev<a.dev-.01||c.dev<a.dev+.01&&c.i===l.o?c:a),droit=noeud(l.n).c&&B.dev<.05,ex=A.v-lim,F=clamp(ex/130,.15,1),tour=noeud(l.n).c&&B.i!==l.o&&A.esq!=='droit';use(A);if(tour)A.vj=l.o;else A.td={lim,ex,F,n:0,s:R()<.5?-1:1};A.haz=3;
  if(peutVoir(A)){snd.squeal(A===G?.8:.4);if(A===G){G.shake=Math.max(G.shake,.4);navigator.vibrate&&navigator.vibrate(60)}else pop(tour?'Dérapage !':'Tout droit !',A)}
  return{...n,to:`Q|${l.n}|${l.i}|${B.i}${droit?'':'|t'}`}}
@@ -756,7 +756,7 @@ function ligneJ(A){const p=new Path2D,q=A.dem&&A.dem.q&&!A.dem.gd&&A.e[0]==='Q'?
     for(let u=a+(z.s?0:25);u<fin;u+=25){if(u>t&&u<l.cut){const w=lieu(e,l.cut);p.moveTo(w[0],w[1]);u=l.cut;continue}pt(e,u,R(u))} // s'il reste plus d'un tour, l'anneau n'est tracé qu'une fois
     x=R(fin);pt(e,fin,x);if(Q&&!k&&!surM(A))break;if(k)Q=1}
   return p}
-function passe(A,n){if(A.e[0]!=='Q')n=fonce(A,n);if(n.to[0]!=='Q')A.vi=A.vp=0;const o=A.u-n.at;A.H.push({e:A.e,a:A.ent,b:n.at});if(A.H.length>12)A.H.shift();A.e=n.to;A.ent=n.v0;A.u=n.v0+Math.max(0,o);A.x+=n.dx;A.lane=n.lane;A.sel=defaut(n.to);if(A.e[0]==='X')CO.biseau(A);if(A===G){CAM.o+=n.dx;A.tj='';if(A.vtd){if(A.vtd===A.H[A.H.length-1].e&&A.e[0]==='Q')tientQ(A);A.vtd=0}}if(A.ia)A.ia(A);if(A.vj){const j=A.vj;A.vj=0;if(A.e[0]==='Q')demiQ(A,j)}}
+function passe(A,n){if(A.e[0]!=='Q')n=fonce(A,n);if(n.to[0]!=='Q')A.vi=A.vp=0;const o=A.u-n.at;A.H.push({e:A.e,a:A.ent,b:n.at});if(A.H.length>12)A.H.shift();A.e=n.to;A.ent=n.v0;A.u=n.v0+Math.max(0,o);A.x+=n.dx;A.lane=n.lane;A.sel=defaut(n.to);if(A.e[0]==='X')CO.biseau(A);if(A===G){CAM.o+=n.dx;A.tj='';if(A.vtd){if(A.vtd===A.H[A.H.length-1].e&&A.e[0]==='Q')tientQ(A);A.vtd=0}}if(A.ia)A.ia(A);if(A.vj){const j=A.vj;A.vj=0;if(A.e[0]==='Q')demiQ(A,j,1)}} // trop vite : le grand dérapage, à toutes les allures ; jamais la manœuvre lente (lente), qui l'arrêtait presque juste au-dessus de la bonne allure
 function avance(A,dt){if(A.dem&&A.dem.bo){const d=vitS(A)*dt;A.s+=d;A.u+=d*A.co.av;return}if(A.dem&&A.dem.ph)return;if(surX(A)&&!A.dem&&!(G.mp&&A===G.th)&&(+A.e.slice(1)<2||A!==G&&!suitX(A))&&lien(A.e).L-A.u<elan(A)+300)demi(A);const d=vitS(A)*dt*(A.co?A.co.av:1);let n=suiv(A);A.s+=d;A.u+=d;replie(A);for(let i=0;i<3&&n&&A.u>=n.at;i++){passe(A,n);n=suiv(A)}
  if(A.e==='M'){if(A===G&&A.arm){if(A.lane!==2||A.u>A.arm)A.arm=0;else if(A.u>=A.arm-BRET){A.lane=3;A.arm=0}}if(A.lane===3&&!libre3(A)){A.lane=2;if(A===G&&A.ins)A.arm=prochS(A.u).ue;A.ins=0}}else if(A===G&&A.arm)A.arm=0;if(A.e==='M'){}else if(A.lane===0&&(deux(A.e)||A.e[0]==='i')&&lien(A.e).L-A.u<AP)A.lane=1}
 /* Au rond-point, chaque glissé à gauche passe à la sortie suivante, sans fin : c'est ainsi qu'on fait des tours complets. À droite : la toute prochaine sortie.
@@ -993,7 +993,7 @@ const VAGUES=[{n:0,q:[0],b:-1},{n:1,q:[0,0,1],b:-1,s:'Une patrouille arrive en r
  /* ───── Les étoiles de recherche ─────
     De 1 à 6 (idée de l'utilisateur, 28 décembre 2026) : la police ne se renforce pas avec le temps, mais avec les dégâts du voleur. Chaque délit rend service sur le moment (on ne freine pas au feu rouge, on prend de l'avance à contresens), et se paie ensuite.
     DELIT : ce que coûte chaque délit, en étoiles. G.rec : le total ; la partie après la virgule remplit l'étoile suivante.
-    Une étoile gagnée ne se perd plus : on ne sème pas la police, on lui résiste (l'utilisateur, 28 décembre 2026). Rouler proprement vide seulement, peu à peu, celle qui se remplissait.
+    Elles ne font que monter, à chaque infraction (l'utilisateur, 28 décembre 2026) : on ne sème pas la police, on lui résiste. Rien ne les fait redescendre, ni la distance, ni une conduite propre.
     À deux, l'appareil de la police compte, l'autre reçoit le total. */
  ETOILES=6,DELIT={acc:.7,feu:.4,dec:.6,rad:.4,pie:1,vel:1,con:1,bar:1},
  etoiles=()=>clamp(Math.floor(G.rec+1e-6),1,ETOILES),alerte=()=>etoiles()-1,
@@ -1033,11 +1033,10 @@ function delits(dt){const t=fuyard(),e=t.e,p=G.dE;
   if(p===e){const q=radarA(e,G.dU+.01);if(q!=null&&t.u>=q&&t.v>RADV[e[0].toUpperCase()]){delit('rad',null,'Flashé !');G.flash={e,u:q,t:G.clk}}}
   // une sortie de route : des dégâts dans le décor
   {const o=!!(t.out||t.out2);if(o&&!G.dO&&t.v>60)delit('dec');G.dO=o}
-  G.dE=e;G.dU=t.u;if(G.mp==='cli')return;
-  if(G.t-G.recT>10&&G.rec<ETOILES){const n=Math.floor(G.rec+1e-6);G.rec=Math.max(n,G.rec-.03*dt)}}
+  G.dE=e;G.dU=t.u;if(G.mp==='cli')return;}
 function vagues(dt){delits(dt);const V=fuyard(),k=alerte(),A=VAGUES[k];G.etM=Math.max(G.etM,k+1);if(k>G.alN){say('★'.repeat(k+1)+' '+A.s);G.reT=Math.min(G.reT,.5);if(k>0&&!G.bar)G.obT=Math.min(G.obT,rnd(3,6))}G.alN=k;
   if(G.mp==='cli')return;G.reT-=dt;if(G.ren.length<(seul1()?Math.min(4,A.n):A.n)&&G.reT<=0){const mo=pick(A.q),w=renfort(V,mo);if(w)recrue(mo,w);G.reT=w?rnd(2.5,6)*(k>4?.6:1):.35}
-  // loin et hors de vue : elle est rappelée, une autre viendra d'ailleurs. De même quand il y en a trop, après une étoile perdue
+  // loin et hors de vue : elle est rappelée, une autre viendra d'ailleurs. De même s'il y en a trop
   const trop=G.ren.length>A.n;G.ren=G.ren.filter(o=>{const loin=o.dv>5600||trop&&o.dv>1500||o.dv>2600&&(o.r==null||o.r>0&&o.v<V.v+8);o.perdu=loin?o.perdu+dt:Math.max(0,o.perdu-dt*2);return!(o.perdu>(o.dv>5600?.5:5)&&cachee(o.e,o.u,250))});
   G.tt=G.ren.length?[...acteurs(),...G.ren]:null}
 // les autres voitures de police autour de o
@@ -1314,10 +1313,16 @@ function retourne(o){const L=fondA(o),e1=envers(o);o.H.push({e:o.e,a:o.ent,b:o.u
 /* Dans un croisement, à n'importe quelle vitesse : elle glisse, pivote sur place par la gauche et repart d'où elle vient (ou vers la route j, si on a choisi une rue déjà dépassée).
    Carrefour : elle se retrouve sur la traversée inverse. Rond-point : dans l'anneau, à contre-sens (lien « |r ») ; un deuxième demi-tour la remet dans le bon sens. PQ : place qu'il lui faut avant de quitter le croisement. */
 const PQ=80;
-function demiQ(o,j,vite){if(o.e[0]!=='Q'||o.dem||o.out&&!doux(o)||o.spin||!j&&!libreX(o))return false;const l=lien(o.e),B=noeud(l.n).b[l.i];let pl=1e9;const rond=!noeud(l.n).c,tard=j?clamp(l.R?1:o.u/l.L,0,1):0;
+/* Au carrefour, trop de gaz dans le virage : la voiture élargit et va quitter la route. Dès que c'est certain avec le levier où il est (la même physique, rejouée en avance), c'est le grand dérapage,
+   le même que si elle était arrivée trop vite, depuis l'endroit et dans la direction où elle va. Tant que ce n'est pas certain, baisser le levier la rattrape comme dans n'importe quel virage.
+   Arriver un peu trop vite ne coûte donc jamais plus qu'arriver beaucoup trop vite. ELARGI : l'angle à partir duquel on le vérifie ; avant, le joueur n'a pas encore pu sentir la voiture partir. */
+const ELARGI=.3;
+function elargit(o,goal){const c=o.co;if(o.fan||o.e[0]!=='Q'||o.dem||o.out||o.spin||c.el>o.s||G.mp&&o===G.th||Math.abs(c.s)<ELARGI||!(o.x*courbe(o.e,o.u)<0))return false;const l=lien(o.e);if(!noeud(l.n).c||l.tr)return false;c.el=o.s+30;
+  const f=CO.double(o,{lv:o===G?G.lever:null});for(let i=0;i<90&&(f.e===o.e||f.hv<PRES);i++){const z=CO.fan(f,goal,1/60);if(z.H>11||Math.abs(z.s)>1.2)return demiQ(o,l.o,2);avance(f,1/60)}return false}
+function demiQ(o,j,vite){if(o.e[0]!=='Q'||o.dem||o.out&&!doux(o)||o.spin||!j&&!libreX(o))return false;const l=lien(o.e),B=noeud(l.n).b[l.i];let pl=1e9;const rond=!noeud(l.n).c,tard=j?clamp(l.R?1:o.u/l.L,0,1)*(vite===2?-.45:1):0; // tard < 0 : elle a déjà fait une partie du virage en glissant
   if(l.R&&j&&o.u>l.cut-10)pl=1e9;else if(l.R){if(o.u>l.cut-10||o.u<l.u0&&!B.out)return false;if(!l.tr)o.e+='|1';o.qi=l.i}else{if(l.tr!=='r'&&!j&&!B.out)return false;pl=l.L-o.u-(l.tr==='r'?l.rb+20:PQ);if(pl<numD(o)/900+5){if(!j&&!doux(o))return false;pl=1e9}else if(l.tr!=='r'){pl=Math.min(pl,Math.max(30,l.L*(.5+.2*Math.min(1,exD(o)/150))-o.u))}}
   const ro=doux(o)&&!rond,len=vite||ro?0:lente(o,l,j);demi(o,0,len?1e9:pl,1); // tourner trop vite coûte plus que freiner avant, et d'autant plus qu'on allait vite
-  if((j||coupeQ(o.e)||ro)&&!len)grand(o,l,j||l.i,tard,ro);
+  if((j||coupeQ(o.e)||ro)&&!len)grand(o,l,j||l.i,tard,ro,vite===2?o.co.rte:null);
   o.dem.X=o.dem.Y=0;o.lane=0;o.dem.q=1;o.dem.j=j;o.dem.len=len;o.dem.rd=!len&&!ro&&rond&&(!!j||coupeQ(o.e));return true}
 /* Doucement, pas de grand dérapage : elle pivote presque sur place, puis suit la route comme tout le monde. Aussi vrai pour une rue ou une sortie déjà dépassée.
    Il faut une route où repartir : l'anneau, ou la voie d'entrée de la route par laquelle elle sortait. Sur le terre-plein même, non : elle le quitte au plus court. */
@@ -1325,7 +1330,7 @@ const LENTE=[78,72,66];
 // le résultat dit par où elle repart. 1 : dans l'anneau, dans l'autre sens · 2 : la route d'où elle venait · 3 : comme si elle arrivait par la route o
 function lente(o,l,j){if(o.v>LENTE[G.L.w])return 0;const N=noeud(l.n),B=N.b[l.o],V=N.b[j||l.i],par=B&&B.in&&V&&V.out&&j!==l.o?3:0;if(N.c)return l.tr!=='c'&&l.tr!=='g'?par:0;if(l.R&&o.u>l.cut-10)return par;if(l.R||l.tr==='r')return o.u>l.u0&&V&&V.out?1:0;if(l.tr!=='t')return 0;const p=lieu(o.e,o.u,o.x);if(Math.hypot(p[0]-N.x,p[1]-N.y)<N.R-90)return 0;return o.u>l.L*.5?par:(!j||j===l.i)&&N.b[l.i].out?2:0}
 // Le grand dérapage commence, à la place et au cap exacts de la voiture. Plus elle va vite, plus elle file loin avant de tourner, et plus c'est long. q.vb : l'allure du virage bien dosé, pour la durée voulue
-function grand(o,l,j,tard,ro){const q=o.dem,N=noeud(l.n),B=N.b[j],p=lieu(o.e,o.u,o.x),h=p[2],w=G.L.w,ex=exD(o),fx=Math.sin(h),fy=-Math.cos(h),rx=p[0]-N.x,ry=p[1]-N.y,av=rx*fx+ry*fy,cote=rx*rx+ry*ry-av*av,bord=N.c?(Object.values(N.b).some(b=>(b.out||b.a)&&Math.abs(tourne(b.b-h))<.4)?150:70):Math.sqrt(Math.max(0,(N.R+40)**2-cote)),
+function grand(o,l,j,tard,ro,cap){const q=o.dem,N=noeud(l.n),B=N.b[j],p=lieu(o.e,o.u,o.x),h=cap??p[2],w=G.L.w,ex=exD(o),fx=Math.sin(h),fy=-Math.cos(h),rx=p[0]-N.x,ry=p[1]-N.y,av=rx*fx+ry*fy,cote=rx*rx+ry*ry-av*av,bord=N.c?(Object.values(N.b).some(b=>(b.out||b.a)&&Math.abs(tourne(b.b-h))<.4)?150:70):Math.sqrt(Math.max(0,(N.R+40)**2-cote)),
   pl=Math.max(0,bord-GD-av),dcm=[330,300,270][w],bes=Math.max(0,(o.v**2-DEMI.V**2)*K/2),d=clamp(Math.max(Math.min(bes/150,pl),bes/dcm),0,Math.max(pl,0)+260);
   const tb=tourne(Math.atan2(N.x+Math.sin(B.b)*N.R-p[0]-fx*d,-(N.y-Math.cos(B.b)*N.R-p[1]-fy*d))-h),s=j===l.i?-1:tb<0?-1:1,id=idG(N,l.i,j,p[0],p[1],d,h,s,ro),m=lien(id),c=o===G?lieu(o.e,o.u,CAM.o):null;
   o.H.push({e:o.e,a:o.ent,b:o.u});if(o.H.length>12)o.H.shift();o.e=id;o.u=o.ent=0;o.x=o.vx=0;o.td=null;o.sel=null;o.pw=null;o.vi=o.vp=0;o.rp=null;q.gd=1;q.ph=1;q.ro=ro;q.t=0;q.sg=s;q.v0=o.v;q.ex=ex;q.dcg=m.gd>8?bes/m.gd:dcm;
@@ -1392,7 +1397,7 @@ const CO={
  // la courbure de la route un peu plus loin : le conducteur commence à tourner juste avant le virage
  devant(o,d){const u=o.u+d;if(o.e==='M'||u<lien(o.e).L)return courbe(o.e,u);const n=suiv(o);return n&&!CO.file(o,n)?courbe(n.to,Math.max(0,n.v0+u-n.at)):0},
  // trop vite pour le croisement qui arrive : elle ira tout droit, le conducteur ne tourne donc pas le volant
- file(o,n){if(n.to[0]!=='Q'||o.fan||G.mode==='menu'||G.mp&&o===G.th)return false;const t=CO.tient(n.to);if(o.v<=t*1.15)return false;const c=o.co;if(!c.px||c.px.k!==n.to||Math.abs(c.px.v-o.v)>4)c.px={k:n.to,v:o.v,d:deborde(o,n.to,t)};return c.px.d},
+ file(o,n){if(n.to[0]!=='Q'||o.fan||G.mode==='menu'||G.mp&&o===G.th)return false;const t=CO.tient(n.to);if(o.v<=t*(o===G?DOUTE:1.15))return false;const c=o.co,lv=o===G?G.lever:0;if(!c.px||c.px.k!==n.to||Math.abs(c.px.v-o.v)>4||Math.abs(c.px.lv-lv)>.08)c.px={k:n.to,v:o.v,lv,d:deborde(o,n.to,t)};return c.px.d},
  // le point que la vue regarde, quand elle va traverser tout droit
  toutDroit(o,d){if(o.e==='M'||o.e[0]==='Q'||!o.co)return null;const r=lien(o.e).L-o.u;if(r>d)return null;const n=suiv(o);if(!n||!CO.file(o,n))return null;const z=lieu(o.e,lien(o.e).L,CAM.o);return[z[0]+Math.sin(z[2])*(d-r),z[1]-Math.cos(z[2])*(d-r)]},
  // un virage de route arrive, un peu trop vite : le conducteur serre d'avance vers l'intérieur, pour avoir de la place quand elle élargira
@@ -1473,6 +1478,7 @@ const CO={
   if(o.raf&&as>.3&&z.vrai){o.raf=0;c.bete=.35}
   const bas=o===G&&(q.gaz<=0||c.pt<CO.P.tq); // sans gaz, ou bien dosée, elle ne fait jamais de tour complet
   if(as>1.25&&!coupeQ(o.e)&&!bas)return toupie(o,Math.sign(z.s));if(as>1.05&&(bas||coupeQ(o.e)))c.wr-=Math.sign(z.s)*Math.min(1,(as-1.05)*4)*60*dt;
+  if(elargit(o,q.goal))return;
   if(!o.out&&z.H>16&&!coupeQ(o.e)&&(z.vrai||o.hv<PRES||o.e[0]==='Q'))horsRoute(o);
   if(o.out){o.out+=dt;if(z.H<=0&&Math.abs(z.ch)<.4){o.out=0;o.inv=.9;reprise(o,40)}}
   CO.suitR(o,dt,q)},
@@ -1543,7 +1549,7 @@ const CO={
   if(o.u>=m.gf){o.u-=du;o.s-=du;/* avance() fait ce pas */c.wr=c.sv+.35*vitS(o)*a[3];o.dem=null;o.lv0=null;o.hv=0;c.fa=0;c.sf=c.ss;c.df=c.sv;c.kp=0;c.sale=Math.max(c.sale,q.ro?.5*q.k:clamp(.08+q.ex*.0022,.15,.6));finDT(o,q);return 1}},
  // rejoue la conduite en avance, sans rien toucher : la voiture va-t-elle quitter la route ?
  double:(o,x)=>({fan:1,e:o.e,u:o.u,ent:o.ent,lane:o.lane,x:o.x,sel:o.sel,H:o.H.slice(-3),c:o.c,v:o.v,s:0,d:1e9,vi:o.vi,vp:o.vp,hv:o.hv||0,tj:o.tj,co:{...(o.co||CO.neuf())},...x}),
- fan(o,but,dt){const g=o.v-but,q={goal:but,V:0,gaz:g<0?.8:0,xt:lx(o)+voieQ(o)+CO.serre(o,vitS(o)),run:0,dec:FREINV[G.L.w]*.8},z=CO.mene(o,dt,q);o.hv=z.vrai?0:o.hv+vitS(o)*dt;return z},
+ fan(o,but,dt){const g=o.v-but,q={goal:but,V:0,gaz:g<0?o.lv!=null?CO.pedale(o,o.lv):.8:0,xt:lx(o)+voieQ(o)+CO.serre(o,vitS(o)),run:0,dec:FREINV[G.L.w]*.8},z=CO.mene(o,dt,q);o.hv=z.vrai?0:o.hv+vitS(o)*dt;return z},
  // le joueur change de route au dernier moment : peut-elle encore la prendre en roulant ? Sinon, c'est le grand dérapage
  trop(A,e,u,x){if(A!==G)return false;const o=CO.double(A,{e,u,ent:u,x,sel:null,H:[],lane:0}),but=visee(G.c,G.lever);for(let i=0;i<150;i++){const z=CO.fan(o,but,1/60);if(z.H>12||Math.abs(z.s)>1)return true;avance(o,1/60);if(o.e[0]!=='Q'&&o.u-o.ent>250)break}return false},
 };
@@ -1576,7 +1582,7 @@ function demi(o,so,pl,croix){if(!croix&&o.v<=CO.BO.v)return CO.commence(o,so);co
   o.dem={t:0,ph:0,v0:o.v,X,Y,l1:surA(o)?2-X/92:1,ex,dc,Tt:Math.min(Tt,v0/dc),n,so,x0:o.x,y0:c&&c.cap!=null?tourne(c.cap-a):0,D:clamp(CO.dist(v0,dc)*.55,120,460)};
   o.inv=0;o.td=null;o.lane=surA(o)?X/92+1:1;o.arx=0;o.arm=0;o.spin=0;o.gx=o.dx=0;o.der=0;o.burst=0;o.slam=0;o.rp=null;if(o.v<=CO.BO.v)return;if(peutVoir(o))snd.squeal(o===G?.75:.4);if(o===G){CAM.tour={t:0,T:v0/dc+.45,d:-PI,k:-PI};navigator.vibrate&&navigator.vibrate([25,30,90])}}
 // la même conduite, rejouée en avance : la voiture tiendra-t-elle dans le croisement e ? (true : non, elle ira tout droit)
-function deborde(A,e,lim){const o=CO.double(A,{e,u:0,ent:0,lane:0,x:0,sel:null,H:[],vi:0}),fin=lien(e).L,but=A===G?visee(G.c,G.lever):A.bk>.12?lim*.9:A.v;o.co.cap=o.co.rte=lieu(e,0,0)[2];o.co.wr=0;for(let i=0;i<220&&o.u<fin;i++){const z=CO.fan(o,but,1/60);if(z.H>16||Math.abs(z.s)>1.2)return true;o.u+=vitS(o)*o.co.av/60}return false}
+function deborde(A,e,lim){const o=CO.double(A,{e,u:0,ent:0,lane:0,x:0,sel:null,H:[],vi:0,lv:A===G?G.lever:null}),fin=lien(e).L,but=A===G?visee(G.c,G.lever):A.bk>.12?lim*.9:A.v;o.co.cap=o.co.rte=lieu(e,0,0)[2];o.co.wr=0;for(let i=0;i<220&&o.u<fin;i++){const z=CO.fan(o,but,1/60);if(z.H>16||Math.abs(z.s)>1.2)return true;o.u+=vitS(o)*o.co.av/60}return false}
 // la même voiture, qui continue seule avec le levier où il est, jusqu'après le virage b : à quelle distance quitte-t-elle la route ? (-1 : elle passe)
 function fantome(b){const but=visee(G.c,G.lever),o=CO.double(G),fin=b.d+b.l+PRES;for(let i=0;i<900&&o.s<fin;i++){const z=CO.fan(o,but,1/60);if((z.H>16||Math.abs(z.s)>1.2)&&(z.vrai||o.hv<PRES))return o.s;avance(o,1/60)}return -1}
 /* ───────── Un pas de simulation ───────── */
