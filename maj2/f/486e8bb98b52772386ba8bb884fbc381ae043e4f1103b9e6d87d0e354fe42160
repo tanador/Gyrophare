@@ -212,7 +212,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="marque titre">Go <span>Fast</span></span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1><span class="marque">Go <span>Fast</span></span> <small id="ver">version 92</small></h1>
+  <h1><span class="marque">Go <span>Fast</span></span> <small id="ver">version 93</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur ou barre-lui la route : ton collègue descend et le vise, jusqu’à 20 m. Il s’échappe ? Tu gagnes des renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Percuté ? Reprends le levier et sors du viseur avant le tir. Roule doucement, et la police te barre la route.</small><em id="etR"></em></button>
@@ -978,7 +978,7 @@ const fuyard=()=>G.role==='rob'?G:G.th;
      h, herse : pneus crevés, la route glisse quelques secondes (creve) · b, barrage : un choc · r, route bloquée : au carrefour, la route d'en face est fermée, il faut tourner.
    Herse et barrage laissent toujours une file libre. Plus la poursuite dure, plus ils se suivent de près. Rester sur l'autoroute rend les barrages plus durs (n) : 1, une rangée ; 2, deux rangées, la file libre se décale d'une file ; 3, de deux files ; 4, trois rangées.
    Toucher un obstacle n'arrête jamais la poursuite, et la police le range dès que le voleur est passé. À deux, l'appareil de la police choisit et l'autre reçoit la même description (d) : id, ty, e (route), u, l (file libre, -1 : aucune), n, et pour une route bloquée nd, i, o (croisement, d'où l'on vient, route fermée). */
-const RENF={deb:12,loin:230,att:6,prem:25,ecart:[14,4],pause:[28,16],pres:[200,130]},RELP={loin:140,att:3,prem:12,pause:[11,7],pres:[95,65]},relR=()=>solo()?RENF:RELP,BARV=[0,0,125,105,100],BARE=[0,0,640,1150,1050],monte=(a,b)=>lerp(a,b,alerte()/5); // de a (une étoile) à b (six étoiles)
+const RENF={deb:12,loin:230,att:6,prem:25,ecart:[14,4],pause:[28,16],pres:[200,130]},RELP={loin:140,att:1,prem:10,pause:[11,7],pres:[95,65],pres2:110},relR=()=>solo()?RENF:RELP,BARV=[0,0,125,105,100],BARE=[0,0,640,1150,1050],monte=(a,b)=>lerp(a,b,alerte()/5); // de a (une étoile) à b (six étoiles)
 // d.g : -1, des barrières ; 6, des chars, face au voleur. Jamais d'autres véhicules (l'utilisateur, 28 décembre 2026) : une barrière, c'est un choc ; un véhicule, c'est l'arrestation. Sans exception
 const RANG2=1150,BARRE={w:88,l:22};
 function pose(d){const D2=deux(d.e),L=D2?[0,1]:[0,1,2],X=voies(d.e),N=d.n<2?1:D2||d.n<4?2:3,h=hash(d.id*7+G.seed%97,977),R=[],g=+d.g===6?6:-1,k=g<0?BARRE:RV[g].S,b=g<0?.05:.1,hl=(k.l*Math.cos(b)+k.w*Math.sin(b)+ROB.l)/2-6,hw=(k.l*Math.sin(b)+k.w*Math.cos(b)+ROB.w)/2-8;let l=d.l;
@@ -1202,13 +1202,20 @@ function recoitB(L){const M=new Map(G.bq.map(b=>[b.id,b])),N=[];for(const r of L
   for(const b of N)if(b.st===1)G.fui=Math.max(G.fui||0,b.tp,.01);if(G.fui&&!N.some(b=>b.st<2)){if(G.mode==='run')echappe(G.fui);G.fui=0}}
 // le point du trajet du voleur situé D unités derrière lui : [route, distance]
 function derriere(v,D){let e=v.e,u=v.u-D,a=v.ent,i=v.H.length-1;while(u<a&&i>=0){const h=v.H[i--];if(inverse(h.e,e))break;u=h.b-(a-u);e=h.e;a=h.a}if(e[0]==='Q'){const h=v.H[i];if(!h)return null;e=h.e;u=h.b-60}return u>60&&(e==='M'||u<lien(e).L-20)?[e,u]:null}
-/* Une autre patrouille prend la suite. Pour le joueur de la police, c'est lui qui change de voiture : la vue saute, la réserve de sirène et le levier ne changent pas. */
-const CPT=3; // le compte à rebours affiché sur la nouvelle voiture (l'utilisateur, 28 décembre 2026)
-function relais(dt){if(G.mp==='cli'||G.mode!=='run')return;if(aTerre()){G.rlT=0;return}const cop=G.role==='cop',p=cop?G:G.th,v=fuyard(),Q=relR();G.rlT=gapM()>Q.loin?(G.rlT||0)+dt:Math.max(0,(G.rlT||0)-dt*2);if(G.rlT<Q.att||G.t<(G.rlN||0)||v.e[0]==='Q'||v.dem||v.out)return;
-  const w=derriere(v,monte(...Q.pres)*UM+97);if(!w)return;const[e,u]=w,n=voies(e).length,V=deux(e)?[1]:e==='M'?[v.e==='M'?Math.min(2,v.lane):2,1,2,0]:[...Array(n).keys()];
-  const l=V.find(l=>!autos(e).some(c=>Math.abs(c.u-u)<210&&Math.abs(c.x-voies(e)[l])<60))??V[0],s=p.s;place0(p,e,u,l);G.cars=G.cars.filter(c=>{const z=vue(e,c);return!z||Math.abs(z.u-u)>170||Math.abs(z.x-p.x)>60});
+/* Une autre patrouille prend la suite. Pour le joueur de la police, c'est lui qui change de voiture, et la réserve de sirène ne change pas.
+   Un 3-2-1 s'affiche d'abord sur la voiture qu'il conduit encore ; à zéro, il est dans la voiture proche du voleur, et son levier agit tout de suite (l'utilisateur, 29 décembre 2026). S'il revient sur le voleur avant zéro, rien ne change (RELP.pres2).
+   La voiture proche : celle d'un collègue qui suit déjà le voleur (collegue), sinon une patrouille placée juste derrière lui (derriere). */
+const CPT=3;
+function collegue(v){let b=null;for(const o of G.ren){const m=(o.r-97)/UM;if(!(m>40&&m<RELP.pres[0]+25)||agent(o)||o.arr>0||o.mou>0||o.dem||o.out||o.spin||o.e[0]==='Q'||surX(o)||surM(o)&&o.lane>2)continue;if(!b||o.r<b.r)b=o}return b}
+// le compte à rebours du joueur ; vrai quand il est à zéro
+function rebours(dt,Q){if(gapM()<Q.pres2){G.cpt=G.rlT=0;return false}const a=Math.ceil(G.cpt);G.cpt=Math.max(1e-3,G.cpt-dt);if(G.cpt<=1e-3)return true;if(Math.ceil(G.cpt)<a)snd.beep(660,.09,.12);return false}
+function relais(dt){if(G.mp==='cli'||G.mode!=='run')return;if(aTerre()){G.rlT=G.cpt=0;return}const cop=G.role==='cop',p=cop?G:G.th,v=fuyard(),Q=relR();
+  if(cop&&G.cpt>0){if(!rebours(dt,Q))return}else{G.rlT=gapM()>Q.loin?(G.rlT||0)+dt:Math.max(0,(G.rlT||0)-dt*2);if(G.rlT<Q.att||G.t<(G.rlN||0)||v.e[0]==='Q'||v.dem||v.out)return;if(cop){G.cpt=CPT;snd.beep(660,.09,.12);say('Changement de voiture !');return}}
+  if(v.dem||v.out)return;const o=cop?collegue(v):null,w=o?[o.e,o.u]:derriere(v,monte(...Q.pres)*UM+97);if(!w)return;const e=w[0],u=cop&&!o&&deux(e)?Math.max(Math.min(w[1],70),Math.min(w[1],lien(e).L-450)):w[1]/* pas au ras d'un croisement : il faut le temps de le voir */,n=voies(e).length,V=o?[o.lane]:deux(e)?[1]:e==='M'?[v.e==='M'?Math.min(2,v.lane):2,1,2,0]:[...Array(n).keys()];
+  if(o){G.ren=G.ren.filter(c=>c!==o);G.tt=G.ren.length?[...acteurs(),...G.ren]:null}
+  const l=V.find(l=>![...autos(e),...G.ren.map(c=>vue(e,c))].some(z=>z&&Math.abs(z.u-u)<210&&Math.abs(z.x-voies(e)[l])<60))??V[0],s=p.s;place0(p,e,u,l);if(o)p.x=o.x;const q=lieu(v.e,v.u),lib=cop?750:170,vide1=()=>G.cars=G.cars.filter(c=>{const z=vue(e,c);if(cop&&e!=='M'){const a=lieu(c.e,c.u),b=lieu(e,u);if(Math.hypot(a[0]-b[0],a[1]-b[1])<1000&&Math.hypot(a[0]-q[0],a[1]-q[1])>800)return false}if(!z||z.u-u<-170||z.u-u>lib||Math.abs(z.x-p.x)>60)return true;if(z.u-u<170)return false;const a=lieu(c.e,c.u);return Math.hypot(a[0]-q[0],a[1]-q[1])<800});vide1(); // le joueur reprend le volant d'un coup : la route est dégagée juste devant lui, croisement compris, sauf ce que le voleur peut voir
   p.v=clamp(v.v,90,170);p.s=s;Object.assign(p,{spin:0,out:0,mou:0,inv:0,haz:0,crv:0,yaw:0,rot:0,burst:0,slam:0,pw:null,pm:null,nq:null,onT:0,fil:0,fib:0});const g=bout(e)&&suis(p,repere(v));if(g&&g!==3)p.sel=g;
-  if(cop){Object.assign(G,{wob:0,slip:0,dive:0,dvv:0,veut:0,dq:0,gar:null,arx:0,arm:0,ins:0,lent:0,lv0:null,rlF:1,cpt:CPT});CAM.a=null;CAM.o=0;if(!G.mp&&surM(G))for(let r=-500;r<G.ahead+1300;r+=lerp(G.L.sp[0],G.L.sp[1],G.best||0))spawn(G.u+r);if(surA(G))oppFill(surM(G)?G.u:0);say(`Patrouille ${G.nrl+2} prend la suite !`);snd.radio('ret')}
+  if(cop){Object.assign(G,{wob:0,slip:0,dive:0,dvv:0,veut:0,dq:0,gar:null,arx:0,arm:0,ins:0,lent:0,lv0:null,arr:0,rac:0,rbd:null,rlF:.4,cpt:0});G.fx=G.fx.filter(f=>f.o!==G); /* un éclair bref : il conduit déjà, il doit voir la route */p.v=Math.min(p.v,Math.max(50,vitVirage(p)));CAM.a=null;CAM.o=0;snd.beep(990,.2,.14);navigator.vibrate&&navigator.vibrate(60);if(!G.mp&&surM(G))for(let r=-500;r<G.ahead+1300;r+=lerp(G.L.sp[0],G.L.sp[1],G.best||0))spawn(G.u+r);vide1();if(surA(G))oppFill(surM(G)?G.u:0);say(`Patrouille ${G.nrl+2} prend la suite !`);snd.radio('ret')}
   else{Object.assign(p,{pil:caractere(),no:0,rest:2,aimT:0,sir:1,pr:0,pa:0,pru:0,dmT:3,dmR:0,nk:null,faux:null,sait:repere(v)});say('Ils t’ont retrouvé !')}
   G.nrl++;G.rlT=0;G.rlN=G.t+monte(...Q.pause);G.th.r=ecart(G,G.th);{const a=lieu(G.e,G.u,G.x),b=lieu(G.th.e,G.th.u,G.th.x);G.th.d=Math.hypot(a[0]-b[0],a[1]-b[1])}}
 // place et angle d'une voiture du barrage : en travers, puis rangée au bord quand le voleur est passé
@@ -1763,8 +1770,6 @@ function step(dt){G.clk+=dt;if(G.mp&&paused)return;const L=G.L,run=G.mode==='run
   if(run)G.t+=dt;if(menu)auto(G,.66);G.f=G.ahead;G.b=G.behind;
   // Joueur
   if(G.lache)G.lever=0;let goal=visee(G.c,G.lever),tx=lx(G);if(run)goal=freineQ(goal);const lev0=G.lever;
-  // changement de patrouille : la voiture suit seule la route, à l'allure du voleur, le temps du 3, 2, 1. Le levier du joueur reprend la main à zéro
-  if(run&&G.cpt>0){G.cpt=G.dem?0:Math.max(0,G.cpt-dt);if(!G.dem){goal=evite(G,suit(G,Math.min(clamp(fuyard().v,60,G.c.vm*.9),vitVirage(G)),COP),0);G.lever=levier(G.c,goal)}}
   const file=over&&G.role==='rob'&&G.mode==='won';if(file){goal=Math.min(G.v,vitVirage(G));G.endT+=dt}else if(over){goal=0;tx+=surM(G)?186-tx:70;G.endT+=dt}
   if(run&&agent(G))goal=G.lever=0; // son policier est descendu : la voiture attend
   carPhys(G,goal,tx,dt,{ctl:G.lever,over:over&&!file,run,menu,self:1,M:G.marks});avance(G,dt);if(run){retenu();noteVirage(dt)}G.lever=lev0;
@@ -2703,7 +2708,7 @@ const PREV=1,PREVQ=.83; // PREVQ : aux croisements, la voiture met un peu plus l
 // Il ne s'allume que si, sans toucher au levier, la voiture va vraiment quitter la route (fantome), taper un barrage (BARF : vitesse où l'on n'a plus le temps de changer de file).
 // Un virage situé après un croisement qu'on va passer tout droit attend son tour, sinon on croit que le panneau parle du croisement.
 const SUR=1.25,BARF=[0,0,140,180,170];
-function danger(){if(G.cpt>0)return null;const L=[];let pl=0;for(const q of virages(G,6400)){if(pl&&q.d>vitS(G)*2.4)break;if(!q.k&&q.e!=='M'&&q.d>0)pl=1;const bar=!q.k&&q.e==='M',a=bar?BARF[G.bar.n]:q.lim*SUR;if(a<G.v&&q.d<vitS(G)*(q.e[0]==='Q'?PREVQ:PREV))L.push({...q,sol:!q.k,trop:true})}
+function danger(){const L=[];let pl=0;for(const q of virages(G,6400)){if(pl&&q.d>vitS(G)*2.4)break;if(!q.k&&q.e!=='M'&&q.d>0)pl=1;const bar=!q.k&&q.e==='M',a=bar?BARF[G.bar.n]:q.lim*SUR;if(a<G.v&&q.d<vitS(G)*(q.e[0]==='Q'?PREVQ:PREV))L.push({...q,sol:!q.k,trop:true})}
   if(!L.length)return null;const s=L.find(q=>q.sol);if(s&&L[0]===s)return s;const f=fantome(L[L.length-1]);return f>=0?L.filter(q=>!q.sol&&q.d<=f).pop()||s||null:s||null}
 // panneau jaune « Bouchon », pour le voleur : sur l'autoroute, au moins deux files prises côte à côte devant lui, à moins de 3,5 s. Il reste toujours un passage (passage()). Au même endroit que « Freine », qui passe avant
 function bouchon(){if(G.role!=='rob'||!surM(G)||G.lane>2)return false;const L=[];for(const c of G.cars){if(!surM(c)||c.hit||c.x>140)continue;const d=c.u-G.u;if(d<-60||d>2900||d>clamp((vitS(G)-vitS(c))*3.5,420,2900))continue;L.push(c)}
