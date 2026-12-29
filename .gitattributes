@@ -6,4 +6,6 @@ f/** -text
 maj2/** -text
 *.mp3 binary
 *.png binary
+*.webp binary
+*.woff2 binary
 *.tgz binary
