@@ -188,7 +188,7 @@ h3{margin:clamp(10px,2.4vmin,22px) 0 0;font-size:clamp(20px,3.4vmin,27px);font-w
 <div id="splash" class="screen" hidden><button id="spB"><span class="titre">Gyrophare</span><b>Toucher pour commencer</b></button></div>
 <button id="maj" class="btn go" hidden>Mise à jour du jeu…</button>
 <div id="home" class="screen" hidden><div class="panel plate">
-  <h1>Gyrophare <small id="ver">version 89</small></h1>
+  <h1>Gyrophare <small id="ver">version 90</small></h1>
   <div id="camps" role="group" aria-label="Camp">
     <button class="card" data-c="cop"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Police</b><small>Percute le voleur : ton collègue descend et le met en joue. Plus il fait de dégâts, plus tu as de renforts.</small><em id="etC"></em></button>
     <button class="card" data-c="rob"><canvas width="330" height="150" aria-hidden="true"></canvas><b>Voleur</b><small>Tiens le plus longtemps possible. Percuté ? Sors du cercle avant qu’il se ferme. Plus tu fais de dégâts, plus la police envoie du monde.</small><em id="etR"></em></button>
@@ -850,7 +850,7 @@ const newRun=()=>({car:P.car,up:[0,0,0],lv:0,lives:LIVES,dif:P.dif,t:0,pend:null
 // prend une voiture : son dessin, son gabarit, son comportement
 function skin(){const d=G.mp||P.side!=='rob',i=cur().car;Object.assign(COP,d&&!G.mp?POL[i].S:POL[1].S);Object.assign(ROB,d?VOL[1].S:VOL[i].S)}
 function take(c){G.c=c;skin();const l=$('lever');l.setAttribute('aria-valuemin',0);l.setAttribute('aria-valuemax',c.vm)}
-const ZERO=()=>({bq:[],bn:0,arr:0,rac:0,rbd:null,gs:0,gc:null,dq:0,chx:0,xt:-9,onB:0,cpt:0,ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,ren:[],tt:null,alN:0,reT:0,par:null,rec:1,recT:0,etM:1,dE:'',dO:false,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,gr:0,gv:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
+const ZERO=()=>({trn:0,trv:null,tra:0,bq:[],bn:0,arr:0,rac:0,rbd:null,gs:0,gc:null,dq:0,chx:0,xt:-9,onB:0,cpt:0,ac:0,rp:null,nv:null,t:0,gk:0,bo:0,frd:'',vs:null,bar:null,ren:[],tt:null,alN:0,reT:0,par:null,rec:1,recT:0,etM:1,dE:'',dO:false,vx:0,inv:0,sir:0,sirT:0,used:0,cars:[],opp:[],fx:[],marks:[],marks2:[],bk:0,yaw:0,spin:0,pk:0,lv0:null,yank:0,slip:0,wob:0,dive:0,dvv:0,shake:0,top:0,haz:0,best:0,gr:0,gv:0,endT:0,man:false,vu:0,frn:false,temps:0,radT:3.2,lent:0,fl:0,fl2:0,jamT:11,sj:0,but:0,obT:RENF.deb,nob:0,tM:0,rlT:0,rlN:25,nrl:0,rlF:0,crv:0,pos:null,pw:null,onT:0,pm:null,flT:0,apN:0,apC:'',loc:0,fil:0,fib:0,av:0,cq:0,der:0,rat:999,sg:0,ex:0,dr:0,port:0,dx:0,gx:0,ld:0,td:null,co:null,gar:null,veut:0,arx:0,fim:0,cs:1,arm:0,ins:0,spN:0,ann:{},pi:[],pas:new Set,piT:0});
 const rival=(c,v,x)=>({c,v,x:0,vx:0,dodge:0,burst:0,rest:0,rot:0,seen:0,sw:2,inv:0,haz:0,f:900,b:500,s:0,fil:0,fib:0,...x});
 function start(i,duo){snd.tais();const r=cur();take(carOf(r));Object.assign(G,ZERO(),{mode:'run',role:!duo&&P.side==='rob'?'rob':'cop',mp:duo||null,lv:i,L:level(i),v:125,lever:levier(G.c,132),seed:i*131+7});carte();G.s=0;place0(G,'M',cel(KDEP).o+DEP,1);CAM.a=null;CAM.o=0;
   G.gap0=G.near0=DEPART;const rob=G.role==='rob';G.res=rob?APPELS:DIF[P.dif].res;
@@ -1066,7 +1066,7 @@ function patrouille(o,dt,d,run){const V=fuyard(),M=RV[o.mo],p=o.pil,m=(o.k.l+ROB
   const S=o.sait;let want;
   if(ici&&r>0){want=Math.max(95,V.v+(g>1100?55:g>450?26:g>210?7:-6)); // derrière lui : elle revient, puis attaque par moments
     if(o.burst<=0&&o.rest<=0&&g<900&&g>-30){o.burst=rnd(1.2,1.9);o.rest=o.burst+rnd(2.8,5)*lerp(1.5,.7,p.ag)*(1.6-.15*alerte())}
-    if(o.burst>0)want=Math.max(want,V.v+8+3*alerte()+10*p.ag)}
+    if(o.burst>0)want=Math.max(want,V.v+8+3*alerte()+10*p.ag);if(mord(V))want=Math.max(want,V.v+(g>450?50:30))} // il traîne : elle ne recule plus
   else if(ici)want=-r>2600?72:-r>1300?Math.min(96,Math.max(60,V.v*.75)):clamp(V.v*(-r<430?.86:.78),58,M.v); // devant : elle l'attend, puis roule moins vite que lui
   else if(face&&q>0)want=q<1300?[78,70,64][P.dif]:q<3600?100:M.v*.8;
   else want=M.v*.85;
@@ -1204,7 +1204,7 @@ const epaves=L=>G.cars.some(c=>c.hit)?[...L,...G.cars.filter(c=>c.hit)]:L;
 function roulM(c,dt,d){const L=G.L,cs=G.cars,t=G.th;
   const B=G.bar,arr=B&&B.e==='M'&&c.u<B.u0-160&&c.u>B.u0-3400&&!(B.R[B.R.length-1].o>.9);let att=null;if(arr){c.kx=null;c.jam=0;c.plan=null;if(c.lane!==3&&c.to<0){att=serreD(c,c.lane+1);if(!att||B.u0-c.u<620){c.to=att?3:c.lane+1;att=null;c.blink=0;c.warnT=.05;c.q=250}}}
   else{const A=alarme();if(A&&surM(A)&&A.lane<3&&c.lane<3)yieldTo(c,dt,A);else if(A&&surX(A)&&c.lane<3)yieldX(c,dt,A)} // arr : la police arrête la circulation sur le côté avant le barrage
-  if(!c.kx&&!(c.ks>G.t))for(const t of tous())if((t.mo!=null||t===G.th&&solo())&&t.sir&&surM(t)&&occ(c,t.lane)&&c.u>t.u+90&&c.u-t.u<520){c.ks=G.t+4;if(R()<.7)c.kx={A:t,t:0,re:rnd(.1,.6),side:R()<.5?1:-1};break}
+  if(!c.kx&&!(c.ks>G.t))for(const t of tous())if((t.mo!=null||t===G.th&&solo())&&t.sir&&surM(t)&&occ(c,t.lane)&&c.u>t.u+90&&c.u-t.u<700){c.ks=G.t+2;if(R()<.85)c.kx={A:t,t:0,re:rnd(.1,.6),side:R()<.5?1:-1};break}
   let want=c.brk>0?c.vd-48:c.rush>0?c.vd+50:c.dvT>0?c.vd+c.dv:c.vd,front=1e9,fv=0;if(c.jam)want=jamCar(c,dt,want);if(c.kx)want=ecarte(c,dt,want);if(att){if(att.v>30)want=att.u>c.u?Math.max(40,att.v-26):Math.max(want,att.v+18);want=Math.min(want,allure(26,Math.max(0,B.u0-c.u-760),90))} // toujours pas de place près du barrage : il ralentit et laisse passer
   c.brk-=dt;if(c.rush>0)c.rush-=dt;if(c.dvT>0)c.dvT-=dt;
   if(c.lane===3&&c.to<0&&!arr){want=62*L.ts;if((c.next-=dt)<0){c.next=.4;if(place(c,2)){c.to=2;c.blink=0;c.warnT=.4;c.q=150}}}
@@ -1731,7 +1731,7 @@ function step(dt){G.clk+=dt;if(G.mp&&paused)return;const L=G.L,run=G.mode==='run
   renforts(dt);if(run)vagues(dt);
   trafic(dt,d,run);
   foule(dt,run);if(run){const c=heurte(G,ME());if(c){const F=force(G,c),[x,y]=milieu(G,c);if(G.mp)ev('c',x,y,F);boom(x,y,F,G.v);snd.crash(F);tape(c,G,F);choc(G,c,F)}solide(G,ME(),dt,1);if(sv)solide(G,ROB,dt,0,murs(G));percute(G,ME())}
-  oppStep(dt);if(t)sv?police(dt,d,run):thief(dt,d,run);for(const o of G.ren)patrouille(o,dt,d,G.mode==='run');if(run&&G.ren.length){separe(dt);accroche()}braquage(dt);
+  if(run)traine(dt);oppStep(dt);if(t)sv?police(dt,d,run):thief(dt,d,run);for(const o of G.ren)patrouille(o,dt,d,G.mode==='run');if(run&&G.ren.length){separe(dt);accroche()}braquage(dt);
   if(run&&G.mode==='run'&&t){veille();relais(dt)}
   fumees(dt)}
 function fumees(dt){for(const p of G.fx){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}G.fx=G.fx.filter(p=>p.t<p.life)}
@@ -1879,7 +1879,10 @@ function erreur(t,g){if(g==='r')return g;{const a=anneau(t),v=a&&anneau(G);if(!a
 const REG=[{fv:.856,fr:.55,ft:.45,fa:-.45,fb:.1,pv:1.044,pl:.32,pm:.15,pa:.92,pb:.12,pe:.16},{fv:.842,fr:.73,ft:.33,fa:-.23,fb:.065,pv:1.001,pl:.35,pm:.14,pa:.91,pb:.06,pe:.14},{fv:.912,fr:.89,ft:.33,fa:-.05,fb:.065,pv:1.041,pl:.35,pm:.14,pa:1.01,pb:.06,pe:.042}];
 const SERRE=1.3; // bretelle, police tout près : l'allure que le voleur ose, comparée à celle qui tient
 const AGR=[{v:0.985,as:0.2,re:30,vue:1.0,las:0.75},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57},{v:1.0,as:0.22,re:25,vue:0.8,las:0.57}];
-const TRAINE=[8,4.5,2.5]; // s : combien de temps elle te laisse traîner avant de ne plus te lâcher
+/* Le voleur traîne : il roule nettement moins vite que la police ne le peut sur cette route, sans accélérer. Au bout de TRAINE secondes, toutes les voitures de police, la principale et les renforts, remontent sur lui et attaquent jusqu'au contact, sans reprendre leurs distances.
+   Dans un virage, arrêté par un bouchon ou tant qu'il reprend de la vitesse, ça ne compte pas. Rouler à la bonne allure l'efface peu à peu, un choc d'un coup. V.trn : depuis combien de temps ; V.tra : son accélération (km/h par s). Contrôle : tests/v25/lent.mjs, en pleine course, avec circulation et renforts. */
+const TRAINE=[5,3,2],mord=V=>(V.trn||0)>TRAINE[P.dif];
+function traine(dt){const V=fuyard();if(!V||seul1()||dt<=0)return;V.tra=(V.tra||0)+((V.v-(V.trv??V.v))/dt-(V.tra||0))*Math.min(1,dt*4);V.trv=V.v;const v=G.L.run*AGR[P.dif].v*REG[P.dif].pv,l=clamp((1-V.v/v-.08)/.2,0,1);if(V.inv>0||V.arr>0){V.trn=0;return}if(!l)V.trn=Math.max(0,(V.trn||0)-1.5*dt);else if(!(V.out||V.dem||V.spin>0||V.tra>6||V.e[0]==='Q'||V.v>vitVirage(V)*.9||V.v<100&&bouchon()))V.trn=Math.min(TRAINE[P.dif]+1.5,(V.trn||0)+l*dt)}
 // En solo côté voleur, c'est le jeu qui conduit la police : elle remonte à la sirène, lance des assauts, et suit le voleur sur sa carte avec un temps de retard.
 // le voleur redescend une bretelle face à elle : si elle ose, elle se met devant lui, avec un temps de retard ; sinon chacun passe de son côté
 function barre(t,dt){const z=rampe(t.e)&&!t.dem?vue(t.e,G):null,q=z&&z.d<0?z.u-t.u:1e9;t.bx=(t.bx||0)+((q>-150&&q<1500?t.ose?clamp(z.x-lx(t),-50,50):rampeX(t.e)?0:26:0)-(t.bx||0))*Math.min(1,dt*(1.6+2.6*pil(t).ha));return t.bx}
@@ -1889,11 +1892,10 @@ function police(dt,d,run){const t=G.th,L=G.L,E=L.E,m=(COP.l+ROB.l)/2,D=clamp(d,0
   t.burst-=dt;t.rest-=dt;t.no+=dt;const ka=alerte(),deb=clamp(.8-ka*.4,0,1); // deb : à une étoile elle est seule et reste prudente ; ensuite elle presse de plus en plus, sans jamais se lasser
   const N=AGR[P.dif],Q=REG[P.dif],p=pil(t);pression(t,dt,0);const nv=(N.v-.0085*PENTE*G.lv)*Q.pv*(1+.013*ka-.03*deb+.03*(p.ag-.5)-(t.pru>0?.03*(1-p.ag):0)),las=0,al=clamp((L.al*1.3-Math.abs(ici?r:t.d))/1100,0,1);let want=lerp(L.th*nv+.04*E*Math.sin(G.t*.8),L.run*nv+.05*E*D-las,al);
   if((t.aimT-=dt)<0){t.aimT=(ici||t.d<1800?N.vue-.18*Math.min(1,D):2.6)*(1.35-.7*p.ha);t.aim=G.lane;t.sait=repere(G)}
-  // tu traînes : roule nettement moins vite qu'elle ne le peut sur cette route, et elle ne te laisse plus d'air ; elle attaque jusqu'au contact tant que tu n'accélères pas. Dans un virage, un bouchon ou après un choc, ça ne compte pas
-  {const v=Math.min(L.run*nv,vitVirage(G)),l=G.out||G.dem||G.spin>0||G.inv>0||t.d>1700||G.e[0]==='Q'||bouchon()?0:clamp((1-G.v/v-.08)/.2,0,1);t.trn=clamp((t.trn||0)+(l>0?l:-1.5)*dt,0,TRAINE[P.dif]+1.5);if(ici&&t.trn>TRAINE[P.dif]&&t.burst<.3&&g>-30){if(t.burst<=0)t.rest=0;else t.burst=.3}}
+  if(mord(G)){want=Math.max(want,L.top*nv);if(ici&&t.burst<.3&&g>-30){if(t.burst<=0)t.rest=0;else t.burst=.3}} // tu traînes : elle remonte à fond, et attaque jusqu'au contact
   if(ici){if(t.burst<=0&&t.rest<=0&&g<lerp(700,1000,D)*(.75+.5*p.ag)&&g>-30){t.burst=rnd(1.3,2)+.4*D-.5*deb;t.rest=t.burst+(rnd(2.2,3.4)-.7*D)*lerp(1.6,.6,p.ag)*(1+1.6*deb-.05*ka);pop('Elle attaque !',t.d<G.behind?t:G);snd.radio('ass',.7);snd.roar()}
     if(t.burst>0)want=Math.max(want,Math.min(G.v+(N.as+.05*(p.ag-.5))*E,L.top*nv+.05*E*D-las));else if(g<560&&g>0)want=Math.min(want,G.v-N.re*(1.3-.6*p.ag));if(r>0)want=Math.min(want,Math.max(40,G.v-30))}
-  else{want=Math.max(want,(t.d>4500?L.top:L.run)*nv-las);if(t.sait&&(-lieu(t.e,t.u)[1]-t.sait.n)*(sens(t.e)||1)>1500)want*=.6} // une autre route : elle se dépêche, ou elle l'attend si elle est devant
+  else{want=Math.max(want,(t.d>4500?L.top:L.run)*nv-las);if(t.sait&&(-lieu(t.e,t.u)[1]-t.sait.n)*(sens(t.e)||1)>1500)want=Math.min(want*.6,Math.max(50,G.v*.7))} // une autre route : elle se dépêche, ou elle l'attend si elle est devant, donc moins vite que lui
   t.sir=t.d<1500||t.burst>0||G.t%9<4?1:0;const S=t.sait;
   if(surM(t)){const F=[0,1,2,3].map(l=>libreDevant(t,l,COP)),f=F[t.lane],c=prochS(t.u),rest=c.ue-t.u;let but=S&&suis(t,S)===3?(rest<BRET?3:2):null;if(t.lane===3&&but!==3)but=2;t.dodge-=dt;
     if(but!=null)vers(t,but,F);
