@@ -1,5 +1,6 @@
 # Les fichiers signés doivent rester identiques à l'octet près
 * text=auto eol=lf
+archives/** -text
 maj.txt -text
 f/** -text
 maj2/** -text

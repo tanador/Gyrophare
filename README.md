@@ -1,10 +1,12 @@
-# Gyrophare
+# Go Fast
 
 Jeu d'arcade en français, vu de dessus : une voiture de police poursuit un voleur. On joue la police ou le voleur, seul contre l'ordinateur ou à deux, chacun sur son appareil Android.
 
 ## Installer le jeu
 
-Télécharger `Gyrophare.apk` dans la [dernière version](https://github.com/tanador/Gyrophare/releases/latest), puis l'ouvrir sur le téléphone. Le jeu se met ensuite à jour tout seul.
+[Télécharger Go Fast pour Android](https://github.com/tanador/Gyrophare/releases/latest/download/GoFast.apk), puis ouvrir le fichier sur le téléphone.
+
+**Si Gyrophare est déjà installé, gardez-le.** La mise à jour du jeu s’applique automatiquement au menu principal, après l’introduction. Pour remplacer aussi le nom et l’icône sur le téléphone, installez l’APK par-dessus l’application existante et choisissez « Mettre à jour ». Une désinstallation effacerait les parties locales.
 
 ## Contenu de ce dépôt
 
@@ -12,8 +14,7 @@ Ce dépôt contient seulement les mises à jour lues par l'application. Elles so
 
 | Dossier | Contenu |
 |---|---|
-| `maj2/` | Mise à jour pour l'application 3.3 et suivantes |
-| `maj.txt`, `f/` | Ancienne mise à jour, pour les applications 3.1 et 3.2 |
+| `maj2/` | Mise à jour signée de Go Fast |
 
 ## Crédits et licences
 
